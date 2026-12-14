@@ -1356,7 +1356,7 @@
 
     const STORAGE_KEY = "eumseong_bus_radar_v27";
     let HOLIDAYS = new Set();
-    function esc(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+    function esc(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"’"}[c])); }
     function isHolidayDate(d){
       const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
       return HOLIDAYS.has(key);
@@ -2970,6 +2970,7 @@ body{background:transparent!important}
   btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
   document.body.appendChild(btn);
   function fsOn(){const el=document.documentElement;const req=el.requestFullscreen||el.webkitRequestFullscreen;if(req&&!document.fullscreenElement)req.call(el).catch(()=>{});}
+  if(/EumseongBusRadarApp/i.test(navigator.userAgent))btn.style.display="none";
   btn.addEventListener("click",e=>{e.stopPropagation();if(document.fullscreenElement)document.exitFullscreen();else fsOn();});
   
 })();
