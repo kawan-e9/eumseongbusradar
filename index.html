@@ -2951,5 +2951,6 @@ body{background:transparent!important}
   setInterval(()=>apply(mode==="snow"?71:mode==="rain"?61:mode==="cloud"?3:0),600000);
 })();
 </script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("./sw.js").catch(()=>{});</script>
 </body>
 </html>
