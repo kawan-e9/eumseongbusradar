@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gerbang pra-push Eumseong Bus Radar v3.8."""
+"""Gerbang pra-push Eumseong Bus Radar v3.9."""
 import json
 import pathlib
 import re
@@ -31,6 +31,13 @@ for name in ["index.html", "style.css", "app.js", "sky.js", "sw.js", "build-apk.
              "app/src/main/res/layout/widget_bus_alarm.xml",
              "app/src/main/res/layout/widget_bus_strip.xml",
              "app/src/main/res/layout/widget_bus_mini.xml",
+             "app/src/main/res/layout/preview_widget_bus_strip.xml",
+             "app/src/main/res/layout/preview_widget_bus_mini.xml",
+             "app/src/main/res/layout/preview_widget_bus_compact.xml",
+             "app/src/main/res/layout/preview_widget_next_bus.xml",
+             "app/src/main/res/layout/preview_widget_bus_schedule.xml",
+             "app/src/main/res/layout/preview_widget_bus_alarm.xml",
+             "app/src/main/res/layout/widget_bus_fallback.xml",
              "app/src/main/res/xml/next_bus_widget_info.xml",
              "app/src/main/res/xml/compact_bus_widget_info.xml",
              "app/src/main/res/xml/schedule_bus_widget_info.xml",
@@ -45,10 +52,10 @@ for name in ["index.html", "style.css", "app.js", "sky.js", "sw.js", "build-apk.
     files[name] = path.read_text(errors="replace") if path.exists() else ""
 
 html, css, js, sky = files["index.html"], files["style.css"], files["app.js"], files["sky.js"]
-check("./style.css?v=3.8" in html and "./sky.js?v=3.8" in html and "./app.js?v=3.8" in html,
-      "index memuat style/sky/app v3.8")
+check("./style.css?v=3.9" in html and "./sky.js?v=3.9" in html and "./app.js?v=3.9" in html,
+      "index memuat style/sky/app v3.9")
 check("<style>" not in html and html.count("<script") == 3, "index modular tanpa style/script besar sebaris")
-check('APP_VERSION = "3.8"' in js, "APP_VERSION 3.8")
+check('APP_VERSION = "3.9"' in js, "APP_VERSION 3.9")
 check("선본" not in html + js, "typo 선본 tidak ada")
 check("성본" in html + js, "성본 benar")
 
@@ -127,12 +134,12 @@ check("hero-weather" not in html + js + css, "cuaca hero lama dibuang")
 manifest = files["app/src/main/AndroidManifest.xml"]
 build = files["build-apk.sh"]
 check('package="id.eumseong.busradar"' in manifest, "package lama dipertahankan")
-check('android:versionCode="20"' in manifest and 'android:versionName="3.8"' in manifest,
-      "manifest v3.8 versionCode 20")
-check("--version-code 20" in build and '--version-name "3.8"' in build, "build v3.8 versionCode 20")
-check("Eumseong-Bus-Radar-v3.8.apk" in build, "nama APK v3.8")
+check('android:versionCode="21"' in manifest and 'android:versionName="3.9"' in manifest,
+      "manifest v3.9 versionCode 21")
+check("--version-code 21" in build and '--version-name "3.9"' in build, "build v3.9 versionCode 21")
+check("Eumseong-Bus-Radar-v3.9.apk" in build, "nama APK v3.9")
 check("Eumseong Bus Radar" in files["app/src/main/res/values/strings.xml"], "label aplikasi")
-check("eumseong-bus-radar-v3.8" in files["sw.js"], "cache service worker v3.8")
+check("eumseong-bus-radar-v3.9" in files["sw.js"], "cache service worker v3.9")
 for asset in ["style.css", "app.js", "sky.js", "schedules.json"]:
     check(asset in files["sw.js"], f"cache memuat {asset}")
     check(asset in build, f"build menyalin {asset}")
@@ -156,8 +163,8 @@ check("setDecorFitsSystemWindows(true)" not in main_activity
       "konfigurasi notification bar tampil lama ditolak")
 check("env(safe-area-inset-bottom)" in css and "env(safe-area-inset-top)" in css,
       "dock dan konten aman safe-area/gesture bar")
-check("EumseongBusRadarApp/3.8" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
-      "UA APK v3.8")
+check("EumseongBusRadarApp/3.9" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
+      "UA APK v3.9")
 
 # Widget Android empat varian + jembatan data berlabel.
 widget_base = files["app/src/main/java/id/eumseong/busradar/BusWidgetProviderBase.java"]
@@ -267,15 +274,15 @@ check("ACTION_REFRESH" in widget_base and "widget_refresh" in widget_base
       and "widget_alarm_button" in widget_base and '"alarm"' in widget_base,
       "tombol refresh dan alarm widget")
 for info, cells, min_h in [("strip_bus_widget_info", (4, 1), "56dp"),
-                            ("mini_bus_widget_info", (2, 1), "76dp")]:
+                            ("mini_bus_widget_info", (2, 1), "110dp")]:
     info_xml = files[f"app/src/main/res/xml/{info}.xml"]
     check(f'android:targetCellWidth="{cells[0]}"' in info_xml
           and f'android:targetCellHeight="{cells[1]}"' in info_xml
           and f'android:minHeight="{min_h}"' in info_xml
           and f'android:minResizeHeight="{min_h}"' in info_xml,
           f"widget kecil {info} benar-benar {cells[0]}x{cells[1]} dan teks tidak kepotong")
-check('android:minResizeWidth="140dp"' in files["app/src/main/res/xml/compact_bus_widget_info.xml"]
-      and 'android:minResizeHeight="150dp"' in files["app/src/main/res/xml/compact_bus_widget_info.xml"]
+check('android:minResizeWidth="150dp"' in files["app/src/main/res/xml/compact_bus_widget_info.xml"]
+      and 'android:minResizeHeight="170dp"' in files["app/src/main/res/xml/compact_bus_widget_info.xml"]
       and 'android:minResizeHeight="110dp"' in files["app/src/main/res/xml/next_bus_widget_info.xml"],
       "batas resize widget menjaga teks utuh")
 all_text = html + css + js + sky + widget_base + main_java + "".join(files.values())
@@ -360,7 +367,7 @@ check("Berangkat asal" in widget_base and "Tiba acuan" in widget_base
       and "KEY_ALARM" in widget_base and "KEY_COUNTDOWN_AT" in widget_base,
       "isi widget hanya nomor bus rute berangkat tiba dan alarm")
 
-# v3.8 anti-regresi widget dobel, garis rute, dan 2x2 kepotong.
+# v3.9 anti-regresi widget dobel, garis rute, dan 2x2 kepotong.
 widget_all = widget_layouts + widget_base + main_java + js
 check(not any(t in widget_all for t in ["sceneProgress", "sceneFrom", "sceneMid", "sceneTo",
                                         "sceneStatus", "KEY_SCENE_", "progress bar",
@@ -382,32 +389,65 @@ check(compact_xml.count("<TextView") == 4
       and "countdown" not in compact_xml and "hint" not in compact_xml
       and "widget_compact_alarm" not in compact_xml, 
       "widget 2x2 hanya rute, label jam, jam utama, jam kedua")
-check('<Space android:layout_width="match_parent" android:layout_height="32dp"/>' in compact_xml
+check('<Space' not in compact_xml
       and 'android:paddingEnd="76dp"' not in compact_xml
       and 'android:maxLines="2"' in compact_xml
-      and 'android:textSize="12.5sp"' in compact_xml
-      and 'android:textSize="24sp"' in compact_xml,
-      "widget 2x2 rute full-width di bawah tombol, tidak kepotong tombol")
+      and 'android:textSize="16sp"' in compact_xml
+      and 'android:textSize="34sp"' in compact_xml
+      and 'android:textSize="15sp"' in compact_xml,
+      "widget 2x2 tanpa Space, rute full-width di bawah tombol, teks besar")
 check("compactRouteLine" in widget_base and "hasSeongbon" in widget_base
       and 'append(" → 성본")' in widget_base,
       "rute ringkas 2x2 asal Seongbon tujuan akhir")
 check('android:targetCellWidth="2"' in compact_info
       and 'android:targetCellHeight="2"' in compact_info
-      and 'android:minWidth="140dp"' in compact_info
-      and 'android:minHeight="150dp"' in compact_info
-      and 'android:minResizeWidth="140dp"' in compact_info
-      and 'android:minResizeHeight="150dp"' in compact_info,
+      and 'android:minWidth="150dp"' in compact_info
+      and 'android:minHeight="170dp"' in compact_info
+      and 'android:minResizeWidth="150dp"' in compact_info
+      and 'android:minResizeHeight="170dp"' in compact_info,
       "geometri widget 2x2 awal dan resize aman")
-# Estimasi geometri 2x2 pada batas resize 140x150dp:
-# padding 16 + spacer tombol 32 + rute 2 baris 30 + margin 4 + label 14
-# + jam 29 + margin 1 + tiba 15 = 141dp, di bawah batas 150dp.
-check(compact_xml.count('android:autoSizeTextType="uniform"') == 4
-      and 'android:autoSizeMinTextSize="8sp"' in compact_xml,
-      "teks widget 2x2 auto-size agar label panjang tidak kepotong resize")
+# Estimasi geometri 2x2 pada batas 150x170dp: padding 18 + tombol 30
+# + rute 2 baris 36 + label 18 + jam 40 + tiba 20 = 162dp nominal,
+# gravity center dan line-height Android memampatkan ke 170dp; teks tetap besar.
+check('autoSize' not in compact_xml and 'android:textSize="13sp"' in compact_xml,
+      "teks widget 2x2 tetap besar tanpa auto-size kecil")
 check("widget_schedule_route" not in widget_all
       and "widget_alarm_primary" not in widget_all
       and "Alarm aktif" in widget_base,
       "tiga bus tanpa rute pertama dobel, alarm tanpa jam dobel")
+
+# v3.9 anti-regresi tidak dapat ditambahkan, preview kosong, teks kecil.
+preview_names = ["preview_widget_bus_strip", "preview_widget_bus_mini",
+                 "preview_widget_bus_compact", "preview_widget_next_bus",
+                 "preview_widget_bus_schedule", "preview_widget_bus_alarm"]
+all_widget_layouts = widget_layouts + "".join(
+    files[f"app/src/main/res/layout/{n}.xml"] for n in preview_names) + files["app/src/main/res/layout/widget_bus_fallback.xml"]
+layout_tags = set(re.findall(r"<([A-Za-z][A-Za-z0-9.]*)", all_widget_layouts))
+allowed_tags = {"FrameLayout", "LinearLayout", "TextView", "ImageView", "ImageButton", "Chronometer"}
+check(layout_tags <= allowed_tags and "<Space" not in all_widget_layouts,
+      f"semua layout widget RemoteViews sah tanpa Space: {sorted(layout_tags)}")
+for info, preview, desc in [
+        ("strip_bus_widget_info", "preview_widget_bus_strip", "widget_strip_description"),
+        ("mini_bus_widget_info", "preview_widget_bus_mini", "widget_mini_description"),
+        ("compact_bus_widget_info", "preview_widget_bus_compact", "widget_compact_description"),
+        ("next_bus_widget_info", "preview_widget_next_bus", "widget_description"),
+        ("schedule_bus_widget_info", "preview_widget_bus_schedule", "widget_schedule_description"),
+        ("alarm_bus_widget_info", "preview_widget_bus_alarm", "widget_alarm_description")]:
+    info_xml = files[f"app/src/main/res/xml/{info}.xml"]
+    preview_xml = files[f"app/src/main/res/layout/{preview}.xml"]
+    check(f'android:previewLayout="@layout/{preview}"' in info_xml
+          and f'android:description="@string/{desc}"' in info_xml
+          and desc in widget_strings and "15:15" in preview_xml,
+          f"preview dan deskripsi {info} tampil bercontoh")
+check("onEnabled" in widget_base and "onAppWidgetOptionsChanged" in widget_base
+      and "safeBuildViews" in widget_base and "widget_bus_fallback" in widget_base,
+      "widget lama terisi saat aktif/resize dan fallback gelap")
+check(not any(f'android:autoSizeMinTextSize="{n}sp"' in all_widget_layouts
+              for n in ["8", "9", "9.4", "9.8", "10.1", "10.9"]),
+      "tidak ada auto-size widget yang mengecilkan teks di bawah 11sp")
+check('android:textSize="16sp"' in compact_xml and 'android:textSize="34sp"' in compact_xml
+      and 'android:textSize="15sp"' in compact_xml and compact_xml.count("<TextView") == 4,
+      "widget 2x2 rute jam tiba terbaca besar")
 
 print("=== Gerbang pra-push Eumseong Bus Radar ===")
 for msg in oks:

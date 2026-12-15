@@ -3,9 +3,14 @@
     <string name="app_name">Eumseong Bus Radar</string>
     <string name="widget_strip_name">Bus Berikutnya Strip 4x1 — Eumseong</string>
     <string name="widget_mini_name">Bus Berikutnya Mini 2x1 — Eumseong</string>
-    <string name="widget_name">Bus Berikutnya Lebar — Eumseong</string>
-    <string name="widget_compact_name">Bus Berikutnya Ringkas — Eumseong</string>
-    <string name="widget_schedule_name">Tiga Bus Berikutnya — Eumseong</string>
-    <string name="widget_alarm_name">Alarm Bus Besar — Eumseong</string>
-    <string name="widget_description">Nomor bus, rute, jam berangkat asal, dan jam tiba acuan dengan ambience Sailfish, refresh, dan alarm.</string>
+    <string name="widget_name">Bus Berikutnya Lebar 4x2 — Eumseong</string>
+    <string name="widget_compact_name">Bus Berikutnya Ringkas 2x2 — Eumseong</string>
+    <string name="widget_schedule_name">Tiga Bus Berikutnya 4x3 — Eumseong</string>
+    <string name="widget_alarm_name">Alarm Bus Besar 4x2 — Eumseong</string>
+    <string name="widget_strip_description">Strip 4x1: nomor bus, rute, jam berangkat asal, dan jam tiba acuan.</string>
+    <string name="widget_mini_description">Mini 2x1: nomor bus, rute ringkas, jam utama, dan jam kedua.</string>
+    <string name="widget_description">Lebar 4x2: nomor bus, rute, jam berangkat asal, dan jam tiba acuan.</string>
+    <string name="widget_compact_description">Ringkas 2x2: nomor bus, rute ringkas, jam berangkat besar, dan jam tiba acuan.</string>
+    <string name="widget_schedule_description">Besar 4x3: tiga bus berikutnya dengan rute, jam berangkat, dan jam tiba.</string>
+    <string name="widget_alarm_description">Alarm 4x2: nomor bus, rute, hitung mundur, jam berangkat, dan jam tiba.</string>
 </resources>

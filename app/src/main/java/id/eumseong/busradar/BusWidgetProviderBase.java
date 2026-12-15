@@ -58,8 +58,28 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
 
     protected abstract Variant variant();
 
+    @Override public void onEnabled(Context context) {
+        updateAll(context);
+    }
+
     @Override public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
-        for (int id : ids) manager.updateAppWidget(id, buildViews(context, variant()));
+        for (int id : ids) manager.updateAppWidget(id, safeBuildViews(context, variant()));
+    }
+
+    @Override public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager,
+            int appWidgetId, android.os.Bundle newOptions) {
+        manager.updateAppWidget(appWidgetId, safeBuildViews(context, variant()));
+    }
+
+    private static RemoteViews safeBuildViews(Context context, Variant variant) {
+        try {
+            return buildViews(context, variant);
+        } catch (RuntimeException error) {
+            RemoteViews fallback = new RemoteViews(context.getPackageName(), R.layout.widget_bus_fallback);
+            fallback.setOnClickPendingIntent(R.id.widget_root,
+                    openIntent(context, 400 + variant.ordinal(), null));
+            return fallback;
+        }
     }
 
     @Override public void onReceive(Context context, Intent intent) {
@@ -79,7 +99,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
 
     private static void updateVariant(Context context, AppWidgetManager manager, Class<?> cls, Variant variant) {
         for (int id : manager.getAppWidgetIds(new ComponentName(context, cls))) {
-            manager.updateAppWidget(id, buildViews(context, variant));
+            manager.updateAppWidget(id, safeBuildViews(context, variant));
         }
     }
 

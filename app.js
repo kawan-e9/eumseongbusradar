@@ -37,7 +37,7 @@
       sun: `<svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>`,
       bus: `<svg class="ui-ico" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v2m8-2v2M7.5 14.5h.01M16.5 14.5h.01"/></svg>`,
       map: `<svg class="ui-ico" viewBox="0 0 24 24"><path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3z"/><path d="M9 3v15m6-12v15"/></svg>`,
-      bell: `<svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.83 21a2 2 0 0 1-3.46 0"/></svg>`,
+      bell: `<svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.93 21a2 2 0 0 1-3.46 0"/></svg>`,
       starOutline: `<svg class="ui-ico" viewBox="0 0 24 24"><polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9 12 3"/></svg>`,
       starFilled: `<svg class="ui-ico" viewBox="0 0 24 24" style="fill: currentColor;"><polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9 12 3"/></svg>`,
       search: `<svg class="ui-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>`,
@@ -79,7 +79,7 @@
     }
 
     const STORAGE_KEY = "eumseong_bus_radar_v27";
-    const APP_VERSION = "3.8";
+    const APP_VERSION = "3.9";
     let HOLIDAYS = new Set();
     function esc(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"’"}[c])); }
     function isHolidayDate(d){

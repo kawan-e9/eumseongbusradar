@@ -1,5 +1,10 @@
 # Eumseong Bus Radar
 
+## v3.9
+
+- Widget Ringkas 2×2 diperbaiki: elemen `Space` bukan RemoteViews yang membuat preview kosong dan widget tidak dapat ditambahkan dibuang. Semua enam varian kini memakai layout RemoteViews sah, preview khusus bercontoh terbaca, dan deskripsi per varian. Widget 2×2 dirombak besar: rute ringkas 16sp, label 13sp, jam berangkat 34sp, jam tiba 15sp, tombol refresh/alarm di baris sendiri. Background Sailfish simpel, tanpa garis rute, tanpa dobel, tanpa teks cuaca.
+- APK: `Eumseong-Bus-Radar-v3.9.apk`, versionCode 21, package `id.eumseong.busradar`.
+
 Jadwal bus koridor 대소·성본·무극·진천, alarm, peta hub, pencarian, dan cuaca live mengikuti GPS dengan fallback Eumseong.
 
 ## v3.8

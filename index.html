@@ -10,7 +10,7 @@
 <link rel="manifest" id="pwaManifestLink" href="./manifest.json" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-<link rel="stylesheet" href="./style.css?v=3.8" />
+<link rel="stylesheet" href="./style.css?v=3.9" />
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -47,7 +47,7 @@
           <button type="button" class="pill" id="dayStatusPill" onclick="toggleWeekendFilterHint()">Hari</button>
           <span class="pill" id="autoStatusPill">Alarm siap</span>
           <button type="button" class="pill" id="weatherPill" onclick="window.BusWeather&&window.BusWeather.refresh(true)">Cuaca…</button>
-          <span class="pill" id="appVersionPill">v3.8</span>
+          <span class="pill" id="appVersionPill">v3.9</span>
         </div>
       </div>
 
@@ -465,8 +465,8 @@
 <nav class="float-nav" aria-label="Navigasi cepat">
   <button type="button" id="topBtn" onclick="goTop()" aria-label="Kembali ke atas"><span id="topIco" aria-hidden="true"></span><small>Atas</small></button>
 </nav>
-<script src="./sky.js?v=3.8"></script>
-<script src="./app.js?v=3.8"></script>
+<script src="./sky.js?v=3.9"></script>
+<script src="./app.js?v=3.9"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("./sw.js").catch(()=>{});</script>
 </body>
 </html>

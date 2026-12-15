@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eumseong-bus-radar-v3.8';
+const CACHE_NAME = 'eumseong-bus-radar-v3.9';
 const ASSETS = [
   './',
   './index.html',
