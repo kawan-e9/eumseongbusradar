@@ -10,11 +10,8 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.LinearGradient;
-import android.graphics.Path;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.graphics.Shader;
 import android.os.SystemClock;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -22,8 +19,9 @@ import android.widget.RemoteViews;
 
 /**
  * Widget Eumseong Bus Radar: nomor bus, rute, dan jam saja.
- * Background glass OriginOS kaca buram murni dan statis digambar sebagai
- * bitmap native. Tanpa adegan cuaca/jam. Varian alarm memakai Chronometer.
+ * Tekstur widget disamakan dengan panel aplikasi dalamnya: navy gelap,
+ * permukaan datar bersih, border halus, dan aksen kuning. Tanpa efek
+ * cahaya dan tanpa adegan cuaca/jam. Varian alarm memakai Chronometer.
  */
 public abstract class BusWidgetProviderBase extends AppWidgetProvider {
     static final String PREFS = "bus_widget";
@@ -128,7 +126,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 openIntent(context, 300 + variant.ordinal(), "alarm"));
 
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        views.setImageViewBitmap(R.id.widget_scene, drawOriginFrostedGlass(variant));
+        views.setImageViewBitmap(R.id.widget_scene, drawAppPanelTexture(variant));
         if (!prefs.getBoolean(KEY_HAS_DATA, false)) {
             bindNoData(views, variant);
             return views;
@@ -212,10 +210,10 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         }
     }
 
-    // Glass OriginOS kaca buram murni: statis, elegan, tanpa adegan cuaca/jam.
-    // Hanya gradasi translusen halus, lapisan frost, kilau diagonal sangat
-    // tipis, pantulan bawah, highlight tepi, dan bayangan dalam.
-    private static Bitmap drawOriginFrostedGlass(Variant variant) {
+    // Tekstur panel aplikasi dalam, bukan permukaan dekoratif terpisah:
+    // latar navy #0C141D, panel datar #182434 dari rgba(24,36,52,.92),
+    // border putih 14% yang sama, tanpa gradasi atau efek cahaya.
+    private static Bitmap drawAppPanelTexture(Variant variant) {
         int w = variant == Variant.STRIP ? 640 : variant == Variant.MINI ? 320
                 : variant == Variant.COMPACT ? 340 : 546;
         int h = variant == Variant.STRIP || variant == Variant.MINI ? 112
@@ -223,66 +221,20 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bitmap);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-
-        // Palet kaca buram OriginOS tetap: abu-biru translusen lembut,
-        // cukup gelap agar teks putih dan jam kuning tetap kontras.
-        int glassTop = Color.argb(218, 74, 92, 112);
-        int glassMid = Color.argb(226, 52, 70, 90);
-        int glassBottom = Color.argb(234, 34, 50, 68);
-
         float radius = Math.min(w, h) * 0.14f;
-        RectF glassBounds = new RectF(1f, 1f, w - 1f, h - 1f);
-        Path glassPath = new Path();
-        glassPath.addRoundRect(glassBounds, radius, radius, Path.Direction.CW);
-        c.save();
-        c.clipPath(glassPath);
+        RectF panelBounds = new RectF(1f, 1f, w - 1f, h - 1f);
 
-        // Dasar kaca: gradasi diagonal halus, bukan gradasi langit.
-        p.setShader(new LinearGradient(0, 0, w, h,
-                new int[]{glassTop, glassMid, glassBottom},
-                new float[]{0f, 0.52f, 1f}, Shader.TileMode.CLAMP));
-        c.drawRect(0, 0, w, h, p);
-        p.setShader(null);
+        // Permukaan kartu aplikasi: datar, bersih, dan solid agar warna
+        // tidak berubah mengikuti wallpaper.
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(Color.rgb(24, 36, 52)); // #182434
+        c.drawRoundRect(panelBounds, radius, radius, p);
 
-        // Lapisan frost putih sangat lembut dari tepi atas.
-        p.setShader(new LinearGradient(0, 0, 0, h * 0.58f,
-                new int[]{Color.argb(34, 255, 255, 255), Color.TRANSPARENT},
-                null, Shader.TileMode.CLAMP));
-        c.drawRect(0, 0, w, h * 0.58f, p);
-        p.setShader(null);
-
-        // Kilau kaca diagonal statis dari kiri atas, tidak membentuk gambar.
-        Path glassSheen = new Path();
-        glassSheen.moveTo(0, 0);
-        glassSheen.lineTo(w * 0.52f, 0);
-        glassSheen.lineTo(w * 0.22f, h);
-        glassSheen.lineTo(0, h);
-        glassSheen.close();
-        p.setShader(new LinearGradient(0, 0, w * 0.52f, h,
-                new int[]{Color.argb(30, 255, 255, 255),
-                        Color.argb(6, 255, 255, 255), Color.TRANSPARENT},
-                null, Shader.TileMode.CLAMP));
-        c.drawPath(glassSheen, p);
-        p.setShader(null);
-
-        // Pantulan bawah sangat tipis agar permukaan terasa berlapis.
-        p.setShader(new LinearGradient(0, h * 0.72f, 0, h,
-                new int[]{Color.TRANSPARENT, Color.argb(18, 255, 255, 255)},
-                null, Shader.TileMode.CLAMP));
-        c.drawRect(0, h * 0.72f, w, h, p);
-        p.setShader(null);
-        c.restore();
-
-        // Highlight tepi halus dan bayangan dalam tipis di sekeliling kaca.
+        // Border panel aplikasi rgba(255,255,255,.14), bukan garis cahaya.
         p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(1.6f);
-        p.setColor(Color.argb(112, 255, 255, 255));
-        c.drawRoundRect(new RectF(1.2f, 1.2f, w - 1.2f, h - 1.2f), radius, radius, p);
-        p.setStrokeWidth(1f);
-        p.setColor(Color.argb(38, 0, 0, 0));
-        float inset = Math.max(3f, Math.min(w, h) * 0.018f);
-        c.drawRoundRect(new RectF(inset, inset, w - inset, h - inset),
-                Math.max(4f, radius - inset), Math.max(4f, radius - inset), p);
+        p.setStrokeWidth(1.5f);
+        p.setColor(Color.argb(36, 255, 255, 255)); // #24FFFFFF
+        c.drawRoundRect(panelBounds, radius, radius, p);
         p.setStyle(Paint.Style.FILL);
         return bitmap;
     }

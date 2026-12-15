@@ -1,14 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Tekstur panel aplikasi dalam: navy datar #182434, border putih 14%. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <corners android:radius="24dp" />
-    <gradient
-        android:angle="135"
-        android:startColor="#DA4A5C70"
-        android:centerColor="#E234465A"
-        android:endColor="#EA223244"
-        android:type="linear" />
+    <solid android:color="#182434" />
     <stroke
         android:width="1dp"
-        android:color="#70FFFFFF" />
+        android:color="#24FFFFFF" />
 </shape>
