@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Eumseong Bus Radar</string>
+    <string name="widget_strip_name">Bus Berikutnya Strip 4x1 — Eumseong</string>
+    <string name="widget_mini_name">Bus Berikutnya Mini 2x1 — Eumseong</string>
     <string name="widget_name">Bus Berikutnya Lebar — Eumseong</string>
     <string name="widget_compact_name">Bus Berikutnya Ringkas — Eumseong</string>
     <string name="widget_schedule_name">Tiga Bus Berikutnya — Eumseong</string>
     <string name="widget_alarm_name">Alarm Bus Besar — Eumseong</string>
-    <string name="widget_description">Bus berikutnya dengan jam berangkat asal, jam tiba acuan, hitung mundur berlabel, dan alarm aktif dari Eumseong Bus Radar.</string>
+    <string name="widget_description">Bus berikutnya kecil dan lebar dengan cuaca, adegan bus, jam berangkat asal, jam tiba acuan, hitung mundur, refresh, dan alarm.</string>
 </resources>

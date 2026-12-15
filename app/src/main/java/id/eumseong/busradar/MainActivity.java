@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setSupportMultipleWindows(true);
-        settings.setUserAgentString(settings.getUserAgentString() + " EumseongBusRadarApp/3.2");
+        settings.setUserAgentString(settings.getUserAgentString() + " EumseongBusRadarApp/3.3");
         settings.setGeolocationEnabled(true);
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 2001);
@@ -103,6 +103,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 enterFullscreen();
+                dispatchOpenTarget(getIntent());
             }
         });
 
@@ -162,6 +163,21 @@ public class MainActivity extends Activity {
         } else {
             webView.loadUrl("file:///android_asset/index.html");
         }
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        dispatchOpenTarget(intent);
+    }
+
+    private void dispatchOpenTarget(Intent intent) {
+        if (webView == null || intent == null) return;
+        String target = intent.getStringExtra("openTarget");
+        if (target == null || target.isEmpty()) return;
+        String safe = target.replaceAll("[^a-zA-Z0-9_-]", "");
+        webView.evaluateJavascript(
+                "window.handleBusOpenTarget&&window.handleBusOpenTarget('" + safe + "')", null);
     }
 
     private boolean handleUrl(Uri uri) {
@@ -390,7 +406,8 @@ public class MainActivity extends Activity {
                 }
                 SharedPreferences prefs = getSharedPreferences(
                         BusWidgetProviderBase.PREFS, Context.MODE_PRIVATE);
-                prefs.edit()
+                SharedPreferences.Editor editor = prefs.edit();
+                editor
                         .putBoolean(BusWidgetProviderBase.KEY_HAS_DATA,
                                 data.optBoolean("hasData", true))
                         .putBoolean(BusWidgetProviderBase.KEY_EMPTY,
@@ -435,7 +452,39 @@ public class MainActivity extends Activity {
                                 upcoming.toString())
                         .putLong(BusWidgetProviderBase.KEY_UPDATED_AT,
                                 data.optLong("updatedAt", System.currentTimeMillis()))
-                        .apply();
+                        .putInt(BusWidgetProviderBase.KEY_WEATHER_CODE,
+                                data.optInt("weatherCode", 0))
+                        .putInt(BusWidgetProviderBase.KEY_WEATHER_IS_DAY,
+                                data.optInt("weatherIsDay", 1))
+                        .putFloat(BusWidgetProviderBase.KEY_WEATHER_CLOUD,
+                                (float) data.optDouble("weatherCloud", 20))
+                        .putFloat(BusWidgetProviderBase.KEY_WEATHER_RAIN,
+                                (float) data.optDouble("weatherRain", 0))
+                        .putFloat(BusWidgetProviderBase.KEY_WEATHER_SNOW,
+                                (float) data.optDouble("weatherSnow", 0))
+                        .putFloat(BusWidgetProviderBase.KEY_WEATHER_PRECIP,
+                                (float) data.optDouble("weatherPrecip", 0))
+                        .putString(BusWidgetProviderBase.KEY_WEATHER_LABEL,
+                                data.optString("weatherLabel", "Eumseong"))
+                        .putBoolean(BusWidgetProviderBase.KEY_WEATHER_LIVE,
+                                data.optBoolean("weatherLive", false))
+                        .putFloat(BusWidgetProviderBase.KEY_SCENE_PROGRESS,
+                                (float) data.optDouble("sceneProgress", 0))
+                        .putString(BusWidgetProviderBase.KEY_SCENE_FROM,
+                                data.optString("sceneFrom", "무극"))
+                        .putString(BusWidgetProviderBase.KEY_SCENE_MID,
+                                data.optString("sceneMid", "성본"))
+                        .putString(BusWidgetProviderBase.KEY_SCENE_TO,
+                                data.optString("sceneTo", "대소"))
+                        .putString(BusWidgetProviderBase.KEY_SCENE_STATUS,
+                                data.optString("sceneStatus", "Estimasi jadwal"));
+                if (data.has("weatherTemp") && !data.isNull("weatherTemp")) {
+                    editor.putFloat(BusWidgetProviderBase.KEY_WEATHER_TEMP,
+                            (float) data.optDouble("weatherTemp", 0));
+                } else {
+                    editor.remove(BusWidgetProviderBase.KEY_WEATHER_TEMP);
+                }
+                editor.apply();
                 BusWidgetProviderBase.updateAll(MainActivity.this);
             } catch (Exception ignored) {
                 // Payload widget rusak tidak boleh mengganggu aplikasi utama.

@@ -2,17 +2,17 @@
 
 Jadwal bus koridor 대소·성본·무극·진천, alarm, peta hub, pencarian, dan cuaca live mengikuti GPS dengan fallback Eumseong.
 
-## v3.2
+## v3.3
 
-- APK fullscreen immersive seperti Teman Saenghwal: status bar dan navigation bar tersembunyi, konten sampai tepi layar, geser tepi menampilkan bar sementara, dock tetap aman dari gesture bar.
-- Judul header utuh tanpa ellipsis; tipografi isi, label, angka, dan tombol naik skala seimbang dengan kartu.
-- Hero bus berikutnya menampilkan rute, Berangkat asal, Tiba acuan, hitung mundur berlabel, status alarm, dan bus cadangan.
-- Kartu jadwal membedakan Berikutnya, Segera, Sekarang, Sudah lewat, dan Alarm aktif.
-- Tab Peta Hub dirapatkan: chip simpul dan tombol Terhubung ke menjadi pil 46px berteks besar, kartu simpul/koridor padding rapat, isi lebih banyak terlihat tanpa terasa sempit.
-- Empat varian widget Android terdeteksi terpisah: Ringkas 2×2, Lebar 4×2, Tiga Bus 4×3, dan Alarm Besar. Semua menampilkan jam berangkat asal dan jam tiba acuan berlabel.
-- Pengaturan Widget Layar Utama memilih acuan utama widget: jam berangkat asal (bawaan) atau jam tiba halte acuan; pilihan tersimpan dan langsung memperbarui widget.
-- Batas widget: hitung mundur Chronometer berjalan tanpa membuka aplikasi, tetapi widget tidak mengambil jadwal sendiri. Setelah bus lewat, buka aplikasi agar bus berikutnya dimuat; pembaruan berkala Android minimal 30 menit dan tidak dijamin tepat waktu.
-- APK: `Eumseong-Bus-Radar-v3.2.apk`, versionCode 14, package `id.eumseong.busradar`.
+- Strip kuning fullscreen dibuang: toast kuning yang tersembunyi kini benar-benar tidak terlihat dan tidak mengintip dari safe-area atas; fullscreen immersive dan dock aman dipertahankan.
+- Header subjudul 대소·성본·무극·진천 tetap satu baris, judul utuh, tipografi seimbang.
+- Peta Hub menjadi peta vektor SVG interaktif offline: 17 simpul pada koordinat geografis perkiraan wilayah, pan, zoom cubit/tombol/roda, label awal tidak bertumpuk, kontrol/panel/legenda terpisah di bawah peta.
+- Ketuk simpul menampilkan koridor, bus berikutnya dari jadwal, tombol jadikan awal/tujuan, jadwal, dan KakaoMap. Awal-tujuan memakai Dijkstra berbobot menit ruas, menyorot jalur/transit, dan menampilkan estimasi perjalanan di luar waktu tunggu.
+- GPS pengguna dan simpul terdekat tampil bila izin diberikan; tanpa GPS peta tetap berfungsi. Marker bus adalah estimasi dari jadwal, bukan GPS bus sebenarnya. Koordinat simpul adalah perkiraan pusat wilayah/halte, bukan survei titik tiang halte; KakaoMap dipakai untuk navigasi presisi.
+- Enam varian widget: Strip 4×1, Mini 2×1, Ringkas 2×2, Lebar 4×2, Tiga Bus 4×3, Alarm 4×2. Background bitmap native mengikuti cuaca dan adegan bus Daeso–Seongbon–Mugeuk mengikuti progres jadwal; tombol refresh menggambar ulang, tombol alarm membuka Tersimpan/alarm, ketuk widget membuka aplikasi.
+- Batas widget: RemoteViews bukan animasi 60fps. Adegan diperbarui saat data/cuaca berubah, refresh ditekan, aplikasi dibuka, dan pembaruan berkala Android minimum 30 menit; Chronometer tetap berjalan.
+- Semua ikon web SVG dan ikon/adegan widget vektor/bitmap native; emoticon/emoji dilarang oleh `tools/cek.py`.
+- APK: `Eumseong-Bus-Radar-v3.3.apk`, versionCode 15, package `id.eumseong.busradar`.
 
 ## v3.1
 

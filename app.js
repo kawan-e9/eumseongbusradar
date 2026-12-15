@@ -41,12 +41,22 @@
       starOutline: `<svg class="ui-ico" viewBox="0 0 24 24"><polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9 12 3"/></svg>`,
       starFilled: `<svg class="ui-ico" viewBox="0 0 24 24" style="fill: currentColor;"><polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9 12 3"/></svg>`,
       search: `<svg class="ui-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>`,
-      zap: `<svg class="ui-ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
+      zap: `<svg class="ui-ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+      eye: `<svg class="ui-ico" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,
+      swap: `<svg class="ui-ico" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>`,
+      arrowUp: `<svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`,
+      arrowRight: `<svg class="ui-ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
+      locate: `<svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>`,
+      external: `<svg class="ui-ico" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4L10 14M20 14v6H4V4h6"/></svg>`
     };
 
     function mountStaticIcons() {
       const mapSlots = {
-        glanceIcoSlot: SVG_ICONS.zap,
+        glanceIco: SVG_ICONS.eye,
+        swapGraphIco: SVG_ICONS.swap,
+        mapGpsIco: SVG_ICONS.locate,
+        topIco: SVG_ICONS.arrowUp,
+        anchorDotIco: SVG_ICONS.locate,
         simIcoSlot: SVG_ICONS.clock,
         kickerHomeIco: SVG_ICONS.zap,
         btnAlarmNearIco: SVG_ICONS.bell,
@@ -69,7 +79,7 @@
     }
 
     const STORAGE_KEY = "eumseong_bus_radar_v27";
-    const APP_VERSION = "3.2";
+    const APP_VERSION = "3.3";
     let HOLIDAYS = new Set();
     function esc(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"’"}[c])); }
     function isHolidayDate(d){
@@ -154,7 +164,7 @@
     } catch (e) {}
 
     let audioCtx = null, toastTimer = null, isSliderDragging = false;
-    let mapState = { mode: "INSPECT", scale: 1, tx: 0, ty: 0, dragging: false, startX: 0, startY: 0, routeFrom: "MUGEUK_TERM", routeTo: "DAESO_STOP", activeLine: "ALL" };
+    let mapState = { mode: "INSPECT", scale: 1, tx: 0, ty: 0, routeFrom: "DAESO", routeTo: "MUGEUK", selected: "DAESO", activeLine: "ALL", gps: null };
     const HUB_LABELS = { MUGEUK_TERM: "무극", DAESO_STOP: "대소", SEONGBON: "성본", JINCHEON_LINE: "진천", EUMSEONG_CITY: "음성" };
 
     const HUB_PCT_COORDS = {
@@ -164,6 +174,305 @@
       JINCHEON_LINE: { x: 22, y: 63, label: "진천", svg: [88, 189] },
       EUMSEONG_CITY: { x: 78, y: 63, label: "음성", svg: [312, 189] }
     };
+
+    const GEO_NODES = {
+      GAMGOK:{lat:37.093,lon:127.738,labelDx:0,labelDy:-16,anchor:"middle"},
+      SAENGGEUK:{lat:37.020,lon:127.688,labelDx:18,labelDy:-4,anchor:"start"},
+      SAMSUNG:{lat:36.995,lon:127.565,labelDx:0,labelDy:-16,anchor:"middle"},
+      MUGEUK:{lat:36.985,lon:127.692,labelDx:18,labelDy:-8,anchor:"start"},
+      SEONGBON:{lat:36.966,lon:127.612,labelDx:0,labelDy:24,anchor:"middle"},
+      DAESO:{lat:36.968,lon:127.542,labelDx:-16,labelDy:-10,anchor:"end"},
+      GWANGHYEWON:{lat:36.995,lon:127.475,labelDx:0,labelDy:-16,anchor:"middle"},
+      BAEKGOK:{lat:36.985,lon:127.385,labelDx:0,labelDy:-16,anchor:"middle"},
+      IWOL:{lat:36.955,lon:127.445,labelDx:-16,labelDy:4,anchor:"end"},
+      JINCHEON:{lat:36.855,lon:127.435,labelDx:0,labelDy:24,anchor:"middle"},
+      DEOKSAN:{lat:36.925,lon:127.565,labelDx:-16,labelDy:14,anchor:"end"},
+      MAENGDONG:{lat:36.935,lon:127.665,labelDx:18,labelDy:14,anchor:"start"},
+      HYEOKSIN:{lat:36.885,lon:127.635,labelDx:0,labelDy:24,anchor:"middle"},
+      CHOPYEONG:{lat:36.835,lon:127.545,labelDx:0,labelDy:24,anchor:"middle"},
+      JEUNGPYEONG:{lat:36.785,lon:127.585,labelDx:0,labelDy:24,anchor:"middle"},
+      BOCHEON:{lat:36.875,lon:127.735,labelDx:16,labelDy:4,anchor:"start"},
+      EUMSEONG:{lat:36.940,lon:127.690,labelDx:18,labelDy:-6,anchor:"start"}
+    };
+    const GEO_EDGES = [
+      ["GAMGOK","SAENGGEUK",18,"CITY"],["SAENGGEUK","MUGEUK",16,"CITY"],["SAENGGEUK","SAMSUNG",24,"CITY"],
+      ["SAMSUNG","MUGEUK",22,"MAIN"],["SAMSUNG","DAESO",14,"MAIN"],["SAMSUNG","GWANGHYEWON",18,"JIN"],
+      ["MUGEUK","SEONGBON",12,"MAIN"],["SEONGBON","DAESO",7,"MAIN"],["DAESO","GWANGHYEWON",15,"JIN"],
+      ["DAESO","DEOKSAN",16,"JIN"],["GWANGHYEWON","IWOL",14,"JIN"],["GWANGHYEWON","BAEKGOK",20,"JIN"],
+      ["IWOL","BAEKGOK",18,"JIN"],["IWOL","JINCHEON",20,"JIN"],["IWOL","DEOKSAN",24,"JIN"],
+      ["JINCHEON","BAEKGOK",28,"JIN"],["JINCHEON","DEOKSAN",24,"JIN"],["JINCHEON","CHOPYEONG",22,"INTER"],
+      ["DEOKSAN","HYEOKSIN",16,"INTER"],["DEOKSAN","MAENGDONG",20,"INTER"],["MUGEUK","MAENGDONG",14,"INTER"],
+      ["MAENGDONG","HYEOKSIN",15,"INTER"],["MAENGDONG","BOCHEON",20,"CITY"],["HYEOKSIN","CHOPYEONG",18,"INTER"],
+      ["HYEOKSIN","BOCHEON",20,"CITY"],["CHOPYEONG","JEUNGPYEONG",16,"INTER"],["JEUNGPYEONG","BOCHEON",24,"CITY"],
+      ["BOCHEON","EUMSEONG",18,"CITY"],["MUGEUK","EUMSEONG",16,"CITY"]
+    ];
+    const GEO_BOUNDS = {minLon:127.335,maxLon:127.795,minLat:36.735,maxLat:37.135};
+    function geoProject(lat,lon){
+      const x=18+((lon-GEO_BOUNDS.minLon)/(GEO_BOUNDS.maxLon-GEO_BOUNDS.minLon))*384;
+      const y=18+((GEO_BOUNDS.maxLat-lat)/(GEO_BOUNDS.maxLat-GEO_BOUNDS.minLat))*324;
+      return [x,y];
+    }
+    function geoNode(id){ return BUS_NETWORK_TOPOLOGY.hubs.find(h=>h.id===id) || BUS_NETWORK_TOPOLOGY.hubs[0]; }
+    function geoShort(id){ return geoNode(id).name.split(" ")[0]; }
+    function geoDistanceKm(a,b){
+      const R=6371,dLat=(b.lat-a.lat)*Math.PI/180,dLon=(b.lon-a.lon)*Math.PI/180;
+      const q=Math.sin(dLat/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLon/2)**2;
+      return 2*R*Math.asin(Math.sqrt(q));
+    }
+    function nextBusForGeoNode(id,effDate=getEffectiveNow()){
+      const kw=geoShort(id);
+      return BUS_SCHEDULES.filter(b=>b.origin.includes(kw)||b.stops.includes(kw))
+        .sort((a,b)=>timeToMinutes(a.time)-timeToMinutes(b.time))
+        .find(b=>getDeltaInfo(b.time,effDate).diff>=0) || null;
+    }
+    function corridorsForGeoNode(id){
+      const kw=geoShort(id);
+      return BUS_NETWORK_TOPOLOGY.corridors.filter(c=>c.title.includes(kw)||c.stops.includes(kw));
+    }
+    function findShortestTopologyPath(startId,endId){
+      if(startId===endId) return {path:[startId],minutes:0};
+      const adj={};
+      GEO_EDGES.forEach(([u,v,min])=>{ (adj[u] ||= []).push([v,min]); (adj[v] ||= []).push([u,min]); });
+      const dist={[startId]:0}, prev={}, open=new Set([startId]);
+      while(open.size){
+        let cur=null,best=Infinity;
+        open.forEach(id=>{ if(dist[id]<best){best=dist[id];cur=id;} });
+        if(cur===endId) break;
+        open.delete(cur);
+        (adj[cur]||[]).forEach(([nxt,min])=>{
+          const nd=dist[cur]+min;
+          if(dist[nxt]===undefined||nd<dist[nxt]){dist[nxt]=nd;prev[nxt]=cur;open.add(nxt);}
+        });
+      }
+      if(dist[endId]===undefined) return {path:[startId,endId],minutes:0};
+      const path=[endId]; let cur=endId;
+      while(cur!==startId){cur=prev[cur];path.unshift(cur);}
+      return {path,minutes:dist[endId]};
+    }
+    function estimateBusOnMap(effDate=getEffectiveNow()){
+      const cur=effDate.getHours()*60+effDate.getMinutes()+effDate.getSeconds()/60;
+      const trips=BUS_SCHEDULES.filter(b=>b.board==="BOARD_DAESO_STOP"&&b.stops.includes("성본")&&(b.origin.includes("무극")||b.origin.includes("대소")))
+        .sort((a,b)=>timeToMinutes(a.time)-timeToMinutes(b.time));
+      const running=trips.find(b=>{const e=cur-timeToMinutes(b.time);return e>=0&&e<=24;});
+      const bus=running||trips.find(b=>timeToMinutes(b.time)>=cur)||trips[0];
+      if(!bus) return null;
+      const reverse=bus.origin.includes("대소");
+      const ids=reverse?["DAESO","SEONGBON","MUGEUK"]:["MUGEUK","SEONGBON","DAESO"];
+      const leg1=reverse?7:12,total=reverse?22:24,elapsed=cur-timeToMinutes(bus.time);
+      let frac=0,status="";
+      if(elapsed<0){frac=0;status=`Estimasi jadwal: menunggu ${bus.busNo||"버스"} ${bus.time} di ${geoShort(ids[0])} (${getDeltaInfo(bus.time,effDate).label})`;}
+      else if(elapsed<=leg1){frac=(elapsed/leg1)*0.5;status=`Estimasi jadwal: ${bus.busNo||"버스"} ${bus.time} ${geoShort(ids[0])} → 성본`;}
+      else if(elapsed<=total){frac=0.5+((elapsed-leg1)/(total-leg1))*0.5;status=`Estimasi jadwal: ${bus.busNo||"버스"} ${bus.time} 성본 → ${geoShort(ids[2])}`;}
+      else {frac=1;status=`Estimasi jadwal: ${bus.busNo||"버스"} ${bus.time} tiba ${geoShort(ids[2])}`;}
+      const pts=ids.map(id=>geoProject(GEO_NODES[id].lat,GEO_NODES[id].lon));
+      const seg=frac<0.5?0:1,t=frac<0.5?frac*2:(frac-0.5)*2;
+      return {bus,ids,frac,x:lerp(pts[seg][0],pts[seg+1][0],t),y:lerp(pts[seg][1],pts[seg+1][1],t),status};
+    }
+    function renderInteractiveMap(){
+      const svg=document.getElementById("interactiveMapSvg"); if(!svg) return;
+      const route=findShortestTopologyPath(mapState.routeFrom,mapState.routeTo||mapState.routeFrom);
+      const routeEdges=new Set();
+      for(let i=0;i<route.path.length-1;i++){routeEdges.add(route.path[i]+"-"+route.path[i+1]);routeEdges.add(route.path[i+1]+"-"+route.path[i]);}
+      const lineColors={MAIN:"#fee500",INTER:"#38bdf8",JIN:"#f97316",CITY:"#22c55e"};
+      const bg=`
+        <defs><linearGradient id="geoLand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10243a"/><stop offset="1" stop-color="#0a2a2a"/></linearGradient></defs>
+        <rect x="-500" y="-500" width="1420" height="1360" fill="url(#geoLand)"/>
+        <path d="M-40 300 C70 255 105 300 190 250 S330 190 470 225 L470 420 L-40 420Z" fill="rgba(34,197,94,.10)"/>
+        <path d="M-30 70 C80 35 150 95 250 55 S390 20 460 55 L460 -40 L-30 -40Z" fill="rgba(56,189,248,.08)"/>
+        <path d="M35 355 C95 285 80 220 145 175 S235 90 330 35" fill="none" stroke="rgba(56,189,248,.34)" stroke-width="7" stroke-linecap="round"/>
+        <path d="M0 128 H420 M0 238 H420 M105 0 V360 M245 0 V360 M355 0 V360" stroke="rgba(148,163,184,.13)" stroke-width="1"/>
+        <text x="382" y="34" fill="#dbeafe" font-size="11" font-weight="900">U</text>
+        <path d="M387 52 L381 66 H393Z" fill="#dbeafe"/>
+        <text x="28" y="338" fill="rgba(219,234,254,.62)" font-size="11" font-weight="800">진천군</text>
+        <text x="330" y="96" fill="rgba(219,234,254,.62)" font-size="11" font-weight="800">음성군</text>`;
+      const edges=GEO_EDGES.map(([u,v,min,line])=>{
+        const a=geoProject(GEO_NODES[u].lat,GEO_NODES[u].lon),b=geoProject(GEO_NODES[v].lat,GEO_NODES[v].lon);
+        const inRoute=routeEdges.has(u+"-"+v),dim=mapState.activeLine!=="ALL"&&mapState.activeLine!==line&&!inRoute;
+        return `<line data-edge="${u}-${v}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${inRoute?"#ffffff":lineColors[line]}" stroke-width="${inRoute?7:3.4}" stroke-linecap="round" opacity="${dim?0.16:0.92}"/>
+                <line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${lineColors[line]}" stroke-width="${inRoute?3.6:1.4}" stroke-linecap="round" opacity="${dim?0.16:0.95}"/>`;
+      }).join("");
+      const gps=mapState.gps?(()=>{const p=geoProject(mapState.gps.lat,mapState.gps.lon);return `<g id="mapGpsMarker"><circle cx="${p[0]}" cy="${p[1]}" r="16" fill="rgba(56,189,248,.22)"/><circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#38bdf8" stroke="#fff" stroke-width="3"/><text class="geo-label" x="${p[0]}" y="${p[1]+28}" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">Saya</text></g>`;})():"";
+      const est=estimateBusOnMap();
+      const busMarker=est?`<g id="mapBusEstimate" transform="translate(${est.x} ${est.y})"><circle r="15" fill="rgba(254,229,0,.24)"/><rect x="-11" y="-9" width="22" height="17" rx="5" fill="#fee500" stroke="#0b1622" stroke-width="2"/><path d="M-11 -1 H11 M-6 8 V12 M6 8 V12" stroke="#0b1622" stroke-width="2" fill="none"/><circle cx="-5.5" cy="3.5" r="1.6" fill="#0b1622"/><circle cx="5.5" cy="3.5" r="1.6" fill="#0b1622"/><text class="geo-label" x="-8" y="30" text-anchor="end" fill="#fff" font-size="10.5" font-weight="900">Estimasi ${esc(est.bus.busNo||"버스")}</text></g>`:"";
+      const nodes=BUS_NETWORK_TOPOLOGY.hubs.map(h=>{
+        const g=GEO_NODES[h.id],p=geoProject(g.lat,g.lon),short=geoShort(h.id);
+        const selected=mapState.selected===h.id,start=mapState.routeFrom===h.id,end=mapState.routeTo===h.id,inRoute=route.path.includes(h.id);
+        const fill=start?"#38bdf8":end?"#10b981":selected||inRoute?"#fee500":"#f8fafc";
+        return `<g class="geo-node" data-node="${h.id}" tabindex="0" role="button" aria-label="${esc(h.name)}" onclick="onGeoNodeTap('${h.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();onGeoNodeTap('${h.id}')}">
+          <circle cx="${p[0]}" cy="${p[1]}" r="17" fill="transparent"/>
+          <circle class="geo-node-ring" cx="${p[0]}" cy="${p[1]}" r="${selected||start||end?9:7}" fill="${fill}" stroke="#0b1622" stroke-width="2.4"/>
+          <circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#0b1622"/>
+          <text class="geo-label" data-label="${h.id}" x="${p[0]+g.labelDx}" y="${p[1]+g.labelDy}" text-anchor="${g.anchor}" fill="#ffffff" font-size="12" font-weight="900">${esc(short)}</text>
+        </g>`;
+      }).join("");
+      svg.innerHTML=`<g id="interactiveMapWorld" transform="translate(${mapState.tx} ${mapState.ty}) scale(${mapState.scale})">${bg}${edges}${gps}${nodes}${busMarker}</g>`;
+      const note=document.getElementById("mapLiveTrackNote");
+      if(note&&est) note.textContent=est.status+" · bukan GPS bus sebenarnya";
+    }
+    function applyMapTransform(){
+      const world=document.getElementById("interactiveMapWorld");
+      if(world) world.setAttribute("transform",`translate(${mapState.tx} ${mapState.ty}) scale(${mapState.scale})`);
+    }
+    function clampMapTransform(){
+      mapState.scale=Math.max(0.72,Math.min(3.2,mapState.scale));
+      const maxX=260*mapState.scale,maxY=220*mapState.scale;
+      mapState.tx=Math.max(-maxX,Math.min(maxX,mapState.tx));
+      mapState.ty=Math.max(-maxY,Math.min(maxY,mapState.ty));
+    }
+    function zoomMap(delta){
+      const old=mapState.scale; mapState.scale=Math.max(0.72,Math.min(3.2,Number((mapState.scale+delta).toFixed(2))));
+      const cx=210,cy=180,ratio=mapState.scale/old;
+      mapState.tx=cx-(cx-mapState.tx)*ratio; mapState.ty=cy-(cy-mapState.ty)*ratio;
+      clampMapTransform(); applyMapTransform();
+    }
+    function resetMapView(){mapState.scale=1;mapState.tx=0;mapState.ty=0;applyMapTransform();}
+    function initMapGestures(){
+      const view=document.getElementById("interactiveMapViewport"); if(!view||view.dataset.ready) return; view.dataset.ready="1";
+      const pointers=new Map(); let lastPinch=0,lastMid=null,moved=false;
+      view.addEventListener("pointerdown",e=>{
+        if(e.target.closest("button")) return;
+        pointers.set(e.pointerId,{x:e.clientX,y:e.clientY}); moved=false;
+        try{view.setPointerCapture?.(e.pointerId);}catch(_){}
+      });
+      view.addEventListener("pointermove",e=>{
+        if(!pointers.has(e.pointerId)) return;
+        const prev=pointers.get(e.pointerId); pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+        const pts=[...pointers.values()];
+        if(pts.length===1){
+          const dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+          if(Math.abs(dx)+Math.abs(dy)>2) moved=true;
+          mapState.tx+=dx;mapState.ty+=dy;clampMapTransform();applyMapTransform();
+        }else if(pts.length>=2){
+          const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+          const mid={x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2};
+          if(lastPinch>0){
+            const rect=view.getBoundingClientRect(),sx=420/rect.width,sy=360/rect.height;
+            const cx=(mid.x-rect.left)*sx,cy=(mid.y-rect.top)*sy,old=mapState.scale;
+            mapState.scale=Math.max(0.72,Math.min(3.2,old*(dist/lastPinch)));
+            const ratio=mapState.scale/old;
+            mapState.tx=cx-(cx-mapState.tx)*ratio+(mid.x-lastMid.x)*sx;
+            mapState.ty=cy-(cy-mapState.ty)*ratio+(mid.y-lastMid.y)*sy;
+            clampMapTransform();applyMapTransform();moved=true;
+          }
+          lastPinch=dist;lastMid=mid;
+        }
+      });
+      const end=e=>{pointers.delete(e.pointerId);if(pointers.size<2){lastPinch=0;lastMid=null;}};
+      view.addEventListener("pointerup",end);view.addEventListener("pointercancel",end);
+      view.addEventListener("wheel",e=>{e.preventDefault();zoomMap(e.deltaY<0?0.18:-0.18);},{passive:false});
+      view.addEventListener("click",e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false;}},true);
+    }
+    function setMapMode(mode){
+      mapState.mode=mode;
+      document.getElementById("mapModeInspectBtn")?.classList.toggle("active",mode==="INSPECT");
+      document.getElementById("mapModeRouteBtn")?.classList.toggle("active",mode==="ROUTE");
+      if(mode==="ROUTE") showToast("Mode Rute: ketuk awal lalu tujuan di peta");
+      updateMapHud(getEffectiveNow());
+    }
+    function filterMapLine(lineKey,btnEl){
+      mapState.activeLine=lineKey;
+      document.querySelectorAll(".leg-pill").forEach(b=>b.classList.toggle("active",b===btnEl||b.dataset.line===lineKey));
+      renderInteractiveMap();
+    }
+    function setRouteEndpoint(which,id){
+      if(which==="from") mapState.routeFrom=id; else mapState.routeTo=id;
+      mapState.selected=id;
+      const fromSel=document.getElementById("graphFromSelect"),toSel=document.getElementById("graphToSelect");
+      if(fromSel) fromSel.value=mapState.routeFrom;
+      if(toSel&&mapState.routeTo) toSel.value=mapState.routeTo;
+      computeShortestGraphRoute(false); renderGeoNodeDetail(id); updateMapHud(getEffectiveNow());
+    }
+    function onGeoNodeTap(id){
+      selectedTopologyHubId=id; mapState.selected=id;
+      if(mapState.mode==="ROUTE"){
+        if(!mapState.routeFrom||(mapState.routeFrom&&mapState.routeTo)){mapState.routeFrom=id;mapState.routeTo=null;showToast("Awal: "+geoNode(id).name+" — ketuk tujuan");}
+        else if(mapState.routeFrom!==id){mapState.routeTo=id;}
+        const fromSel=document.getElementById("graphFromSelect"),toSel=document.getElementById("graphToSelect");
+        if(fromSel) fromSel.value=mapState.routeFrom;
+        if(toSel&&mapState.routeTo) toSel.value=mapState.routeTo;
+        computeShortestGraphRoute(false);
+      }
+      renderGeoNodeDetail(id); renderNetworkTopology(false); updateMapHud(getEffectiveNow());
+    }
+    function onMapNodeTap(hubKey){
+      const map={MUGEUK_TERM:"MUGEUK",DAESO_STOP:"DAESO",SEONGBON:"SEONGBON",JINCHEON_LINE:"JINCHEON",EUMSEONG_CITY:"EUMSEONG"};
+      onGeoNodeTap(map[hubKey]||hubKey);
+    }
+    function renderGeoNodeDetail(id=mapState.selected){
+      const box=document.getElementById("mapNodeDetail"); if(!box) return;
+      const h=geoNode(id),g=GEO_NODES[id],next=nextBusForGeoNode(id),corridors=corridorsForGeoNode(id);
+      const kakao=`https://map.kakao.com/link/map/${encodeURIComponent(h.name)},${g.lat},${g.lon}`;
+      const nearest=mapState.gps?`<div class="map-node-detail-meta">Dari GPS Anda: sekitar ${geoDistanceKm(mapState.gps,g).toFixed(1)} km garis lurus.</div>`:"";
+      box.innerHTML=`
+        <div class="map-node-detail-head"><div>
+          <div class="map-node-detail-title">${esc(h.name)}</div>
+          <div class="map-node-detail-meta">${esc(h.zone)} · ${g.lat.toFixed(4)}, ${g.lon.toFixed(4)} · koordinat wilayah perkiraan</div>
+          <div class="map-node-detail-meta">${esc(h.desc)}</div>
+          <div class="map-node-detail-meta"><strong>Bus berikutnya:</strong> ${next?`${next.time} · ${esc(next.busNo||"버스")} · ${esc(formatRouteChain(next.origin,next.stops))} (${getDeltaInfo(next.time,getEffectiveNow()).label})`:"tidak ada sisa jadwal yang menyebut simpul ini hari ini"}</div>
+          <div class="map-node-detail-meta"><strong>Koridor:</strong> ${corridors.length?corridors.map(c=>esc(c.code+" "+c.title)).join(" · "):"lihat jadwal terkait"}</div>
+          ${nearest}
+        </div></div>
+        <div class="map-node-actions">
+          <button type="button" class="btn-primary" onclick="setRouteEndpoint('from','${id}')">${SVG_ICONS.map}Jadikan awal</button>
+          <button type="button" class="btn-secondary" onclick="setRouteEndpoint('to','${id}')">${SVG_ICONS.arrowRight}Jadikan tujuan</button>
+          <button type="button" class="btn-secondary" onclick="searchTopologyStop('${esc(geoShort(id))}')">${SVG_ICONS.search}Jadwal</button>
+          <a class="btn-secondary" href="${kakao}" target="_blank" rel="noopener">${SVG_ICONS.external}KakaoMap</a>
+        </div>`;
+    }
+    function locateOnMap(){
+      const btn=document.getElementById("mapGpsBtn");
+      if(!navigator.geolocation){showToast("GPS tidak tersedia di perangkat ini");return;}
+      if(btn) btn.disabled=true;
+      navigator.geolocation.getCurrentPosition(pos=>{
+        if(btn) btn.disabled=false;
+        mapState.gps={lat:pos.coords.latitude,lon:pos.coords.longitude,accuracy:pos.coords.accuracy};
+        let nearest=null,best=Infinity;
+        Object.entries(GEO_NODES).forEach(([id,g])=>{const d=geoDistanceKm(mapState.gps,g);if(d<best){best=d;nearest=id;}});
+        mapState.selected=nearest; selectedTopologyHubId=nearest;
+        renderInteractiveMap(); renderGeoNodeDetail(nearest); renderNetworkTopology(false);
+        showToast(`GPS aktif · simpul terdekat ${geoNode(nearest).name} sekitar ${best.toFixed(1)} km`);
+        updateMapHud(getEffectiveNow());
+      },()=>{if(btn)btn.disabled=false;showToast("Izin GPS ditolak atau lokasi belum tersedia; peta tetap bisa dipakai");},
+      {enableHighAccuracy:true,timeout:10000,maximumAge:30000});
+    }
+    function renderRouteFromMapNodes(effDate=getEffectiveNow()){
+      const listEl=document.getElementById("hubScheduleList"); if(!listEl) return;
+      const fromKw=geoShort(mapState.routeFrom),toKw=mapState.routeTo?geoShort(mapState.routeTo):"";
+      const matched=BUS_SCHEDULES.filter(b=>{
+        const ok=b.origin.includes(fromKw)||b.stops.includes(fromKw);
+        return ok&&(!toKw||b.origin.includes(toKw)||b.stops.includes(toKw));
+      }).sort((a,b)=>timeToMinutes(a.time)-timeToMinutes(b.time));
+      const next=matched.find(b=>getDeltaInfo(b.time,effDate).diff>=0);
+      renderBusList(listEl,matched,effDate,next?next.id:null,
+        `Tidak ada bus langsung ${esc(fromKw)} → ${esc(toKw)}. Rute graf/transit ada di panel peta.`,fromKw+">"+toKw);
+    }
+    function updateMapHud(effDate=getEffectiveNow()){
+      const titleEl=document.getElementById("mapHudTitle"),subEl=document.getElementById("mapHudSub"),btnEl=document.getElementById("mapHudAlarmBtn");
+      if(!titleEl||!subEl||!btnEl) return;
+      const est=estimateBusOnMap(effDate);
+      const note=document.getElementById("mapLiveTrackNote");
+      if(note&&est) note.textContent=est.status+" · bukan GPS bus sebenarnya";
+      if(mapState.mode==="ROUTE"){
+        const route=mapState.routeTo?findShortestTopologyPath(mapState.routeFrom,mapState.routeTo):null;
+        titleEl.textContent=`Rute: ${geoShort(mapState.routeFrom)} → ${mapState.routeTo?geoShort(mapState.routeTo):"pilih tujuan"}`;
+        subEl.textContent=route?`${route.path.map(geoShort).join(" → ")} · estimasi perjalanan ${route.minutes} menit di luar waktu tunggu`:"Ketuk simpul tujuan pada peta";
+        const next=mapState.routeTo?nextBusForGeoNode(mapState.routeFrom,effDate):null;
+        btnEl.style.display=next?"inline-flex":"none";
+        if(next) btnEl.onclick=()=>toggleAlarm(next.id);
+        return;
+      }
+      const next=nextBusForGeoNode(mapState.selected,effDate);
+      titleEl.textContent=next?`${geoNode(mapState.selected).name} · Next ${next.time} (${getDeltaInfo(next.time,effDate).label})`:`${geoNode(mapState.selected).name} · tidak ada bus tersisa`;
+      subEl.textContent=next?`${next.busNo||"버스"} · ${formatRouteChain(next.origin,next.stops)}`:"Ketuk simpul lain atau cek jadwal besok dengan simulasi jam";
+      btnEl.style.display=next?"inline-flex":"none";
+      if(next) btnEl.onclick=()=>toggleAlarm(next.id);
+    }
+    function selectHub(hubKey){
+      const selectEl=document.getElementById("hubSelect"); if(selectEl&&selectEl.value!==hubKey) selectEl.value=hubKey;
+      const map={DAESO_STOP:"DAESO",MUGEUK_TERM:"MUGEUK",BOARD_JINCHEON:"JINCHEON",BOARD_GAMGOK_MUGEUK:"GAMGOK",BOARD_EUMSEONG_904:"EUMSEONG",BOARD_SEOUL_NAMBU:"HYEOKSIN",BOARD_SUWON_ICN:"MUGEUK"};
+      if(map[hubKey]){mapState.selected=map[hubKey];selectedTopologyHubId=map[hubKey];renderInteractiveMap();renderGeoNodeDetail(map[hubKey]);}
+      renderHubSchedule(hubKey); updateMapHud(getEffectiveNow());
+    }
 
     function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
     function getEffectiveNow() { return new Date(Date.now() + (Number(state.simOffsetMinutes) || 0) * 60000); }
@@ -227,124 +536,20 @@
       return `Berjalan (${formatRouteChain(bus.origin, bus.stops)})`;
     }
 
-    let busTrackPct = 10;
-
     function startBusSmoothLoop() {
-      // Smooth continuous micro-motion along the active progress bar without overlapping hub nodes
       setInterval(() => {
-        const pin = document.getElementById("liveBusBadge");
-        const fill = document.getElementById("trackProgressFill");
-        if (!pin || !fill) return;
-        const wiggle = Math.sin(Date.now() / 450) * 1.2;
-        const pct = Math.max(4, Math.min(96, busTrackPct + wiggle));
-        pin.style.left = `${pct.toFixed(1)}%`;
-        fill.style.width = `${pct.toFixed(1)}%`;
-      }, 500);
+        if (!document.getElementById("view-map")?.classList.contains("active")) return;
+        const est = estimateBusOnMap(getEffectiveNow());
+        const marker = document.getElementById("mapBusEstimate");
+        if (est && marker) marker.setAttribute("transform", `translate(${est.x} ${est.y})`);
+        const note = document.getElementById("mapLiveTrackNote");
+        if (est && note) note.textContent = est.status + " · bukan GPS bus sebenarnya";
+      }, 1000);
     }
-
-    function computeLiveBusState(fromHub, toHub, effDate) {
-      const fInfo = HUB_PCT_COORDS[fromHub] || HUB_PCT_COORDS.MUGEUK_TERM;
-      const tInfo = toHub ? (HUB_PCT_COORDS[toHub] || HUB_PCT_COORDS.DAESO_STOP) : null;
-      const sbInfo = HUB_PCT_COORDS.SEONGBON;
-
-      let wps = [];
-      let isReverse = false;
-      if (!tInfo) {
-        if (fromHub === "DAESO_STOP") {
-          wps = [HUB_PCT_COORDS.DAESO_STOP, sbInfo, HUB_PCT_COORDS.MUGEUK_TERM];
-          isReverse = true;
-        } else {
-          wps = [HUB_PCT_COORDS.MUGEUK_TERM, sbInfo, HUB_PCT_COORDS.DAESO_STOP];
-        }
-      } else {
-        const isMainCross = (fromHub === "MUGEUK_TERM" && toHub === "DAESO_STOP") ||
-                            (fromHub === "DAESO_STOP" && toHub === "MUGEUK_TERM");
-        if (isMainCross && fromHub !== "SEONGBON" && toHub !== "SEONGBON") {
-          wps = [fInfo, sbInfo, tInfo];
-          isReverse = fromHub === "DAESO_STOP";
-        } else {
-          wps = [fInfo, tInfo];
-        }
-      }
-
-      const curMin = effDate.getHours() * 60 + effDate.getMinutes() + effDate.getSeconds() / 60;
-      const dirTrips = BUS_SCHEDULES.filter(b =>
-        b.board === "BOARD_DAESO_STOP" &&
-        (isReverse ? b.origin.includes("대소") : b.origin.includes("무극")) &&
-        b.stops.includes("성본")
-      ).sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
-
-      const runningTrip = dirTrips.find(b => {
-        const el = curMin - timeToMinutes(b.time);
-        return el >= 0 && el <= 24;
-      });
-      const upcomingTrip = dirTrips.find(b => timeToMinutes(b.time) >= curMin) || dirTrips[0];
-      const targetBus = runningTrip || upcomingTrip;
-
-      let pct = 10;
-      let badgeText = "Bus";
-      let statusLine = "";
-      const oLbl = wps[0]?.label || "무극";
-      const mLbl = wps.length === 3 ? wps[1].label : "경유";
-      const dLbl = wps[wps.length - 1]?.label || "대소";
-
-      if (targetBus && wps.length === 3) {
-        const startM = timeToMinutes(targetBus.time);
-        const leg1Dur = isReverse ? 7 : 12;
-        const leg2Dur = isReverse ? 15 : 12;
-        const totalDur = leg1Dur + leg2Dur;
-        const elapsed = curMin - startM;
-        const bNo = targetBus.busNo ? `${targetBus.busNo} ` : "";
-
-        if (elapsed < 0) {
-          pct = 8;
-          badgeText = `Bus ${bNo}${targetBus.time}`;
-          statusLine = `Menunggu ${bNo}${targetBus.time} di ${oLbl} (${getDeltaInfo(targetBus.time, effDate).label})`;
-        } else if (elapsed <= totalDur) {
-          pct = 8 + (elapsed / totalDur) * 84;
-          if (elapsed <= leg1Dur) {
-            badgeText = `Bus ${bNo}${oLbl}→${mLbl}`;
-            statusLine = `${bNo}${targetBus.time} · ${oLbl} → ${mLbl} (${Math.floor(elapsed)}m/${leg1Dur}m)`;
-          } else {
-            badgeText = `Bus ${bNo}${mLbl}→${dLbl}`;
-            statusLine = `${bNo}${targetBus.time} · Lewat ${mLbl} → ${dLbl} (${Math.floor(elapsed)}m/${totalDur}m)`;
-          }
-        } else {
-          pct = 92;
-          badgeText = `Bus ${dLbl}`;
-          statusLine = `${bNo}${targetBus.time} · Tiba di ${dLbl}`;
-        }
-      } else {
-        pct = 45;
-        badgeText = `Bus ${oLbl}→${dLbl}`;
-        statusLine = `Jalur ${oLbl} → ${dLbl}`;
-      }
-
-      return { wps, pct, badgeText, statusLine, oLbl, mLbl, dLbl };
-    }
-
-    function updateScheduleBusMarker(fromHub, toHub, effDate = getEffectiveNow()) {
-      const noteEl = document.getElementById("mapLiveTrackNote");
-      const pin = document.getElementById("liveBusBadge");
-      const oEl = document.getElementById("trackOriginLbl");
-      const mEl = document.getElementById("trackMidLbl");
-      const dEl = document.getElementById("trackDestLbl");
-      if (!pin) return;
-
-      const info = computeLiveBusState(fromHub, toHub, effDate);
-      const svgD = "M " + info.wps.map(p => `${p.svg[0]} ${p.svg[1]}`).join(" L ");
-      const routeLine = document.getElementById("svgSelectedRoute");
-      const flowEl = document.getElementById("svgFlowActive");
-      if (routeLine) routeLine.setAttribute("d", svgD);
-      if (flowEl) flowEl.setAttribute("d", svgD);
-
-      if (oEl) oEl.textContent = info.oLbl;
-      if (mEl) mEl.textContent = info.mLbl;
-      if (dEl) dEl.textContent = info.dLbl;
-
-      busTrackPct = info.pct;
-      pin.textContent = info.badgeText;
-      if (noteEl && info.statusLine) noteEl.textContent = info.statusLine;
+    function updateScheduleBusMarker() {
+      const est = estimateBusOnMap(getEffectiveNow());
+      const marker = document.getElementById("mapBusEstimate");
+      if (est && marker) marker.setAttribute("transform", `translate(${est.x} ${est.y})`);
     }
 
     function playBeep() {
@@ -487,7 +692,7 @@
       shell.className = "bus-swipe-shell";
       const bg = document.createElement("div");
       bg.className = "bus-swipe-bg";
-      bg.innerHTML = `<span>Alarm</span><span>★ Favorit</span>`;
+      bg.innerHTML = `<span>Alarm</span><span>${SVG_ICONS.starFilled}<span>Favorit</span></span>`;
       shell.appendChild(bg);
       shell.appendChild(row);
 
@@ -749,7 +954,27 @@ if (curDx > 52) {
         countdownAt: primaryIsAnchor ? arriveAt : departAt
       };
     }
-    function pushWidgetData(nextBus, effDate, upcomingList = []) {
+    function widgetScenePayload(nextBus, effDate) {
+      const w = window.BusWeather?.state?.() || {};
+      let progress = 0, sceneFrom = "무극", sceneMid = "성본", sceneTo = "대소", sceneStatus = "Estimasi jadwal";
+      if (nextBus) {
+        const reverse = nextBus.origin.includes("대소");
+        sceneFrom = reverse ? "대소" : "무극"; sceneTo = reverse ? "무극" : "대소";
+        const depart = timeToMinutes(nextBus.time), arrive = depart + getAnchorOffsetMinutes(nextBus);
+        const cur = effDate.getHours()*60 + effDate.getMinutes() + effDate.getSeconds()/60;
+        progress = arrive > depart ? Math.max(0, Math.min(1, (cur-depart)/(arrive-depart))) : 0;
+        sceneStatus = cur < depart ? `Menunggu berangkat ${nextBus.time}` : `Berjalan menuju ${anchorDisplayName()}`;
+      }
+      return {
+        weatherCode:Number(w.code)||0, weatherIsDay:w.isDay==null?1:Number(w.isDay),
+        weatherCloud:Number(w.cloud)||0, weatherRain:Number(w.rain)||0,
+        weatherSnow:Number(w.snow)||0, weatherPrecip:Number(w.precip)||0,
+        weatherTemp:w.temp==null?null:Number(w.temp), weatherLabel:String(w.label||"Eumseong"),
+        weatherLive:Boolean(w.live), weatherAt:Number(w.at)||0,
+        sceneProgress:progress, sceneFrom, sceneMid, sceneTo, sceneStatus
+      };
+    }
+    function pushWidgetData(nextBus, effDate, upcomingList = [], force=false) {
       try {
         if (!window.AndroidBridge || !AndroidBridge.updateWidgetData) return;
         let payload;
@@ -764,7 +989,7 @@ if (curDx > 52) {
             secondaryLabel: "Bus berikutnya", secondaryTime: "Buka aplikasi",
             countdownLabel: "Tidak ada hitung mundur", countdownAt: 0,
             departAt: 0, arriveAt: 0, alarmText: "Alarm: tidak ada bus tersisa",
-            upcoming: [], updatedAt: Date.now()
+            upcoming: [], updatedAt: Date.now(), ...widgetScenePayload(null, effDate)
           };
         } else {
           const times = busWidgetTimes(nextBus, effDate);
@@ -786,13 +1011,13 @@ if (curDx > 52) {
             alarmText: alarm
               ? `Alarm aktif ${Number(alarm.leadMin) || Number(state.settings.leadMinutes) || 10} menit sebelum bus`
               : "Alarm: tidak aktif untuk bus ini",
-            upcoming, updatedAt: Date.now()
+            upcoming, updatedAt: Date.now(), ...widgetScenePayload(nextBus, effDate)
           }, times);
         }
         const sigPayload = Object.assign({}, payload);
         delete sigPayload.updatedAt;
         const sig = JSON.stringify(sigPayload);
-        if (sig === lastWidgetSig) return;
+        if (!force && sig === lastWidgetSig) return;
         lastWidgetSig = sig;
         AndroidBridge.updateWidgetData(JSON.stringify(payload));
       } catch (e) {}
@@ -969,99 +1194,6 @@ if (curDx > 52) {
       saveState(); renderHomeCorridor();
     }
 
-    function applyMapTransform() { const st = document.getElementById("mapStage"); if (st) st.style.transform = `translate(${mapState.tx}px, ${mapState.ty}px) scale(${mapState.scale})`; }
-    function zoomMap(d) { mapState.scale = Math.max(0.85, Math.min(1.9, Number((mapState.scale + d).toFixed(2)))); applyMapTransform(); }
-    function resetMapView() { mapState.scale = 1; mapState.tx = 0; mapState.ty = 0; applyMapTransform(); }
-    function toggleExpandMap() { document.getElementById("hubMap")?.classList.toggle("expanded"); }
-    function initMapGestures() {
-      const canvas = document.getElementById("hubMap"); if (!canvas) return;
-      canvas.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; mapState.dragging = true; mapState.startX = e.clientX - mapState.tx; mapState.startY = e.clientY - mapState.ty; });
-      window.addEventListener("pointermove", e => { if (!mapState.dragging) return; mapState.tx = Math.max(-110, Math.min(110, e.clientX - mapState.startX)); mapState.ty = Math.max(-90, Math.min(90, e.clientY - mapState.startY)); applyMapTransform(); });
-      window.addEventListener("pointerup", () => { mapState.dragging = false; });
-    }
-    function setMapMode(mode) {
-      mapState.mode = mode;
-      document.getElementById("mapModeInspectBtn")?.classList.toggle("active", mode === "INSPECT");
-      document.getElementById("mapModeRouteBtn")?.classList.toggle("active", mode === "ROUTE");
-      if (mode === "ROUTE") showToast("Mode Rute: ketuk 2 simpul (Asal → Tujuan) di peta!");
-      updateMapHud(getEffectiveNow());
-    }
-    function filterMapLine(lineKey, btnEl) {
-      mapState.activeLine = lineKey;
-      document.querySelectorAll(".leg-pill").forEach(b => b.classList.toggle("active", b === btnEl));
-      const pMain = document.getElementById("svgPathMain"), pInter = document.getElementById("svgPathInter"), pJin = document.getElementById("svgPathJin"), pCity = document.getElementById("svgPathCity"), flow = document.getElementById("svgFlowActive");
-      const dim = lineKey === "ALL" ? "0.88" : "0.22";
-      [pMain, pInter, pJin, pCity].forEach(p => { if (p) p.setAttribute("opacity", dim); });
-      if (lineKey === "MAIN" || lineKey === "ALL") { pMain?.setAttribute("opacity", "1"); flow?.setAttribute("d", "M 80 75 L 200 132 L 320 75"); if (lineKey === "MAIN") selectHub("DAESO_STOP"); }
-      else if (lineKey === "INTER") { pInter?.setAttribute("opacity", "1"); flow?.setAttribute("d", "M 80 75 L 200 132 L 312 189"); selectHub("MUGEUK_TERM"); }
-      else if (lineKey === "JIN") { pJin?.setAttribute("opacity", "1"); flow?.setAttribute("d", "M 88 189 L 200 132 L 320 75"); selectHub("BOARD_JINCHEON"); }
-      else if (lineKey === "CITY") { pCity?.setAttribute("opacity", "1"); flow?.setAttribute("d", "M 88 189 L 312 189"); selectHub("BOARD_GAMGOK_MUGEUK"); }
-    }
-    function onMapNodeTap(hubKey) {
-      if (mapState.mode === "INSPECT") { selectHub(hubKey); return; }
-      if (!mapState.routeFrom || (mapState.routeFrom && mapState.routeTo)) { mapState.routeFrom = hubKey; mapState.routeTo = null; }
-      else if (mapState.routeFrom !== hubKey) { mapState.routeTo = hubKey; }
-      document.querySelectorAll(".map-node").forEach(n => { n.classList.toggle("active", n.dataset.hub === mapState.routeFrom); n.classList.toggle("dest-picked", n.dataset.hub === mapState.routeTo); });
-      updateMapHud(getEffectiveNow()); renderRouteFromMapNodes(getEffectiveNow());
-      updateScheduleBusMarker(mapState.routeFrom, mapState.routeTo, getEffectiveNow());
-    }
-    function renderRouteFromMapNodes(effDate) {
-      const listEl = document.getElementById("hubScheduleList"); if (!listEl || mapState.mode !== "ROUTE") return;
-      const fromKw = HUB_LABELS[mapState.routeFrom] || "무극", toKw = mapState.routeTo ? (HUB_LABELS[mapState.routeTo] || "") : "";
-      const matched = BUS_SCHEDULES.filter(b => {
-        const ok1 = b.origin.includes(fromKw) || b.stops.includes(fromKw) || b.hub === mapState.routeFrom;
-        if (!toKw) return ok1;
-        return ok1 && (b.stops.includes(toKw) || b.origin.includes(toKw) || b.hub === mapState.routeTo);
-      }).sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
-      const nextBus = matched.find(b => getDeltaInfo(b.time, effDate).diff >= 0);
-      renderBusList(listEl, matched, effDate, nextBus ? nextBus.id : null,
-        `Tidak ada bus langsung ${esc(fromKw)} → ${esc(toKw)}. Cek Opsi Transit di bawah!`, fromKw + ">" + toKw);
-    }
-    function updateMapHud(effDate) {
-      const titleEl = document.getElementById("mapHudTitle"), subEl = document.getElementById("mapHudSub"), btnEl = document.getElementById("mapHudAlarmBtn");
-      if (!titleEl || !subEl || !btnEl) return;
-      if (mapState.mode === "ROUTE") {
-        const fKw = HUB_LABELS[mapState.routeFrom] || "무극", tKw = mapState.routeTo ? HUB_LABELS[mapState.routeTo] : "Pilih tujuan...";
-        const nx = mapState.routeTo ? BUS_SCHEDULES.filter(b => (b.origin.includes(fKw) || b.stops.includes(fKw)) && (b.stops.includes(tKw) || b.origin.includes(tKw))).sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time)).find(b => getDeltaInfo(b.time, effDate).diff >= 0) : null;
-        titleEl.textContent = `Rute: ${fKw} → ${tKw}`;
-        subEl.textContent = nx ? `Terdekat ${nx.time} · ${getDeltaInfo(nx.time, effDate).label}` : (mapState.routeTo ? "Gunakan opsi transit di bawah" : "Ketuk simpul tujuan pada peta");
-        btnEl.style.display = nx ? "inline-flex" : "none";
-        if (nx) btnEl.onclick = () => toggleAlarm(nx.id);
-        return;
-      }
-      const selVal = document.getElementById("hubSelect")?.value || "DAESO_STOP";
-      const matched = BUS_SCHEDULES.filter(b => b.hub === selVal || b.board === selVal).sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
-      const nx = matched.find(b => getDeltaInfo(b.time, effDate).diff >= 0);
-      const hubName = document.getElementById("hubSelect")?.selectedOptions?.[0]?.text?.split("—")?.[0]?.trim() || selVal;
-      if (nx) {
-        const d = getDeltaInfo(nx.time, effDate), eta = computeIntermediateEta(nx), posLbl = getBusPositionStageLabel(nx, effDate);
-        titleEl.textContent = `${hubName} · Next ${nx.time} (${d.label})`;
-        subEl.textContent = `${posLbl}${eta ? " · " + eta : ""}`;
-        btnEl.style.display = "inline-flex"; btnEl.onclick = () => toggleAlarm(nx.id);
-      } else {
-        titleEl.textContent = `${hubName} · Tidak ada bus tersisa`;
-        subEl.textContent = "Geser simulasi jam untuk mengecek jadwal besok pagi.";
-        btnEl.style.display = "none";
-      }
-    }
-    function highlightMapPaths(hubKey) {
-      const pMain = document.getElementById("svgPathMain"), pInter = document.getElementById("svgPathInter"), pJin = document.getElementById("svgPathJin"), pCity = document.getElementById("svgPathCity");
-      if (!pMain || !pInter || !pJin || !pCity) return;
-      pMain.setAttribute("stroke-width", "4.5"); pMain.setAttribute("opacity", "0.9");
-      pInter.setAttribute("stroke-width", "3.5"); pInter.setAttribute("opacity", "0.85");
-      pJin.setAttribute("stroke-width", "3.5"); pJin.setAttribute("opacity", "0.85");
-      pCity.setAttribute("stroke-width", "3"); pCity.setAttribute("opacity", "0.85");
-      if (hubKey === "DAESO_STOP" || hubKey === "SEONGBON") { pMain.setAttribute("stroke-width", "6.5"); pMain.setAttribute("opacity", "1"); }
-      else if (hubKey === "MUGEUK_TERM") { pInter.setAttribute("stroke-width", "5.5"); pInter.setAttribute("opacity", "1"); }
-      else if (hubKey === "JINCHEON_LINE") { pJin.setAttribute("stroke-width", "5.5"); pJin.setAttribute("opacity", "1"); }
-      else if (hubKey === "EUMSEONG_CITY") { pCity.setAttribute("stroke-width", "5"); pCity.setAttribute("opacity", "1"); }
-    }
-    function selectHub(hubKey) {
-      const selectEl = document.getElementById("hubSelect"); if (selectEl && selectEl.value !== hubKey) selectEl.value = hubKey;
-      document.querySelectorAll(".map-node").forEach(n => n.classList.toggle("active", n.dataset.hub === hubKey));
-      highlightMapPaths(hubKey); renderHubSchedule(hubKey);
-      updateScheduleBusMarker(hubKey, null, getEffectiveNow());
-    }
     function renderHubSchedule(hubKey = null, effDate = getEffectiveNow()) {
       const selectEl = document.getElementById("hubSelect"), listEl = document.getElementById("hubScheduleList"); if (!selectEl || !listEl) return;
       const val = hubKey || selectEl.value;
@@ -1178,65 +1310,37 @@ if (curDx > 52) {
         o2.value = h.id; o2.textContent = h.name;
         toSel.appendChild(o2);
       });
-      fromSel.value = "SEONGBON";
-      toSel.value = "JINCHEON";
+      fromSel.value = mapState.routeFrom;
+      toSel.value = mapState.routeTo || "MUGEUK";
     }
 
-    function findShortestTopologyPath(startId, endId) {
-      if (startId === endId) return [startId];
-      const adj = {};
-      TOPO_EDGES.forEach(([u, v]) => {
-        if (!adj[u]) adj[u] = [];
-        if (!adj[v]) adj[v] = [];
-        adj[u].push(v);
-        adj[v].push(u);
-      });
-      const queue = [[startId]];
-      const visited = new Set([startId]);
-      while (queue.length > 0) {
-        const path = queue.shift();
-        const curr = path[path.length - 1];
-        for (const nxt of (adj[curr] || [])) {
-          if (visited.has(nxt)) continue;
-          const nextPath = [...path, nxt];
-          if (nxt === endId) return nextPath;
-          visited.add(nxt);
-          queue.push(nextPath);
-        }
-      }
-      return [startId, endId];
-    }
-
-    function computeShortestGraphRoute() {
+    function computeShortestGraphRoute(fromSelectors=true) {
       initGraphRouteSelectors();
-      const fromId = document.getElementById("graphFromSelect")?.value || "SEONGBON";
-      const toId = document.getElementById("graphToSelect")?.value || "JINCHEON";
-      const resBox = document.getElementById("graphRouteResult");
-      activeGraphPathIds = findShortestTopologyPath(fromId, toId);
-      renderRegionalTopoSvg();
-
-      if (!resBox) return;
-      const names = activeGraphPathIds.map(id => {
-        const h = BUS_NETWORK_TOPOLOGY.hubs.find(x => x.id === id);
-        return h ? h.name.split(" ")[0] : id;
-      });
-      const hops = Math.max(0, names.length - 1);
-      const viaNodes = names.slice(1, -1);
-      const viaText = viaNodes.length > 0 ? `Transit / lewat: <strong>${viaNodes.join(" → ")}</strong>` : "Terhubung langsung (1 ruas)";
-      const targetKw = names[names.length - 1];
-
-      resBox.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
-          <strong style="font-size:12px;color:var(--accent-blue);">Jalur Terpendek (${hops} ruas): ${names.join(" → ")}</strong>
-          <button type="button" onclick="searchTopologyStop('${targetKw}')" class="btn-primary" style="padding:4px 9px;font-size:10.5px;">Cek Bus</button>
+      const fromSel=document.getElementById("graphFromSelect"),toSel=document.getElementById("graphToSelect");
+      if(fromSelectors){
+        if(fromSel) mapState.routeFrom=fromSel.value;
+        if(toSel) mapState.routeTo=toSel.value;
+      }
+      const route=mapState.routeTo?findShortestTopologyPath(mapState.routeFrom,mapState.routeTo):{path:[mapState.routeFrom],minutes:0};
+      activeGraphPathIds=route.path;
+      renderInteractiveMap();
+      const resBox=document.getElementById("graphRouteResult"); if(!resBox) return;
+      const names=route.path.map(geoShort),via=names.slice(1,-1);
+      const direct=BUS_SCHEDULES.filter(b=>(b.origin.includes(names[0])||b.stops.includes(names[0]))&&(b.origin.includes(names[names.length-1])||b.stops.includes(names[names.length-1])))
+        .sort((a,b)=>timeToMinutes(a.time)-timeToMinutes(b.time)).find(b=>getDeltaInfo(b.time,getEffectiveNow()).diff>=0);
+      if(!mapState.routeTo){resBox.innerHTML=`<strong style="font-size:13px;color:var(--accent-blue);">Awal: ${names[0]} — ketuk simpul tujuan di peta.</strong>`;updateMapHud(getEffectiveNow());return;}
+      resBox.innerHTML=`
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:13px;color:var(--accent-blue);">Rute terpendek: ${names.join(" → ")}</strong>
+          <button type="button" onclick="renderRouteFromMapNodes()" class="btn-primary" style="min-height:44px;padding:8px 11px;font-size:11px;">Lihat Jadwal</button>
         </div>
-        <div style="font-size:11px;color:var(--text-muted);">${viaText}</div>
-      `;
+        <div class="map-route-estimate">${via.length?`Transit/lewat: <strong>${via.join(" → ")}</strong>.`:"Terhubung langsung."}
+        Estimasi perjalanan <strong>${route.minutes} menit</strong> dari bobot ruas koridor, belum termasuk menunggu bus dan berjalan ke halte.
+        ${direct?`Bus langsung berikutnya ${direct.time} · ${esc(direct.busNo||"버스")} (${getDeltaInfo(direct.time,getEffectiveNow()).label}).`:"Tidak ada bus langsung tersisa; gunakan transit di simpul yang disorot."}</div>`;
+      updateMapHud(getEffectiveNow());
     }
 
-    let graphTapStep = 0;
     let isGraphBodyCollapsed = false;
-
     function toggleRegionalGraphBody() {
       isGraphBodyCollapsed = !isGraphBodyCollapsed;
       const body = document.getElementById("regionalGraphBody");
@@ -1244,117 +1348,20 @@ if (curDx > 52) {
       if (body) body.style.display = isGraphBodyCollapsed ? "none" : "block";
       if (btn) btn.textContent = isGraphBodyCollapsed ? "Buka Peta" : "Lipat";
     }
-
     function swapGraphNodes() {
-      const fromSel = document.getElementById("graphFromSelect");
-      const toSel = document.getElementById("graphToSelect");
-      if (!fromSel || !toSel) return;
-      const tmp = fromSel.value;
-      fromSel.value = toSel.value;
-      toSel.value = tmp;
-      computeShortestGraphRoute();
-      showToast("Arah rute graf dibalik");
+      const fromSel=document.getElementById("graphFromSelect"),toSel=document.getElementById("graphToSelect");
+      if(!fromSel||!toSel) return;
+      [fromSel.value,toSel.value]=[toSel.value,fromSel.value];
+      computeShortestGraphRoute(); showToast("Arah rute dibalik");
     }
+    function onRegionalNodeTap(hubId){ onGeoNodeTap(hubId); }
+    function renderRegionalTopoSvg(){ renderInteractiveMap(); }
 
-    function onRegionalNodeTap(hubId) {
-      selectedTopologyHubId = hubId;
-      const fromSel = document.getElementById("graphFromSelect");
-      const toSel = document.getElementById("graphToSelect");
-      if (fromSel && toSel) {
-        if (graphTapStep === 0) {
-          fromSel.value = hubId;
-          graphTapStep = 1;
-          const hObj = BUS_NETWORK_TOPOLOGY.hubs.find(x => x.id === hubId);
-          showToast("Simpul Awal: " + (hObj ? hObj.name : hubId) + " — ketuk simpul tujuan");
-        } else {
-          if (fromSel.value !== hubId) {
-            toSel.value = hubId;
-          }
-          graphTapStep = 0;
-        }
-      }
-      renderNetworkTopology();
-      computeShortestGraphRoute();
-    }
-
-    function renderRegionalTopoSvg() {
-      const svg = document.getElementById("regionalTopoSvg");
-      if (!svg) return;
-      const fromId = document.getElementById("graphFromSelect")?.value || activeGraphPathIds[0] || "SEONGBON";
-      const toId = document.getElementById("graphToSelect")?.value || activeGraphPathIds[activeGraphPathIds.length - 1] || "JINCHEON";
-
-      const pathSet = new Set();
-      for (let i = 0; i < activeGraphPathIds.length - 1; i++) {
-        const a = activeGraphPathIds[i], b = activeGraphPathIds[i + 1];
-        pathSet.add(a + "-" + b);
-        pathSet.add(b + "-" + a);
-      }
-
-      const linesHtml = TOPO_EDGES.map(([u, v]) => {
-        const p1 = TOPO_COORDS[u], p2 = TOPO_COORDS[v];
-        if (!p1 || !p2) return "";
-        const isPath = pathSet.has(u + "-" + v);
-        if (!isPath) {
-          return `<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="rgba(148,163,184,0.28)" stroke-width="1.8" stroke-linecap="round" />`;
-        }
-        return `
-          <line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="#fee500" stroke-width="4.2" stroke-linecap="round" />
-          <line class="route-flow" x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" />
-        `;
-      }).join("");
-
-      const nodesHtml = BUS_NETWORK_TOPOLOGY.hubs.map(h => {
-        const pt = TOPO_COORDS[h.id];
-        if (!pt) return "";
-        const isStart = h.id === fromId;
-        const isEnd = h.id === toId;
-        const inPath = activeGraphPathIds.includes(h.id);
-        let fill = "#1e293b";
-        let txtCol = "#f1f5f9";
-        let strokeCol = "rgba(255,255,255,0.42)";
-        if (isStart) {
-          fill = "#38bdf8"; txtCol = "#06101d"; strokeCol = "#ffffff";
-        } else if (isEnd) {
-          fill = "#10b981"; txtCol = "#041610"; strokeCol = "#ffffff";
-        } else if (inPath) {
-          fill = "#fee500"; txtCol = "#0b1622"; strokeCol = "#f59e0b";
-        }
-        const shortName = h.name.split(" ")[0];
-        const w = Math.max(42, shortName.length * 11 + 14);
-        return `
-          <g class="topo-node-btn" onclick="onRegionalNodeTap('${h.id}')">
-            <rect x="${pt[0] - w / 2}" y="${pt[1] - 13}" width="${w}" height="26" rx="9" fill="${fill}" stroke="${strokeCol}" stroke-width="1.5" />
-            <text x="${pt[0]}" y="${pt[1] + 4}" text-anchor="middle" fill="${txtCol}" font-size="11.5" font-weight="900">${shortName}</text>
-          </g>
-        `;
-      }).join("");
-
-      
-      let pulseCircleHtml = "";
-      if (activeGraphPathIds.length >= 2) {
-        const pts = activeGraphPathIds.map(id => TOPO_COORDS[id]).filter(Boolean);
-        if (pts.length >= 2) {
-          const phase = (Date.now() % 2400) / 2400;
-          const segCount = pts.length - 1;
-          const exactSeg = phase * segCount;
-          const sIdx = Math.min(segCount - 1, Math.floor(exactSeg));
-          const localT = exactSeg - sIdx;
-          const px = lerp(pts[sIdx][0], pts[sIdx + 1][0], localT);
-          const py = lerp(pts[sIdx][1], pts[sIdx + 1][1], localT);
-          pulseCircleHtml = `
-            <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" fill="rgba(254,229,0,0.28)" />
-            <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.6" fill="#ffffff" stroke="#0b1622" stroke-width="1.2" />
-          `;
-        }
-      }
-      svg.innerHTML = linesHtml + pulseCircleHtml + nodesHtml;
-
-    }
-
-    let selectedTopologyHubId = "MUGEUK";
+    let selectedTopologyHubId = "DAESO";
 
     function selectTopologyHub(hubId) {
-      onRegionalNodeTap(hubId);
+      selectedTopologyHubId=hubId; mapState.selected=hubId;
+      renderInteractiveMap(); renderGeoNodeDetail(hubId); renderNetworkTopology(false); updateMapHud(getEffectiveNow());
     }
 
     function searchTopologyStop(keyword) {
@@ -1364,9 +1371,9 @@ if (curDx > 52) {
       showToast("Menampilkan jadwal terkait: " + keyword);
     }
 
-    function renderNetworkTopology() {
+    function renderNetworkTopology(renderMap=true) {
       initGraphRouteSelectors();
-      renderRegionalTopoSvg();
+      if(renderMap) renderInteractiveMap();
       const chipsEl = document.getElementById("networkHubChips");
       const detailEl = document.getElementById("networkHubDetail");
       const corrEl = document.getElementById("networkCorridorList");
@@ -1557,6 +1564,7 @@ if (curDx > 52) {
           lastListMinute = minuteKey;
           renderHomeCorridor(effDate);
           if (mapState.mode === "ROUTE") renderRouteFromMapNodes(effDate); else renderHubSchedule(null, effDate);
+          renderGeoNodeDetail(mapState.selected);
           renderSavedSection(effDate); renderSearchResults(effDate); renderTransitOptions(effDate);
         } else {
           updateVisibleCountdowns(effDate);
@@ -1569,7 +1577,7 @@ if (curDx > 52) {
           updateLeaveByAndRecovery(busesNow, nextNow, effDate);
         }
         updateMapHud(effDate);
-        updateScheduleBusMarker(mapState.mode === "ROUTE" ? mapState.routeFrom : (document.getElementById("hubSelect")?.value || "MUGEUK_TERM"), mapState.mode === "ROUTE" ? mapState.routeTo : null, effDate);
+        updateScheduleBusMarker();
         updatePocketGlance(effDate); updateBadges();
         const autoPillEl = document.getElementById("autoStatusPill");
         if (autoPillEl) {
@@ -1583,6 +1591,7 @@ if (curDx > 52) {
     function switchTab(tabName, btnEl) {
       document.querySelectorAll(".view-section").forEach(sec => sec.classList.toggle("active", sec.id === `view-${tabName}`));
       document.querySelectorAll(".dock-item").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tabName));
+      if(tabName==="map"){initMapGestures();computeShortestGraphRoute(false);renderGeoNodeDetail(mapState.selected);}
       renderAll();
     }
     function toggleSimDrawer() { state.simDrawerOpen = !state.simDrawerOpen; document.getElementById("simDrawer")?.classList.toggle("open", state.simDrawerOpen); saveState(); }
@@ -1648,5 +1657,13 @@ if (curDx > 52) {
       document.getElementById("routeBottomSheet")?.classList.remove("open");
     });
 
-    mountStaticIcons(); renderNetworkTopology(); loadExternalSchedules(); initMapGestures(); startBusSmoothLoop();
+    function handleBusOpenTarget(target) {
+      const value = target || new URLSearchParams(location.search).get("open") || location.hash.replace("#","");
+      if (value === "alarm" || value === "saved") switchTab("saved", document.querySelector('.dock-item[data-tab="saved"]'));
+      else if (value === "map") switchTab("map", document.querySelector('.dock-item[data-tab="map"]'));
+      else if (value === "refresh") { renderAll(true); window.BusWeather?.refresh(true); }
+    }
+    window.handleBusOpenTarget = handleBusOpenTarget;
+    window.addEventListener("busweatherchange", () => { lastWidgetSig=""; if(latestNextBusRef) pushWidgetData(latestNextBusRef,getEffectiveNow(),[],true); });
+    mountStaticIcons(); initGraphRouteSelectors(); computeShortestGraphRoute(false); renderNetworkTopology(false); renderGeoNodeDetail(mapState.selected); loadExternalSchedules(); initMapGestures(); startBusSmoothLoop(); handleBusOpenTarget();
     hydrateUI(); renderAll(); setInterval(tickClock, 1000);

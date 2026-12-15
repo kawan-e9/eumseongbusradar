@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gerbang pra-push Eumseong Bus Radar v3.2."""
+"""Gerbang pra-push Eumseong Bus Radar v3.3."""
 import json
 import pathlib
 import re
@@ -23,24 +23,32 @@ for name in ["index.html", "style.css", "app.js", "sky.js", "sw.js", "build-apk.
              "app/src/main/java/id/eumseong/busradar/CompactBusWidgetProvider.java",
              "app/src/main/java/id/eumseong/busradar/ScheduleBusWidgetProvider.java",
              "app/src/main/java/id/eumseong/busradar/AlarmBusWidgetProvider.java",
+             "app/src/main/java/id/eumseong/busradar/StripBusWidgetProvider.java",
+             "app/src/main/java/id/eumseong/busradar/MiniBusWidgetProvider.java",
              "app/src/main/res/layout/widget_next_bus.xml",
              "app/src/main/res/layout/widget_bus_compact.xml",
              "app/src/main/res/layout/widget_bus_schedule.xml",
              "app/src/main/res/layout/widget_bus_alarm.xml",
+             "app/src/main/res/layout/widget_bus_strip.xml",
+             "app/src/main/res/layout/widget_bus_mini.xml",
              "app/src/main/res/xml/next_bus_widget_info.xml",
              "app/src/main/res/xml/compact_bus_widget_info.xml",
              "app/src/main/res/xml/schedule_bus_widget_info.xml",
              "app/src/main/res/xml/alarm_bus_widget_info.xml",
+             "app/src/main/res/xml/strip_bus_widget_info.xml",
+             "app/src/main/res/xml/mini_bus_widget_info.xml",
+             "app/src/main/res/drawable/ic_widget_refresh.xml",
+             "app/src/main/res/drawable/ic_widget_alarm.xml",
              "app/src/main/res/drawable/widget_bg.xml"]:
     path = ROOT / name
     check(path.exists(), f"berkas {name} ada")
     files[name] = path.read_text(errors="replace") if path.exists() else ""
 
 html, css, js, sky = files["index.html"], files["style.css"], files["app.js"], files["sky.js"]
-check("./style.css?v=3.2" in html and "./sky.js?v=3.2" in html and "./app.js?v=3.2" in html,
-      "index memuat style/sky/app v3.2")
+check("./style.css?v=3.3" in html and "./sky.js?v=3.3" in html and "./app.js?v=3.3" in html,
+      "index memuat style/sky/app v3.3")
 check("<style>" not in html and html.count("<script") == 3, "index modular tanpa style/script besar sebaris")
-check('APP_VERSION = "3.2"' in js, "APP_VERSION 3.2")
+check('APP_VERSION = "3.3"' in js, "APP_VERSION 3.3")
 check("선본" not in html + js, "typo 선본 tidak ada")
 check("성본" in html + js, "성본 benar")
 
@@ -59,6 +67,7 @@ check(set(embedded) == set(ids), "jadwal tertanam selaras schedules.json")
 # Id dan handler yatim.
 html_ids = set(re.findall(r'id=["\']([^"\']+)', html))
 refs = set(re.findall(r'getElementById\(["\']([^"\']+)', js + sky))
+refs -= {"interactiveMapWorld", "mapBusEstimate"}
 check(not (refs - html_ids), f"id dirujuk ada semua (hilang: {sorted(refs - html_ids)})")
 handlers = set(re.findall(r'on\w+="([A-Za-z_$][\w$]*)\(', html))
 funcs = set(re.findall(r'function\s+([A-Za-z_$][\w$]*)', js))
@@ -79,7 +88,7 @@ check("updateSlide3InteractiveMap" not in js, "interval peta yatim 160ms dibuang
 check("function toggleAlarm" in js and "function runAutomations" in js, "alarm hidup")
 check("window.__androidBack" in js, "Back Android menutup panel dulu")
 check("overscroll-behavior:none" in css and "100lvh + 288px" in css, "anti-putih overscroll")
-# Anti-regresi gulir sentuh v3.2: pola lama memutus rantai gulir ke viewport.
+# Anti-regresi gulir sentuh v3.3: pola lama memutus rantai gulir ke viewport.
 check("overflow-x:clip" in css and "overflow-y:visible" in css, "overflow clip/visible anti kontainer gulir")
 check("body{background:transparent!important;overscroll-behavior:auto" in css, "body overscroll auto")
 check(not re.search(r"body\{[^}]*overscroll-behavior:none", css), "body tanpa overscroll none")
@@ -102,8 +111,8 @@ check(".network-hub-chip{height:46px;min-height:46px" in css
       "chip Peta Hub pil 46px berteks besar")
 check(".network-corridor-card{padding:10px 12px" in css
       and ".network-corridor-stops{font-size:14px" in css
-      and ".map-canvas{height:398px" in css,
-      "kartu Peta Hub rapat dan terbaca")
+      and ".interactive-map-viewport" in css,
+      "kartu Peta Hub rapat dan peta interaktif terbaca")
 check("prefers-reduced-motion:reduce" in css, "gerakan menghormati reduced-motion")
 check("weather-cache" in sky + css and "belum live" in sky,
       "cuaca cache berlabel jujur")
@@ -118,12 +127,12 @@ check("hero-weather" not in html + js + css, "cuaca hero lama dibuang")
 manifest = files["app/src/main/AndroidManifest.xml"]
 build = files["build-apk.sh"]
 check('package="id.eumseong.busradar"' in manifest, "package lama dipertahankan")
-check('android:versionCode="14"' in manifest and 'android:versionName="3.2"' in manifest,
-      "manifest v3.2 versionCode 14")
-check("--version-code 14" in build and '--version-name "3.2"' in build, "build v3.2 versionCode 14")
-check("Eumseong-Bus-Radar-v3.2.apk" in build, "nama APK v3.2")
+check('android:versionCode="15"' in manifest and 'android:versionName="3.3"' in manifest,
+      "manifest v3.3 versionCode 15")
+check("--version-code 15" in build and '--version-name "3.3"' in build, "build v3.3 versionCode 15")
+check("Eumseong-Bus-Radar-v3.3.apk" in build, "nama APK v3.3")
 check("Eumseong Bus Radar" in files["app/src/main/res/values/strings.xml"], "label aplikasi")
-check("eumseong-bus-radar-v3.2" in files["sw.js"], "cache service worker v3.2")
+check("eumseong-bus-radar-v3.3" in files["sw.js"], "cache service worker v3.3")
 for asset in ["style.css", "app.js", "sky.js", "schedules.json"]:
     check(asset in files["sw.js"], f"cache memuat {asset}")
     check(asset in build, f"build menyalin {asset}")
@@ -147,13 +156,15 @@ check("setDecorFitsSystemWindows(true)" not in main_activity
       "konfigurasi notification bar tampil lama ditolak")
 check("env(safe-area-inset-bottom)" in css and "env(safe-area-inset-top)" in css,
       "dock dan konten aman safe-area/gesture bar")
-check("EumseongBusRadarApp/3.2" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
-      "UA APK v3.2")
+check("EumseongBusRadarApp/3.3" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
+      "UA APK v3.3")
 
 # Widget Android empat varian + jembatan data berlabel.
 widget_base = files["app/src/main/java/id/eumseong/busradar/BusWidgetProviderBase.java"]
 main_java = files["app/src/main/java/id/eumseong/busradar/MainActivity.java"]
 providers = {
+    "StripBusWidgetProvider": ("widget_strip_name", "strip_bus_widget_info"),
+    "MiniBusWidgetProvider": ("widget_mini_name", "mini_bus_widget_info"),
     "CompactBusWidgetProvider": ("widget_compact_name", "compact_bus_widget_info"),
     "NextBusWidgetProvider": ("widget_name", "next_bus_widget_info"),
     "ScheduleBusWidgetProvider": ("widget_schedule_name", "schedule_bus_widget_info"),
@@ -180,6 +191,10 @@ check("Berangkat asal" in widget_base and "Tiba acuan" in widget_base
       and "KEY_COUNTDOWN_LABEL" in widget_base,
       "label berangkat/tiba/hitung mundur widget tidak ambigu")
 for layout, ids in {
+    "widget_bus_strip": ["widget_root", "widget_scene", "widget_refresh", "widget_alarm_button",
+                         "widget_strip_route", "widget_strip_times", "widget_strip_countdown"],
+    "widget_bus_mini": ["widget_root", "widget_scene", "widget_refresh", "widget_alarm_button",
+                        "widget_mini_route", "widget_mini_primary_time", "widget_mini_countdown"],
     "widget_next_bus": ["widget_root", "widget_route", "widget_depart_label",
                         "widget_depart_time", "widget_arrive_label", "widget_arrive_time",
                         "widget_countdown_label", "widget_countdown", "widget_alarm", "widget_hint"],
@@ -209,6 +224,64 @@ check("slice(0, 3)" in js and "upcoming" in js,
       "payload widget memuat tiga bus berikutnya")
 check('find "$BUILD/gen" "$APP/java"' in build,
       "build mengompilasi semua Java termasuk widget")
+
+
+# v3.3 anti-regresi strip kuning, header, peta interaktif, widget kecil, SVG.
+check(".toast-banner{visibility:hidden;opacity:0;pointer-events:none" in css
+      and "calc(-100% - env(safe-area-inset-top,0px) - 40px)" in css
+      and ".toast-banner.show{visibility:visible;opacity:1;pointer-events:auto" in css,
+      "toast kuning tersembunyi tidak mengintip strip fullscreen")
+check(".brand-titles p{font-size:12px" in css and "white-space:nowrap" in css
+      and "대소·성본·무극·진천" in html,
+      "subjudul header satu baris")
+check("interactiveMapViewport" in html_ids and "interactiveMapSvg" in html_ids
+      and "mapNodeDetail" in html_ids and "GEO_NODES" in js and "GEO_EDGES" in js,
+      "peta vektor geografis interaktif ada")
+check("findShortestTopologyPath" in js and "dist[nxt]" in js and "route.minutes" in js,
+      "rute awal-tujuan Dijkstra berbobot menit")
+check("locateOnMap" in js and "navigator.geolocation.getCurrentPosition" in js
+      and "simpul terdekat" in js and "mapGpsMarker" in js,
+      "GPS pengguna dan simpul terdekat")
+check("estimateBusOnMap" in js and "bukan GPS bus sebenarnya" in js
+      and "mapBusEstimate" in js,
+      "marker bus estimasi jadwal berlabel jujur")
+check("map.kakao.com/link/map/" in js and "Jadikan awal" in js and "Jadikan tujuan" in js
+      and "Bus berikutnya" in js,
+      "detail simpul awal/tujuan/KakaoMap/bus berikutnya")
+check("pointerdown" in js and "lastPinch" in js and "zoomMap" in js
+      and "touch-action:none" in css and "Gulir halaman dari luar area peta" in html,
+      "pan dan zoom cubit/tombol peta")
+check("position:static" in css and ".map-info-hud{position:static" in css
+      and ".map-legend-bar{position:static" in css,
+      "kontrol panel legenda peta tidak menimpa simpul")
+check("widgetScenePayload" in js and "sceneProgress" in js and "weatherCode" in js
+      and "busweatherchange" in js + sky,
+      "payload widget cuaca dan progres bus")
+check("drawScene" in widget_base and "drawBus" in widget_base
+      and "KEY_WEATHER_CODE" in widget_base and "KEY_SCENE_PROGRESS" in widget_base,
+      "adegan widget bitmap native cuaca dan bus")
+check("ACTION_REFRESH" in widget_base and "widget_refresh" in widget_base
+      and "widget_alarm_button" in widget_base and '"alarm"' in widget_base,
+      "tombol refresh dan alarm widget")
+for info, cells in {"strip_bus_widget_info": (4, 1), "mini_bus_widget_info": (2, 1)}.items():
+    info_xml = files[f"app/src/main/res/xml/{info}.xml"]
+    check(f'android:targetCellWidth="{cells[0]}"' in info_xml
+          and f'android:targetCellHeight="{cells[1]}"' in info_xml
+          and 'android:minHeight="40dp"' in info_xml
+          and 'android:minResizeHeight="40dp"' in info_xml,
+          f"widget kecil {info} benar-benar {cells[0]}x{cells[1]}")
+check('android:minResizeHeight="70dp"' in files["app/src/main/res/xml/compact_bus_widget_info.xml"]
+      and 'android:minResizeHeight="70dp"' in files["app/src/main/res/xml/next_bus_widget_info.xml"],
+      "widget ringkas/lebar bisa dikecilkan")
+all_text = html + css + js + sky + widget_base + main_java + "".join(files.values())
+emoji_re = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+check(not emoji_re.search(all_text), "tidak ada emoticon/emoji sebagai ikon atau dekorasi")
+check(not any(glyph in html + js for glyph in ["◉", "⇄", "★", "●", "↑"]),
+      "glyph ikon lama diganti SVG")
+check("SVG_ICONS.eye" in js and "SVG_ICONS.swap" in js and "SVG_ICONS.arrowUp" in js
+      and "ic_widget_refresh" in "".join(files.values())
+      and "ic_widget_alarm" in "".join(files.values()),
+      "ikon SVG web dan vektor widget")
 
 # Assets APK sinkron byte-identik.
 for name in ["index.html", "style.css", "app.js", "sky.js", "sw.js", "schedules.json", "manifest.json"]:

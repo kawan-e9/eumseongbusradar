@@ -1115,3 +1115,51 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 }
 .sonar-top-row>div:last-child{flex-wrap:wrap!important;justify-content:flex-end}
 .sonar-countdown-badge{white-space:normal!important;text-align:center;line-height:1.25}
+
+/* ===== v3.3: fullscreen toast, header, peta interaktif ===== */
+.toast-banner{visibility:hidden;opacity:0;pointer-events:none;transform:translate(-50%,calc(-100% - env(safe-area-inset-top,0px) - 40px));transition:transform .25s ease,opacity .2s ease,visibility 0s linear .25s}
+.toast-banner.show{visibility:visible;opacity:1;pointer-events:auto;transform:translate(-50%,0);transition:transform .25s ease,opacity .2s ease}
+.top-header{padding:12px 14px}
+.brand-mark{width:42px;height:42px;flex:0 0 42px}
+.brand-cluster{gap:8px;min-width:0}.brand-titles{min-width:0;flex:1}
+.brand-titles h1{font-size:19px;line-height:1.12;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal}
+.brand-titles p{font-size:12px;letter-spacing:-.02em;white-space:nowrap;overflow:visible;text-overflow:clip}
+.header-actions{gap:5px;flex:0 0 auto}
+.icon-btn{width:44px;height:44px;min-width:44px}
+.interactive-map-card{padding:12px}
+.map-graph-head{align-items:flex-start}
+.map-graph-action{display:inline-flex;align-items:center;gap:5px;min-height:44px}
+.map-graph-action svg,.map-ctrl-btn svg{width:16px;height:16px;flex:0 0 16px}
+.map-top-controls{position:static;display:block;margin:8px 0}
+.map-ctrl-group{display:flex;flex-wrap:wrap;gap:6px}
+.map-ctrl-btn{min-height:44px;padding:8px 11px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.map-zoom-btn{min-width:44px;font-size:18px}
+.interactive-map-viewport{position:relative;height:380px;border-radius:18px;overflow:hidden;background:#0b1622;border:1px solid rgba(255,255,255,.16);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.interactive-map-viewport:active{cursor:grabbing}
+#interactiveMapSvg{display:block;width:100%;height:100%}
+.map-scale-note{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);padding:4px 8px;border-radius:999px;background:rgba(6,16,29,.78);color:#dbeafe;font-size:10px;font-weight:750;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-info-hud{position:static;display:flex;align-items:center;gap:10px;margin-top:9px;padding:10px 12px;border-radius:16px;background:var(--glass-bg-strong);border:1px solid var(--glass-border);color:var(--text-main)}
+#mapHudTitle{font-size:13px;font-weight:900;line-height:1.3}
+#mapHudSub{font-size:11px;color:var(--text-muted);margin-top:2px;line-height:1.4}
+#mapLiveTrackNote{font-size:11px;color:var(--accent-amber);font-weight:800;margin-top:3px;line-height:1.4}
+.map-node-detail{margin-top:9px}
+.map-node-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.map-node-detail-title{font-size:16px;font-weight:950;line-height:1.25}
+.map-node-detail-meta{font-size:11.5px;color:var(--text-muted);line-height:1.5;margin-top:3px}
+.map-node-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.map-node-actions button,.map-node-actions a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 11px;border-radius:13px;font-size:11.5px;font-weight:900;text-decoration:none}
+.map-node-actions svg{width:16px;height:16px}
+.map-route-estimate{margin-top:8px;font-size:11.5px;line-height:1.55;color:var(--text-muted)}
+.map-legend-bar{position:static;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding:0;background:transparent;border:0}
+.leg-pill{min-height:44px}
+.geo-node{cursor:pointer}
+.geo-node:focus{outline:none}
+.geo-node:focus .geo-node-ring{stroke:#fff;stroke-width:3}
+.geo-label{paint-order:stroke;stroke:rgba(6,16,29,.92);stroke-width:4px;stroke-linejoin:round}
+@media (max-width:430px){
+ .top-header{padding:11px 12px}
+ .brand-mark{width:40px;height:40px;flex-basis:40px}
+ .brand-titles h1{font-size:18px}
+ .brand-titles p{font-size:11.5px}
+ .interactive-map-viewport{height:360px}
+}

@@ -10,7 +10,7 @@
 <link rel="manifest" id="pwaManifestLink" href="./manifest.json" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-<link rel="stylesheet" href="./style.css?v=3.2" />
+<link rel="stylesheet" href="./style.css?v=3.3" />
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -31,7 +31,7 @@
         </div>
         <div class="header-actions">
           <button class="icon-btn" id="simToggleBtn" onclick="toggleSimDrawer()" title="Simulasi Jam"><span id="simIcoSlot"></span></button>
-          <button class="icon-btn" id="glanceBtn" onclick="openPocketGlance()" title="Lihat cepat" aria-label="Lihat cepat">◉</button>
+          <button class="icon-btn" id="glanceBtn" onclick="openPocketGlance()" title="Lihat cepat" aria-label="Lihat cepat"><span id="glanceIco"></span></button>
           <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Ganti Tema"><span id="themeIcon"></span></button>
         </div>
       </div>
@@ -47,7 +47,7 @@
           <button type="button" class="pill" id="dayStatusPill" onclick="toggleWeekendFilterHint()">Hari</button>
           <span class="pill" id="autoStatusPill">Alarm siap</span>
           <button type="button" class="pill" id="weatherPill" onclick="window.BusWeather&&window.BusWeather.refresh(true)">Cuaca…</button>
-          <span class="pill" id="appVersionPill">v3.2</span>
+          <span class="pill" id="appVersionPill">v3.3</span>
         </div>
       </div>
 
@@ -116,7 +116,7 @@
             <div class="sonar-progress-rail"><div class="sonar-progress-fill" id="bentoTrackFill"></div></div>
             <div class="sonar-progress-nodes">
               <span>무극</span>
-              <span>● 성본 (Acuan)</span>
+              <span class="anchor-dot-wrap"><span id="anchorDotIco"></span>성본 (Acuan)</span>
               <span>대소</span>
             </div>
           </div>
@@ -198,102 +198,71 @@
         <h2 class="card-title">Peta Titik &amp; Hub Keberangkatan</h2>
         <p class="card-desc">Pilih simpul hub atau papan jadwal di bawah.</p>
 
-        <div class="note-box map-graph-card">
+        <div class="note-box map-graph-card interactive-map-card">
           <div class="map-graph-head">
             <div class="map-graph-title-wrap">
-              <strong class="map-graph-title">Peta Graf &amp; Pencari Rute (버스 노선도)</strong>
-              <span class="map-graph-badge">17 Simpul Interaktif</span>
+              <strong class="map-graph-title">Peta Interaktif Eumseong–Jincheon</strong>
+              <span class="map-graph-badge">17 simpul · vektor offline</span>
             </div>
             <div class="map-graph-actions">
-              <button type="button" onclick="swapGraphNodes()" class="btn-secondary map-graph-action">⇄ Balik</button>
+              <button type="button" onclick="swapGraphNodes()" class="btn-secondary map-graph-action"><span id="swapGraphIco"></span>Balik</button>
               <button type="button" id="btnToggleGraphBody" onclick="toggleRegionalGraphBody()" class="btn-secondary map-graph-action">Lipat</button>
             </div>
           </div>
 
           <div id="regionalGraphBody">
-            <p class="map-graph-help">Ketuk <strong>Simpul Awal</strong> lalu <strong>Simpul Tujuan</strong> langsung di peta graf untuk melihat rute terpendek &amp; halte transit.</p>
+            <p class="map-graph-help">Geser peta, cubit atau tombol +/− untuk zoom. Ketuk simpul untuk detail. Mode <strong>Rute</strong>: ketuk awal lalu tujuan. Gulir halaman dari luar area peta.</p>
 
-            <div class="topo-svg-wrap" style="position:relative;">
-              <div class="topo-legend">
-                <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#38bdf8;margin-right:4px;"></span>Awal</span>
-                <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#fee500;margin-right:4px;"></span>Jalur Terpendek</span>
-                <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-right:4px;"></span>Tujuan</span>
+            <div class="map-top-controls">
+              <div class="map-ctrl-group" role="group" aria-label="Mode dan zoom peta">
+                <button type="button" class="map-ctrl-btn active" id="mapModeInspectBtn" onclick="setMapMode('INSPECT')">Lihat</button>
+                <button type="button" class="map-ctrl-btn" id="mapModeRouteBtn" onclick="setMapMode('ROUTE')">Rute</button>
+                <button type="button" class="map-ctrl-btn map-zoom-btn" onclick="zoomMap(-0.25)" aria-label="Perkecil peta">−</button>
+                <button type="button" class="map-ctrl-btn map-zoom-btn" onclick="zoomMap(0.25)" aria-label="Perbesar peta">+</button>
+                <button type="button" class="map-ctrl-btn" onclick="resetMapView()">Reset</button>
+                <button type="button" class="map-ctrl-btn" id="mapGpsBtn" onclick="locateOnMap()"><span id="mapGpsIco"></span>GPS</button>
               </div>
-              <svg id="regionalTopoSvg" viewBox="0 0 420 250" style="width:100%;height:auto;display:block;"></svg>
             </div>
+
+            <div class="interactive-map-viewport" id="interactiveMapViewport" aria-label="Peta vektor interaktif Eumseong dan Jincheon">
+              <svg id="interactiveMapSvg" viewBox="0 0 420 360" role="img" aria-label="Peta koridor bus Daeso Seongbon Mugeuk dan wilayah sekitar"></svg>
+              <div class="map-scale-note" id="mapScaleNote">Utara di atas · posisi simpul perkiraan wilayah</div>
+            </div>
+
+            <div class="map-info-hud" id="mapInfoHud">
+              <div style="flex:1;min-width:0;">
+                <div id="mapHudTitle">Peta siap</div>
+                <div id="mapHudSub">Ketuk simpul untuk bus berikutnya dan rute.</div>
+                <div id="mapLiveTrackNote"></div>
+              </div>
+              <button type="button" class="btn-secondary" id="mapHudAlarmBtn" style="display:none;">Alarm</button>
+            </div>
+
+            <div id="mapNodeDetail" class="transit-card map-node-detail"></div>
 
             <div class="grid-2 map-graph-selects">
               <div class="field-box">
-                <label for="graphFromSelect">Simpul Awal</label>
+                <label for="graphFromSelect">Awal</label>
                 <select id="graphFromSelect" onchange="computeShortestGraphRoute()"></select>
               </div>
               <div class="field-box">
-                <label for="graphToSelect">Simpul Tujuan</label>
+                <label for="graphToSelect">Tujuan</label>
                 <select id="graphToSelect" onchange="computeShortestGraphRoute()"></select>
               </div>
             </div>
             <div id="graphRouteResult" class="transit-card graph-route-result"></div>
 
+            <div class="map-legend-bar" aria-label="Legenda koridor">
+              <button type="button" class="leg-pill active" data-line="ALL" onclick="filterMapLine('ALL', this)">Semua</button>
+              <button type="button" class="leg-pill" data-line="MAIN" onclick="filterMapLine('MAIN', this)"><i class="leg-dot" style="background:#fee500;"></i>무극↔대소</button>
+              <button type="button" class="leg-pill" data-line="INTER" onclick="filterMapLine('INTER', this)"><i class="leg-dot" style="background:#38bdf8;"></i>시외</button>
+              <button type="button" class="leg-pill" data-line="JIN" onclick="filterMapLine('JIN', this)"><i class="leg-dot" style="background:#f97316;"></i>진천·광혜</button>
+              <button type="button" class="leg-pill" data-line="CITY" onclick="filterMapLine('CITY', this)"><i class="leg-dot" style="background:#22c55e;"></i>음성·감곡</button>
+            </div>
+
             <div id="networkHubChips" class="network-hub-chips"></div>
             <div id="networkHubDetail" class="transit-card network-hub-detail"></div>
             <div id="networkCorridorList" class="network-corridor-list"></div>
-          </div>
-        </div>
-
-
-        <div class="map-canvas" id="hubMap">
-          <div class="map-top-controls">
-            <div class="map-ctrl-group">
-              <button type="button" class="map-ctrl-btn active" id="mapModeInspectBtn" onclick="setMapMode('INSPECT')">Lihat</button>
-              <button type="button" class="map-ctrl-btn" id="mapModeRouteBtn" onclick="setMapMode('ROUTE')">Rute</button>
-              <button type="button" class="map-ctrl-btn" onclick="resetMapView()">Reset Peta</button>
-            </div>
-          </div>
-
-          <div class="map-stage" id="mapStage">
-            <svg class="map-svg-layer" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
-              <path id="svgPathMain" d="M 80 75 L 200 132 L 320 75" fill="none" stroke="#fee500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-              <path id="svgPathInter" d="M 80 75 L 200 132 L 312 189" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.82"/>
-              <path id="svgPathJin" d="M 88 189 L 200 132 L 320 75" fill="none" stroke="#f97316" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.82"/>
-              <path id="svgPathCity" d="M 88 189 L 312 189" fill="none" stroke="#22c55e" stroke-width="2.8" stroke-dasharray="6 4" stroke-linecap="round" opacity="0.82"/>
-              <path id="svgSelectedRoute" d="M 80 75 L 200 132 L 320 75" fill="none" stroke="#fee500" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.96"/>
-              <path id="svgFlowActive" class="route-flow" d="M 80 75 L 200 132 L 320 75" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
-            </svg>
-            <div id="liveTrackBar" style="position:absolute;left:18%;right:18%;top:12.5%;z-index:4;background:rgba(12,22,34,0.92);border:1px solid rgba(254,229,0,0.55);border-radius:12px;padding:5px 10px;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,0.45);">
-              <div style="display:flex;align-items:center;justify-content:space-between;font-size:9.5px;font-weight:800;color:#fee500;margin-bottom:4px;">
-                <span id="trackOriginLbl">무극</span>
-                <span id="trackMidLbl" style="color:#9fb0c5;">성본</span>
-                <span id="trackDestLbl">대소</span>
-              </div>
-              <div style="position:relative;height:6px;border-radius:999px;background:rgba(255,255,255,0.14);">
-                <div id="trackProgressFill" style="position:absolute;left:0;top:0;bottom:0;width:15%;border-radius:999px;background:#fee500;transition:width 0.35s linear;"></div>
-                <div id="liveBusBadge" style="position:absolute;left:15%;top:50%;transform:translate(-50%,-50%);background:#fee500;color:#0b1622;border:1.5px solid #0b1622;border-radius:999px;padding:1px 6px;font-size:9px;font-weight:900;white-space:nowrap;transition:left 0.35s linear;">🚌</div>
-              </div>
-            </div>
-
-            <button class="map-node" data-hub="MUGEUK_TERM" style="left: 20%; top: 25%;" onclick="onMapNodeTap('MUGEUK_TERM')">무극터미널</button>
-            <button class="map-node active" data-hub="DAESO_STOP" style="left: 80%; top: 25%;" onclick="onMapNodeTap('DAESO_STOP')">대소 승강장</button>
-            <button class="map-node" data-hub="SEONGBON" style="left: 50%; top: 44%;" onclick="onMapNodeTap('SEONGBON')">성본 (경유)</button>
-            <button class="map-node" data-hub="JINCHEON_LINE" style="left: 22%; top: 63%;" onclick="onMapNodeTap('JINCHEON_LINE')">진천·이월·광혜</button>
-            <button class="map-node" data-hub="EUMSEONG_CITY" style="left: 78%; top: 63%;" onclick="onMapNodeTap('EUMSEONG_CITY')">음성·감곡·혁신</button>
-          </div>
-
-          <div class="map-info-hud" id="mapInfoHud">
-            <div style="flex:1;min-width:0;">
-              <div style="font-size:11.5px;font-weight:800;" id="mapHudTitle">대소 승강장 · Next --:--</div>
-              <div style="font-size:10px;color:#9fb0c5;margin-top:2px;" id="mapHudSub">Geser peta untuk pan · Ketuk simpul atau jalur</div>
-              <div id="mapLiveTrackNote" style="font-size:10px;color:#fee500;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
-            </div>
-            <button type="button" class="btn-secondary" id="mapHudAlarmBtn" style="display:none;">Alarm</button>
-            
-          </div>
-
-          <div class="map-legend-bar">
-            <button class="leg-pill active" data-line="ALL" onclick="filterMapLine('ALL', this)">Semua</button>
-            <button class="leg-pill" data-line="MAIN" onclick="filterMapLine('MAIN', this)"><i class="leg-dot" style="background:#fee500;"></i>무극↔대소</button>
-            <button class="leg-pill" data-line="INTER" onclick="filterMapLine('INTER', this)"><i class="leg-dot" style="background:#38bdf8;"></i>시외</button>
-            <button class="leg-pill" data-line="JIN" onclick="filterMapLine('JIN', this)"><i class="leg-dot" style="background:#f97316;"></i>진천·광혜</button>
-            <button class="leg-pill" data-line="CITY" onclick="filterMapLine('CITY', this)"><i class="leg-dot" style="background:#22c55e;"></i>음성·감곡</button>
           </div>
         </div>
 
@@ -494,10 +463,10 @@
   </div>
 </div>
 <nav class="float-nav" aria-label="Navigasi cepat">
-  <button type="button" id="topBtn" onclick="goTop()" aria-label="Kembali ke atas"><span aria-hidden="true">↑</span><small>Atas</small></button>
+  <button type="button" id="topBtn" onclick="goTop()" aria-label="Kembali ke atas"><span id="topIco" aria-hidden="true"></span><small>Atas</small></button>
 </nav>
-<script src="./sky.js?v=3.2"></script>
-<script src="./app.js?v=3.2"></script>
+<script src="./sky.js?v=3.3"></script>
+<script src="./app.js?v=3.3"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("./sw.js").catch(()=>{});</script>
 </body>
 </html>
