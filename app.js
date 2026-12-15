@@ -79,7 +79,7 @@
     }
 
     const STORAGE_KEY = "eumseong_bus_radar_v27";
-    const APP_VERSION = "3.4";
+    const APP_VERSION = "3.5";
     let HOLIDAYS = new Set();
     function esc(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"’"}[c])); }
     function isHolidayDate(d){

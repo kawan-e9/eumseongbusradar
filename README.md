@@ -2,6 +2,12 @@
 
 Jadwal bus koridor 대소·성본·무극·진천, alarm, peta hub, pencarian, dan cuaca live mengikuti GPS dengan fallback Eumseong.
 
+## v3.5
+
+- Strip biru/cyan vertikal di tepi kiri kartu jadwal dihilangkan; kartu Berikutnya cukup border kuning dan label Berikutnya.
+- Header dirombak: judul Eumseong Bus Radar utuh, tidak tertutup tombol jam/mata/matahari pada lebar 360/412px.
+- APK: `Eumseong-Bus-Radar-v3.5.apk`, versionCode 17, package `id.eumseong.busradar`.
+
 ## v3.4
 
 - Widget background Sailfish gelap simpel, progress bar tipis tanpa gambar bus, teks kontras tinggi.

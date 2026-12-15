@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gerbang pra-push Eumseong Bus Radar v3.4."""
+"""Gerbang pra-push Eumseong Bus Radar v3.5."""
 import json
 import pathlib
 import re
@@ -45,10 +45,10 @@ for name in ["index.html", "style.css", "app.js", "sky.js", "sw.js", "build-apk.
     files[name] = path.read_text(errors="replace") if path.exists() else ""
 
 html, css, js, sky = files["index.html"], files["style.css"], files["app.js"], files["sky.js"]
-check("./style.css?v=3.4" in html and "./sky.js?v=3.4" in html and "./app.js?v=3.4" in html,
-      "index memuat style/sky/app v3.4")
+check("./style.css?v=3.5" in html and "./sky.js?v=3.5" in html and "./app.js?v=3.5" in html,
+      "index memuat style/sky/app v3.5")
 check("<style>" not in html and html.count("<script") == 3, "index modular tanpa style/script besar sebaris")
-check('APP_VERSION = "3.4"' in js, "APP_VERSION 3.4")
+check('APP_VERSION = "3.5"' in js, "APP_VERSION 3.5")
 check("선본" not in html + js, "typo 선본 tidak ada")
 check("성본" in html + js, "성본 benar")
 
@@ -127,12 +127,12 @@ check("hero-weather" not in html + js + css, "cuaca hero lama dibuang")
 manifest = files["app/src/main/AndroidManifest.xml"]
 build = files["build-apk.sh"]
 check('package="id.eumseong.busradar"' in manifest, "package lama dipertahankan")
-check('android:versionCode="16"' in manifest and 'android:versionName="3.4"' in manifest,
-      "manifest v3.4 versionCode 16")
-check("--version-code 16" in build and '--version-name "3.4"' in build, "build v3.4 versionCode 16")
-check("Eumseong-Bus-Radar-v3.4.apk" in build, "nama APK v3.4")
+check('android:versionCode="17"' in manifest and 'android:versionName="3.5"' in manifest,
+      "manifest v3.5 versionCode 17")
+check("--version-code 17" in build and '--version-name "3.5"' in build, "build v3.5 versionCode 17")
+check("Eumseong-Bus-Radar-v3.5.apk" in build, "nama APK v3.5")
 check("Eumseong Bus Radar" in files["app/src/main/res/values/strings.xml"], "label aplikasi")
-check("eumseong-bus-radar-v3.4" in files["sw.js"], "cache service worker v3.4")
+check("eumseong-bus-radar-v3.5" in files["sw.js"], "cache service worker v3.5")
 for asset in ["style.css", "app.js", "sky.js", "schedules.json"]:
     check(asset in files["sw.js"], f"cache memuat {asset}")
     check(asset in build, f"build menyalin {asset}")
@@ -156,8 +156,8 @@ check("setDecorFitsSystemWindows(true)" not in main_activity
       "konfigurasi notification bar tampil lama ditolak")
 check("env(safe-area-inset-bottom)" in css and "env(safe-area-inset-top)" in css,
       "dock dan konten aman safe-area/gesture bar")
-check("EumseongBusRadarApp/3.4" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
-      "UA APK v3.4")
+check("EumseongBusRadarApp/3.5" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
+      "UA APK v3.5")
 
 # Widget Android empat varian + jembatan data berlabel.
 widget_base = files["app/src/main/java/id/eumseong/busradar/BusWidgetProviderBase.java"]
@@ -305,6 +305,20 @@ check("Color.rgb(10, 42, 64)" in widget_base and "Sailfish ambience: gelap simpe
       "widget Sailfish gelap simpel tanpa bus dan tanpa centerCrop")
 check("640" in widget_base and "546" in widget_base and "shadowColor" in "".join(files.values()),
       "bitmap widget aman dan teks berbayang kontras")
+
+# v3.5 anti-regresi strip biru kiri kartu dan judul header ketutupan tombol.
+check("box-shadow:inset" not in css and "box-shadow: inset" not in css
+      and ".bus-item,.bus-item.next-up,.bus-item.soon,.bus-item.now{box-shadow:none}" in css,
+      "kartu jadwal tanpa strip vertikal kiri")
+check(".bus-item.next-up{border:1.5px solid #fee500}" in css and "Berikutnya" in js,
+      "kartu Berikutnya cukup border kuning dan label")
+check("grid-template-columns:minmax(0,1fr) auto" in css
+      and ".brand-titles h1{font-size:clamp(13.5px,3.9vw,16px)" in css
+      and "white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;word-break:normal;max-width:100%" in css,
+      "judul header fluid di kolom sendiri, tidak meluber ke tombol")
+check(".header-actions .icon-btn{width:40px;height:40px;min-width:40px;min-height:40px}" in css
+      and ".brand-mark{width:38px;height:38px;flex:0 0 38px}" in css,
+      "tombol header 40px dan logo 38px memberi ruang judul")
 
 print("=== Gerbang pra-push Eumseong Bus Radar ===")
 for msg in oks:
