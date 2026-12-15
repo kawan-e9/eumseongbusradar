@@ -1,5 +1,10 @@
 # Eumseong Bus Radar
 
+## v3.14
+
+- Widget Ringkas 2×2 dirombak sesuai hierarki utama: nomor bus besar 26sp di baris atas kiri, sebaris tombol refresh dan alarm di kanan; rute utuh tanpa nomor dobel di bawahnya, misalnya `511번` / `대소 → 성본` / `→ 무극`. Jam berangkat diperbesar menjadi 38sp sebagai elemen utama kedua, label dan jam tiba lebih kecil tetapi tetap utuh terbaca. Nomor empat digit menyesuaikan ukuran agar tidak terpotong. Tekstur panel navy aplikasi dalam dipertahankan.
+- APK: `Eumseong-Bus-Radar-v3.14.apk`, versionCode 26, package `id.eumseong.busradar`.
+
 ## v3.13
 
 - Rute widget tidak lagi terpotong ellipsis: 2×2, lebar, dan alarm memakai dua baris eksplisit nomor bus + asal lalu Seongbon → tujuan akhir, misalnya `511번 · 대소` / `성본 → 무극`. Strip dan mini cukup nomor bus, asal, dan Seongbon. Semua rute utama dan preview tanpa `ellipsize`; tekstur panel navy aplikasi dalam dipertahankan.

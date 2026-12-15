@@ -13,6 +13,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.os.SystemClock;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -165,7 +166,11 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_mini_secondary, secondaryLabel + " " + secondaryTime);
                 break;
             case COMPACT:
-                views.setTextViewText(R.id.widget_compact_route, compactRouteLine(busNo, route));
+                String compactBusNo = compactBusNo(busNo);
+                views.setTextViewText(R.id.widget_compact_bus_no, compactBusNo);
+                views.setTextViewTextSize(R.id.widget_compact_bus_no,
+                        TypedValue.COMPLEX_UNIT_SP, compactBusNoTextSize(compactBusNo));
+                views.setTextViewText(R.id.widget_compact_route, compactRouteOnly(route));
                 views.setTextViewText(R.id.widget_compact_primary_label,
                         passed ? "Sudah lewat" : primaryLabel);
                 views.setTextViewText(R.id.widget_compact_primary_time, primaryTime);
@@ -242,9 +247,10 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
     }
 
     // Rute widget selalu dipadatkan dan tidak pernah mengandalkan wrap
-    // launcher: 2x2 memakai dua baris eksplisit, misalnya screenshot
-    // "511번 · 대소 → 성본 → …" menjadi "511번 · 대소" / "성본 → 무극".
-    // Varian kecil cukup nomor bus, asal, dan Seongbon.
+    // launcher. Khusus 2x2, nomor bus besar berdiri sendiri di baris atas
+    // sebaris refresh/alarm, lalu rute tanpa nomor dobel tampil di bawahnya,
+    // misalnya "511번" / "대소 → 성본" / "→ 무극". Varian kecil cukup
+    // nomor bus, asal, dan Seongbon.
     private static String[] routeParts(String busNo, String route) {
         String clean = route == null ? "" : route.trim();
         String shortBusNo = busNo == null ? "" : busNo.trim()
@@ -272,6 +278,29 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
             last = stop;
         }
         return new String[]{prefix, origin, last, hasSeongbon ? "1" : "0"};
+    }
+
+    private static String compactBusNo(String busNo) {
+        String clean = busNo == null ? "" : busNo.trim()
+                .replace("시외버스", "시외").replace("시내버스", "시내");
+        return clean.isEmpty() ? "Bus" : clean;
+    }
+
+    private static float compactBusNoTextSize(String busNo) {
+        // Nomor biasa seperti 511번 tampil 26sp; nomor empat digit seperti
+        // 3001번 turun secukupnya agar tetap utuh di samping dua tombol.
+        return busNo.length() >= 5 ? 20f : 26f;
+    }
+
+    private static String compactRouteOnly(String route) {
+        String[] part = routeParts("", route);
+        boolean viaSeongbon = "1".equals(part[3])
+                && !"성본".equals(part[1]) && !"성본".equals(part[2]);
+        String first = viaSeongbon ? part[1] + " → 성본" : part[1];
+        if (!part[2].isEmpty() && !part[2].equals(part[1])) {
+            return first + "\n→ " + part[2];
+        }
+        return first;
     }
 
     private static String compactRouteLine(String busNo, String route) {
@@ -334,7 +363,10 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_mini_secondary, "Tiba acuan ±--:--");
                 break;
             case COMPACT:
-                views.setTextViewText(R.id.widget_compact_route, title);
+                views.setTextViewText(R.id.widget_compact_bus_no, "Bus");
+                views.setTextViewTextSize(R.id.widget_compact_bus_no,
+                        TypedValue.COMPLEX_UNIT_SP, 26f);
+                views.setTextViewText(R.id.widget_compact_route, "Buka aplikasi");
                 views.setTextViewText(R.id.widget_compact_primary_label, "Berangkat asal");
                 views.setTextViewText(R.id.widget_compact_primary_time, "--:--");
                 views.setTextViewText(R.id.widget_compact_secondary, "Tiba acuan ±--:--");

@@ -10,7 +10,7 @@
     <string name="widget_strip_description">Strip 4x1 tekstur panel aplikasi: nomor bus, rute, jam berangkat asal, dan jam tiba acuan.</string>
     <string name="widget_mini_description">Mini 2x1 tekstur panel aplikasi: nomor bus, rute ringkas, jam utama, dan jam kedua.</string>
     <string name="widget_description">Lebar 4x2 tekstur panel aplikasi: nomor bus, rute, jam berangkat asal, dan jam tiba acuan.</string>
-    <string name="widget_compact_description">Ringkas 2x2 tekstur panel aplikasi: nomor bus, rute ringkas, jam berangkat besar, dan jam tiba acuan.</string>
+    <string name="widget_compact_description">Ringkas 2x2 tekstur panel aplikasi: nomor bus besar sebaris refresh dan alarm, rute utuh, jam berangkat besar, dan jam tiba acuan.</string>
     <string name="widget_schedule_description">Besar 4x3 tekstur panel aplikasi: tiga bus berikutnya dengan rute, jam berangkat, dan jam tiba.</string>
     <string name="widget_alarm_description">Alarm 4x2 tekstur panel aplikasi: nomor bus, rute, hitung mundur, jam berangkat, dan jam tiba.</string>
 </resources>
