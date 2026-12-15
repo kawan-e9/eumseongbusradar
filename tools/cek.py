@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gerbang pra-push Eumseong Bus Radar v3.5."""
+"""Gerbang pra-push Eumseong Bus Radar v3.7."""
 import json
 import pathlib
 import re
@@ -45,10 +45,10 @@ for name in ["index.html", "style.css", "app.js", "sky.js", "sw.js", "build-apk.
     files[name] = path.read_text(errors="replace") if path.exists() else ""
 
 html, css, js, sky = files["index.html"], files["style.css"], files["app.js"], files["sky.js"]
-check("./style.css?v=3.5" in html and "./sky.js?v=3.5" in html and "./app.js?v=3.5" in html,
-      "index memuat style/sky/app v3.5")
+check("./style.css?v=3.7" in html and "./sky.js?v=3.7" in html and "./app.js?v=3.7" in html,
+      "index memuat style/sky/app v3.7")
 check("<style>" not in html and html.count("<script") == 3, "index modular tanpa style/script besar sebaris")
-check('APP_VERSION = "3.5"' in js, "APP_VERSION 3.5")
+check('APP_VERSION = "3.7"' in js, "APP_VERSION 3.7")
 check("선본" not in html + js, "typo 선본 tidak ada")
 check("성본" in html + js, "성본 benar")
 
@@ -127,12 +127,12 @@ check("hero-weather" not in html + js + css, "cuaca hero lama dibuang")
 manifest = files["app/src/main/AndroidManifest.xml"]
 build = files["build-apk.sh"]
 check('package="id.eumseong.busradar"' in manifest, "package lama dipertahankan")
-check('android:versionCode="17"' in manifest and 'android:versionName="3.5"' in manifest,
-      "manifest v3.5 versionCode 17")
-check("--version-code 17" in build and '--version-name "3.5"' in build, "build v3.5 versionCode 17")
-check("Eumseong-Bus-Radar-v3.5.apk" in build, "nama APK v3.5")
+check('android:versionCode="19"' in manifest and 'android:versionName="3.7"' in manifest,
+      "manifest v3.7 versionCode 19")
+check("--version-code 19" in build and '--version-name "3.7"' in build, "build v3.7 versionCode 19")
+check("Eumseong-Bus-Radar-v3.7.apk" in build, "nama APK v3.7")
 check("Eumseong Bus Radar" in files["app/src/main/res/values/strings.xml"], "label aplikasi")
-check("eumseong-bus-radar-v3.5" in files["sw.js"], "cache service worker v3.5")
+check("eumseong-bus-radar-v3.7" in files["sw.js"], "cache service worker v3.7")
 for asset in ["style.css", "app.js", "sky.js", "schedules.json"]:
     check(asset in files["sw.js"], f"cache memuat {asset}")
     check(asset in build, f"build menyalin {asset}")
@@ -156,8 +156,8 @@ check("setDecorFitsSystemWindows(true)" not in main_activity
       "konfigurasi notification bar tampil lama ditolak")
 check("env(safe-area-inset-bottom)" in css and "env(safe-area-inset-top)" in css,
       "dock dan konten aman safe-area/gesture bar")
-check("EumseongBusRadarApp/3.5" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
-      "UA APK v3.5")
+check("EumseongBusRadarApp/3.7" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
+      "UA APK v3.7")
 
 # Widget Android empat varian + jembatan data berlabel.
 widget_base = files["app/src/main/java/id/eumseong/busradar/BusWidgetProviderBase.java"]
@@ -295,7 +295,7 @@ for name in ["app.js", "sky.js", "sw.js"]:
                             capture_output=True, text=True)
     check(result.returncode == 0, f"sintaks {name} bersih")
 
-check("grid-template-columns:72px minmax(0,1fr) 44px" in css and ".seg-btn{font-size:12px" in css
+check("grid-template-columns:92px minmax(0,1fr) 44px" in css and ".seg-btn{font-size:12px" in css
       and "white-space:nowrap;overflow:hidden" in css and ".bus-anchor-time{display:inline-block" in css,
       "kartu jadwal dan filter arah tidak patah per kata")
 check("calc(var(--nav-height) + 118px" in css and ".float-nav button{width:52px;height:52px" in css,
@@ -319,6 +319,42 @@ check("grid-template-columns:minmax(0,1fr) auto" in css
 check(".header-actions .icon-btn{width:40px;height:40px;min-width:40px;min-height:40px}" in css
       and ".brand-mark{width:38px;height:38px;flex:0 0 38px}" in css,
       "tombol header 40px dan logo 38px memberi ruang judul")
+
+# v3.6 anti-regresi tabrakan huruf m dan punch hole kamera.
+check(".bus-item{grid-template-columns:92px minmax(0,1fr) 44px;gap:10px}" in css
+      and ".bus-time-col{min-width:0;overflow:hidden}" in css
+      and ".bus-delta{font-size:11px" in css,
+      "kolom Dalam 3j 29m cukup lebar, tidak menabrak Tiba")
+check("grid-template-columns:88px minmax(0,1fr) 44px" in css
+      and ".bus-anchor-time{font-size:12px}" in css,
+      "kartu layar sempit tetap memberi ruang hitung mundur dan Tiba")
+check(".app-shell{padding-top:max(26px,calc(env(safe-area-inset-top,0px) + 14px))}" in css
+      and ".top-header{padding-top:14px}" in css,
+      "judul turun aman dari punch hole kamera")
+
+# v3.7 anti-regresi teks cuaca widget: ambience visual saja, tanpa keterangan/suhu/lokasi/live.
+widget_layouts = "".join(files[f"app/src/main/res/layout/{n}.xml"] for n in
+    ["widget_bus_strip","widget_bus_mini","widget_next_bus","widget_bus_compact","widget_bus_schedule","widget_bus_alarm"])
+widget_strings = files["app/src/main/res/values/strings.xml"]
+check("weatherText" not in widget_base and "KEY_WEATHER_TEMP" not in widget_base
+      and "KEY_WEATHER_LABEL" not in widget_base and "KEY_WEATHER_LIVE" not in widget_base,
+      "widget tanpa fungsi/kunci teks cuaca suhu lokasi live")
+check(not any(t in widget_base for t in ["Sebagian cerah", "°C", '" live"', '" cache"', "memuat jadwal dan cuaca"]),
+      "bitmap widget tanpa keterangan cuaca suhu live cache")
+check(not any(t.lower() in (widget_layouts + widget_strings).lower()
+              for t in ["cuaca", "°c", "sebagian cerah", "lokasimu", " live", " cache"]),
+      "layout preview dan deskripsi enam widget tanpa teks cuaca")
+check(not any(t in js + main_java for t in ["weatherTemp", "weatherLabel", "weatherLive",
+                                             "KEY_WEATHER_TEMP", "KEY_WEATHER_LABEL", "KEY_WEATHER_LIVE"]),
+      "payload widget tanpa suhu lokasi live")
+check("KEY_WEATHER_CODE" in widget_base and "KEY_WEATHER_IS_DAY" in widget_base
+      and "KEY_WEATHER_CLOUD" in widget_base and "KEY_WEATHER_RAIN" in widget_base
+      and "KEY_WEATHER_SNOW" in widget_base and "Sailfish ambience" in widget_base,
+      "ambience Sailfish tetap mengikuti cuaca jam secara visual")
+check("Berangkat asal" in widget_base and "Tiba acuan" in widget_base
+      and "KEY_COUNTDOWN_LABEL" in widget_base and "KEY_ALARM" in widget_base
+      and "KEY_SCENE_PROGRESS" in widget_base,
+      "isi widget hanya rute berangkat tiba hitung mundur alarm progress")
 
 print("=== Gerbang pra-push Eumseong Bus Radar ===")
 for msg in oks:

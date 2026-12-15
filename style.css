@@ -1228,3 +1228,23 @@ body{font-size:14.5px;line-height:1.42}
  .header-actions{gap:3px}
  .header-actions .icon-btn{width:38px;height:38px;min-width:38px;min-height:38px}
 }
+
+/* ===== v3.6: hitung mundur tidak menabrak Tiba, judul aman punch hole ===== */
+/* Shell memberi ruang aman di atas header. Nilai dasar 26px menurunkan judul
+   secukupnya di APK fullscreen; safe-area cutout ditambah bila dilaporkan. */
+.app-shell{padding-top:max(26px,calc(env(safe-area-inset-top,0px) + 14px))}
+.top-header{padding-top:14px}
+/* Kolom kiri 92px menampung “Dalam 7j 14m” utuh; kolom rute tetap fleksibel
+   dan tidak menerima luapan teks hitung mundur. */
+.bus-item{grid-template-columns:92px minmax(0,1fr) 44px;gap:10px}
+.bus-time-col{min-width:0;overflow:hidden}
+.bus-delta{font-size:11px;line-height:1.25;letter-spacing:-.02em;white-space:nowrap;max-width:100%}
+.bus-route-col{min-width:0}
+.bus-anchor-time{font-size:12.5px}
+@media (max-width:380px){
+ .app-shell{padding-top:max(24px,calc(env(safe-area-inset-top,0px) + 12px))}
+ .top-header{padding-top:13px}
+ .bus-item{grid-template-columns:88px minmax(0,1fr) 44px;gap:8px}
+ .bus-delta{font-size:10.5px}
+ .bus-anchor-time{font-size:12px}
+}

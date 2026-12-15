@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setSupportMultipleWindows(true);
-        settings.setUserAgentString(settings.getUserAgentString() + " EumseongBusRadarApp/3.5");
+        settings.setUserAgentString(settings.getUserAgentString() + " EumseongBusRadarApp/3.7");
         settings.setGeolocationEnabled(true);
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 2001);
@@ -464,10 +464,6 @@ public class MainActivity extends Activity {
                                 (float) data.optDouble("weatherSnow", 0))
                         .putFloat(BusWidgetProviderBase.KEY_WEATHER_PRECIP,
                                 (float) data.optDouble("weatherPrecip", 0))
-                        .putString(BusWidgetProviderBase.KEY_WEATHER_LABEL,
-                                data.optString("weatherLabel", "Eumseong"))
-                        .putBoolean(BusWidgetProviderBase.KEY_WEATHER_LIVE,
-                                data.optBoolean("weatherLive", false))
                         .putFloat(BusWidgetProviderBase.KEY_SCENE_PROGRESS,
                                 (float) data.optDouble("sceneProgress", 0))
                         .putString(BusWidgetProviderBase.KEY_SCENE_FROM,
@@ -478,12 +474,6 @@ public class MainActivity extends Activity {
                                 data.optString("sceneTo", "대소"))
                         .putString(BusWidgetProviderBase.KEY_SCENE_STATUS,
                                 data.optString("sceneStatus", "Estimasi jadwal"));
-                if (data.has("weatherTemp") && !data.isNull("weatherTemp")) {
-                    editor.putFloat(BusWidgetProviderBase.KEY_WEATHER_TEMP,
-                            (float) data.optDouble("weatherTemp", 0));
-                } else {
-                    editor.remove(BusWidgetProviderBase.KEY_WEATHER_TEMP);
-                }
                 editor.apply();
                 BusWidgetProviderBase.updateAll(MainActivity.this);
             } catch (Exception ignored) {

@@ -58,9 +58,6 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
     static final String KEY_WEATHER_RAIN = "weatherRain";
     static final String KEY_WEATHER_SNOW = "weatherSnow";
     static final String KEY_WEATHER_PRECIP = "weatherPrecip";
-    static final String KEY_WEATHER_TEMP = "weatherTemp";
-    static final String KEY_WEATHER_LABEL = "weatherLabel";
-    static final String KEY_WEATHER_LIVE = "weatherLive";
     static final String KEY_SCENE_PROGRESS = "sceneProgress";
     static final String KEY_SCENE_FROM = "sceneFrom";
     static final String KEY_SCENE_MID = "sceneMid";
@@ -298,23 +295,10 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
             p.setColor(Color.argb(235,255,255,255)); c.drawCircle(xs[i], y, 4f, p);
             p.setColor(Color.argb(190,220,235,248)); c.drawText(labels[i], xs[i], Math.min(h-3, y+h*.105f), p);
         }
-        p.setTextAlign(Paint.Align.LEFT); p.setFakeBoldText(false); p.setTextSize(Math.max(11f, h*.06f));
-        p.setColor(Color.argb(175, 215, 232, 248));
-        c.drawText(weatherText(prefs, code), 12, Math.max(14, h*.1f), p);
+        // Tanpa teks keterangan cuaca/suhu/lokasi/live: ambience visual saja yang mewakili cuaca.
         return bitmap;
     }
 
-    private static String weatherText(SharedPreferences prefs, int code) {
-        String name;
-        if (code == 0) name = "Cerah"; else if (code <= 2) name = "Sebagian cerah";
-        else if (code == 3) name = "Berawan"; else if (code == 45 || code == 48) name = "Berkabut";
-        else if (code >= 71 && code <= 86) name = "Salju"; else if (code >= 51) name = "Hujan";
-        else name = "Cuaca";
-        String temp = prefs.contains(KEY_WEATHER_TEMP)
-                ? Math.round(prefs.getFloat(KEY_WEATHER_TEMP, 0f)) + "°C " : "";
-        return temp + name + " · " + text(prefs, KEY_WEATHER_LABEL, "Eumseong")
-                + (prefs.getBoolean(KEY_WEATHER_LIVE, false) ? " live" : " cache");
-    }
 
     private static void bindScheduleRows(RemoteViews views, SharedPreferences prefs) {
         String upcoming = text(prefs, KEY_UPCOMING, "");
@@ -338,7 +322,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
 
     private static void bindNoData(RemoteViews views, Variant variant) {
         String title = "Buka Eumseong Bus Radar";
-        String hint = "Ketuk untuk memuat jadwal dan cuaca.";
+        String hint = "Ketuk untuk memuat jadwal.";
         switch (variant) {
             case STRIP:
                 views.setTextViewText(R.id.widget_strip_route, title);

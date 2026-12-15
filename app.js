@@ -79,7 +79,7 @@
     }
 
     const STORAGE_KEY = "eumseong_bus_radar_v27";
-    const APP_VERSION = "3.5";
+    const APP_VERSION = "3.7";
     let HOLIDAYS = new Set();
     function esc(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"’"}[c])); }
     function isHolidayDate(d){
@@ -969,8 +969,6 @@ if (curDx > 52) {
         weatherCode:Number(w.code)||0, weatherIsDay:w.isDay==null?1:Number(w.isDay),
         weatherCloud:Number(w.cloud)||0, weatherRain:Number(w.rain)||0,
         weatherSnow:Number(w.snow)||0, weatherPrecip:Number(w.precip)||0,
-        weatherTemp:w.temp==null?null:Number(w.temp), weatherLabel:String(w.label||"Eumseong"),
-        weatherLive:Boolean(w.live), weatherAt:Number(w.at)||0,
         sceneProgress:progress, sceneFrom, sceneMid, sceneTo, sceneStatus
       };
     }
