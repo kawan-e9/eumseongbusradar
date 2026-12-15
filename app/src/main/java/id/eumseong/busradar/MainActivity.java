@@ -18,10 +18,13 @@ import android.os.Message;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.GeolocationPermissions;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -33,7 +36,7 @@ import java.io.FileOutputStream;
 import java.io.OutputStream;
 
 /**
- * Japan Winter Field Guide — offline WebView wrapper around assets/index.html.
+ * Eumseong Bus Radar - offline WebView wrapper around assets/index.html.
  * All app data stays on-device (WebView localStorage).
  */
 public class MainActivity extends Activity {
@@ -50,8 +53,9 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#F3EFE6"));
+        webView.setBackgroundColor(Color.parseColor("#0C141D"));
         setContentView(webView);
+        enterFullscreen();
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -68,7 +72,12 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setSupportMultipleWindows(true);
-        settings.setUserAgentString(settings.getUserAgentString() + " EumseongBusRadarApp/1.0");
+        settings.setUserAgentString(settings.getUserAgentString() + " EumseongBusRadarApp/3.0");
+        settings.setGeolocationEnabled(true);
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 2001);
+        }
+        enterFullscreen();
 
         webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
 
@@ -86,6 +95,10 @@ public class MainActivity extends Activity {
         });
 
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                callback.invoke(origin, true, false);
+            }
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
                                              FileChooserParams params) {
@@ -172,19 +185,15 @@ public class MainActivity extends Activity {
 
     private void applyBarColors(boolean dark) {
         Window window = getWindow();
-        int bg = Color.parseColor(dark ? "#121210" : "#F3EFE6");
+        int bg = Color.parseColor("#0C141D");
         window.setStatusBarColor(bg);
         window.setNavigationBarColor(bg);
         View decor = window.getDecorView();
         int flags = decor.getSystemUiVisibility();
-        if (dark) {
-            flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-            flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-        } else {
-            flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-            flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-        }
+        flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         decor.setSystemUiVisibility(flags);
+        enterFullscreen();
         if (webView != null) webView.setBackgroundColor(bg);
     }
 
@@ -200,7 +209,7 @@ public class MainActivity extends Activity {
     /** Save an exported file (backup JSON / calendar .ics) into Downloads. */
     private void saveToDownloads(String name, String mime, byte[] bytes) {
         String safeName = name.replaceAll("[^A-Za-z0-9._-]", "_");
-        if (safeName.isEmpty()) safeName = "japan-winter-export";
+        if (safeName.isEmpty()) safeName = "eumseong-bus-export";
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ContentValues values = new ContentValues();
@@ -317,7 +326,7 @@ public class MainActivity extends Activity {
                     ClipboardManager cm = (ClipboardManager)
                             getSystemService(Context.CLIPBOARD_SERVICE);
                     if (cm != null) {
-                        cm.setPrimaryClip(ClipData.newPlainText("Japan Winter Guide", value));
+                        cm.setPrimaryClip(ClipData.newPlainText("Eumseong Bus Radar", value));
                     }
                 }
             });
@@ -348,5 +357,32 @@ public class MainActivity extends Activity {
                 }
             });
         }
+    }
+
+    private void enterFullscreen() {
+        // Fullscreen di bawah notification bar: bar tampil, warnanya seragam tema aplikasi.
+        try {
+            android.view.Window window = getWindow();
+            int theme = Color.parseColor("#0C141D");
+            window.setStatusBarColor(theme);
+            window.setNavigationBarColor(theme);
+            if (Build.VERSION.SDK_INT >= 30) {
+                window.setDecorFitsSystemWindows(true);
+                WindowInsetsController controller = window.getInsetsController();
+                if (controller != null) {
+                    controller.show(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                    controller.setSystemBarsAppearance(0,
+                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+                }
+            }
+            window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+        } catch (Exception ignored) {}
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) enterFullscreen();
     }
 }

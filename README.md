@@ -1,24 +1,14 @@
 # Eumseong Bus Radar
 
-Navigasi bus lokal Eumseong rute Daeso–Seongbon–Mugeuk: jadwal, alarm keberangkatan, dan hari libur Korea.
+Jadwal bus koridor 대소·성본·무극·진천, alarm, peta hub, pencarian, dan cuaca live mengikuti GPS dengan fallback Eumseong.
 
-## Fitur
-- 176 jadwal bus koridor Daeso, Seongbon, Mugeuk, Jincheon
-- Alarm keberangkatan dengan auto-arm dan auto-clean
-- Data jadwal dan hari libur Korea dari schedules.json
-- Mode offline PWA
+## v3.0
 
-## Struktur
-| Bagian | Isi |
-|---|---|
-| `index.html` | Aplikasi web utama |
-| `manifest.json`, `sw.js` | PWA dan cache offline |
-| `app/` | Proyek Android (WebView), paket `id.eumseong.busradar` |
-| `docs/workflows/` | GitHub Actions build APK dan pemeriksa web |
-
-## Android
-Salin file web ke `app/src/main/assets/`, lalu `gradle assembleDebug`
-(JDK 17, Android SDK 34). Workflow di `docs/workflows/android.yml`
-membangun APK otomatis setelah dipindahkan ke `.github/workflows/`.
-
-Lihat [LICENSE](LICENSE) dan [CHANGELOG.md](CHANGELOG.md).
+- Modular: `index.html`, `style.css`, `app.js`, `sky.js`.
+- Daftar tidak lagi dibangun ulang tiap detik; hanya hitung mundur yang diperbarui.
+- Panel pengaturan alarm hidup dan tersimpan.
+- Satu sistem cuaca Open-Meteo, refresh sekitar 10 menit.
+- Tombol Home/kembali ke atas, anti-putih overscroll, target sentuh minimal 44px.
+- Back Android menutup panel/modal dulu.
+- Gerbang pra-push: `python3 tools/cek.py`.
+- APK: `Eumseong-Bus-Radar-v3.0.apk`, versionCode 12, package `id.eumseong.busradar`.
