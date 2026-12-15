@@ -7,5 +7,5 @@
     <string name="widget_compact_name">Bus Berikutnya Ringkas — Eumseong</string>
     <string name="widget_schedule_name">Tiga Bus Berikutnya — Eumseong</string>
     <string name="widget_alarm_name">Alarm Bus Besar — Eumseong</string>
-    <string name="widget_description">Bus berikutnya kecil dan lebar dengan ambience Sailfish, jam berangkat asal, jam tiba acuan, hitung mundur, progress bar, refresh, dan alarm.</string>
+    <string name="widget_description">Nomor bus, rute, jam berangkat asal, dan jam tiba acuan dengan ambience Sailfish, refresh, dan alarm.</string>
 </resources>

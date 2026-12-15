@@ -37,7 +37,7 @@
       sun: `<svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>`,
       bus: `<svg class="ui-ico" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v2m8-2v2M7.5 14.5h.01M16.5 14.5h.01"/></svg>`,
       map: `<svg class="ui-ico" viewBox="0 0 24 24"><path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3z"/><path d="M9 3v15m6-12v15"/></svg>`,
-      bell: `<svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+      bell: `<svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.83 21a2 2 0 0 1-3.46 0"/></svg>`,
       starOutline: `<svg class="ui-ico" viewBox="0 0 24 24"><polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9 12 3"/></svg>`,
       starFilled: `<svg class="ui-ico" viewBox="0 0 24 24" style="fill: currentColor;"><polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9 12 3"/></svg>`,
       search: `<svg class="ui-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>`,
@@ -79,7 +79,7 @@
     }
 
     const STORAGE_KEY = "eumseong_bus_radar_v27";
-    const APP_VERSION = "3.7";
+    const APP_VERSION = "3.8";
     let HOLIDAYS = new Set();
     function esc(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"’"}[c])); }
     function isHolidayDate(d){
@@ -943,33 +943,22 @@ if (curDx > 52) {
       const arriveAt = atMillis(arriveTime);
       const primaryIsAnchor = mode === "anchor";
       return {
-        mode, originName, anchorName, departTime, arriveTime, departAt, arriveAt,
+        mode, originName, anchorName, departTime, arriveTime,
         departLabel: `Berangkat ${originName}`,
         arriveLabel: `Tiba ${anchorName}`,
         primaryLabel: primaryIsAnchor ? `Tiba ${anchorName}` : `Berangkat ${originName}`,
         primaryTime: primaryIsAnchor ? `±${arriveTime}` : departTime,
         secondaryLabel: primaryIsAnchor ? `Berangkat ${originName}` : `Tiba ${anchorName}`,
         secondaryTime: primaryIsAnchor ? departTime : `±${arriveTime}`,
-        countdownLabel: primaryIsAnchor ? `Menuju tiba ${anchorName}` : `Menuju berangkat ${originName}`,
         countdownAt: primaryIsAnchor ? arriveAt : departAt
       };
     }
-    function widgetScenePayload(nextBus, effDate) {
+    function widgetAmbiencePayload() {
       const w = window.BusWeather?.state?.() || {};
-      let progress = 0, sceneFrom = "무극", sceneMid = "성본", sceneTo = "대소", sceneStatus = "Estimasi jadwal";
-      if (nextBus) {
-        const reverse = nextBus.origin.includes("대소");
-        sceneFrom = reverse ? "대소" : "무극"; sceneTo = reverse ? "무극" : "대소";
-        const depart = timeToMinutes(nextBus.time), arrive = depart + getAnchorOffsetMinutes(nextBus);
-        const cur = effDate.getHours()*60 + effDate.getMinutes() + effDate.getSeconds()/60;
-        progress = arrive > depart ? Math.max(0, Math.min(1, (cur-depart)/(arrive-depart))) : 0;
-        sceneStatus = cur < depart ? `Menunggu berangkat ${nextBus.time}` : `Berjalan menuju ${anchorDisplayName()}`;
-      }
       return {
         weatherCode:Number(w.code)||0, weatherIsDay:w.isDay==null?1:Number(w.isDay),
         weatherCloud:Number(w.cloud)||0, weatherRain:Number(w.rain)||0,
-        weatherSnow:Number(w.snow)||0, weatherPrecip:Number(w.precip)||0,
-        sceneProgress:progress, sceneFrom, sceneMid, sceneTo, sceneStatus
+        weatherSnow:Number(w.snow)||0, weatherPrecip:Number(w.precip)||0
       };
     }
     function pushWidgetData(nextBus, effDate, upcomingList = [], force=false) {
@@ -983,11 +972,10 @@ if (curDx > 52) {
             originName: "", anchorName: anchorDisplayName(),
             departLabel: "Berangkat asal", departTime: "--:--",
             arriveLabel: `Tiba ${anchorDisplayName()}`, arriveTime: "±--:--",
-            primaryLabel: "Jadwal hari ini", primaryTime: "Habis",
-            secondaryLabel: "Bus berikutnya", secondaryTime: "Buka aplikasi",
-            countdownLabel: "Tidak ada hitung mundur", countdownAt: 0,
-            departAt: 0, arriveAt: 0, alarmText: "Alarm: tidak ada bus tersisa",
-            upcoming: [], updatedAt: Date.now(), ...widgetScenePayload(null, effDate)
+            primaryLabel: "Berangkat asal", primaryTime: "--:--",
+            secondaryLabel: `Tiba ${anchorDisplayName()}`, secondaryTime: "±--:--",
+            countdownAt: 0, alarmText: "",
+            upcoming: [], updatedAt: Date.now(), ...widgetAmbiencePayload()
           };
         } else {
           const times = busWidgetTimes(nextBus, effDate);
@@ -998,8 +986,6 @@ if (curDx > 52) {
               busNo: bus.busNo || "", route: formatRouteChain(bus.origin, bus.stops),
               departLabel: t.departLabel, departTime: t.departTime,
               arriveLabel: t.arriveLabel, arriveTime: `±${t.arriveTime}`,
-              primaryLabel: t.primaryLabel, primaryTime: t.primaryTime,
-              alarm: Boolean(state.alarms[bus.id])
             };
           });
           payload = Object.assign({
@@ -1008,8 +994,8 @@ if (curDx > 52) {
             busNo: nextBus.busNo || "",
             alarmText: alarm
               ? `Alarm aktif ${Number(alarm.leadMin) || Number(state.settings.leadMinutes) || 10} menit sebelum bus`
-              : "Alarm: tidak aktif untuk bus ini",
-            upcoming, updatedAt: Date.now(), ...widgetScenePayload(nextBus, effDate)
+              : "",
+            upcoming, updatedAt: Date.now(), ...widgetAmbiencePayload()
           }, times);
         }
         const sigPayload = Object.assign({}, payload);

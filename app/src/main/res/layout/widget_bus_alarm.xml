@@ -1,35 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg">
-<ImageView android:id="@+id/widget_scene" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="Ambience Sailfish dan progress bar"/>
-<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="10dp" android:paddingEnd="86dp">
-<TextView android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="ALARM BUS · EUMSEONG" android:textColor="#35D0BA" android:textSize="11sp"
-        android:textStyle="bold" />
-    <TextView android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:id="@+id/widget_alarm_route" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:layout_marginTop="3dp" android:ellipsize="end"
-        android:maxLines="2" android:text="Buka Eumseong Bus Radar" android:textColor="#FFFFFF"
-        android:textSize="15sp" android:textStyle="bold" />
-    <TextView android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:id="@+id/widget_alarm_countdown_label" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:layout_marginTop="8dp" android:ellipsize="end"
-        android:maxLines="1" android:text="Hitung mundur bus berikutnya" android:textColor="#C7D5E8"
-        android:textSize="12sp" android:textStyle="bold" />
-    <Chronometer android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:id="@+id/widget_alarm_countdown" android:layout_width="wrap_content"
-        android:layout_height="wrap_content" android:countDown="true" android:format="%s"
-        android:textColor="#FEE500" android:textSize="34sp" android:textStyle="bold" />
-    <TextView android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:id="@+id/widget_alarm_primary" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2"
-        android:text="Berangkat --:-- · Tiba ±--:--" android:textColor="#FFFFFF"
-        android:textSize="14sp" android:textStyle="bold" />
-    <TextView android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:id="@+id/widget_alarm_status" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:layout_marginTop="4dp" android:ellipsize="end"
-        android:maxLines="1" android:text="Alarm akan tampil di sini" android:textColor="#35D0BA"
-        android:textSize="13sp" android:textStyle="bold" />
-    <TextView android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:id="@+id/widget_alarm_hint" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2"
-        android:text="Ketuk untuk membuka aplikasi." android:textColor="#C7D5E8" android:textSize="11sp" />
+<ImageView android:id="@+id/widget_scene" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="Ambience Sailfish"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="vertical" android:padding="11dp">
+<TextView android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:id="@+id/widget_alarm_route" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingEnd="76dp" android:ellipsize="end" android:maxLines="2" android:text="Bus berikutnya" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12.5sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="0.5sp"/>
+<TextView android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Hitung mundur" android:textColor="#C7D5E8" android:textSize="12sp" android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9.4sp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="0.5sp"/>
+<Chronometer android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:id="@+id/widget_alarm_countdown" android:layout_width="wrap_content" android:layout_height="wrap_content" android:countDown="true" android:format="%s" android:textColor="#FEE500" android:textSize="36sp" android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="28.1sp" android:autoSizeMaxTextSize="36sp" android:autoSizeStepGranularity="0.5sp"/>
+<TextView android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:id="@+id/widget_alarm_times" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:maxLines="1" android:text="Berangkat --:-- · Tiba ±--:--" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10.9sp" android:autoSizeMaxTextSize="14sp" android:autoSizeStepGranularity="0.5sp"/>
+<TextView android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:id="@+id/widget_alarm_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:ellipsize="end" android:maxLines="1" android:text="" android:textColor="#35D0BA" android:textSize="12sp" android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9.4sp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="0.5sp"/>
 </LinearLayout>
-<LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|end" android:layout_margin="6dp" android:orientation="horizontal">
-<ImageButton android:id="@+id/widget_refresh" android:layout_width="36dp" android:layout_height="36dp" android:background="#660B1622" android:contentDescription="Segarkan widget" android:padding="8dp" android:src="@drawable/ic_widget_refresh"/>
-<ImageButton android:id="@+id/widget_alarm_button" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginStart="5dp" android:background="#660B1622" android:contentDescription="Buka alarm" android:padding="8dp" android:src="@drawable/ic_widget_alarm"/>
+<LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|end" android:layout_margin="5dp" android:orientation="horizontal">
+<ImageButton android:id="@+id/widget_refresh" android:layout_width="32dp" android:layout_height="32dp" android:background="#660B1622" android:contentDescription="Segarkan widget" android:padding="7dp" android:src="@drawable/ic_widget_refresh"/>
+<ImageButton android:id="@+id/widget_alarm_button" android:layout_width="32dp" android:layout_height="32dp" android:layout_marginStart="4dp" android:background="#660B1622" android:contentDescription="Buka alarm" android:padding="7dp" android:src="@drawable/ic_widget_alarm"/>
 </LinearLayout>
 </FrameLayout>

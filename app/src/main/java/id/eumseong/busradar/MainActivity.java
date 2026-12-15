@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setSupportMultipleWindows(true);
-        settings.setUserAgentString(settings.getUserAgentString() + " EumseongBusRadarApp/3.7");
+        settings.setUserAgentString(settings.getUserAgentString() + " EumseongBusRadarApp/3.8");
         settings.setGeolocationEnabled(true);
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 2001);
@@ -378,8 +378,8 @@ public class MainActivity extends Activity {
 
         /**
          * Teruskan data bus berikutnya ke semua varian widget.
-         * Payload JSON dari JS memuat jam berangkat asal, jam tiba
-         * acuan, pilihan acuan utama, alarm, dan tiga bus berikutnya.
+         * Payload JSON dari JS memuat nomor bus, rute, jam berangkat
+         * asal, jam tiba acuan, dan tiga bus berikutnya.
          */
         @JavascriptInterface
         public void updateWidgetData(String json) {
@@ -391,17 +391,16 @@ public class MainActivity extends Activity {
                     for (int i = 0; i < Math.min(3, rows.length()); i++) {
                         JSONObject row = rows.optJSONObject(i);
                         if (row == null) continue;
-                        if (upcoming.length() > 0) upcoming.append('\n');
+                        if (upcoming.length() > 0) upcoming.append("\n\n");
                         String busNo = row.optString("busNo", "");
                         if (!busNo.isEmpty()) upcoming.append(busNo).append(" · ");
-                        upcoming.append(row.optString("departLabel", "Berangkat asal"))
+                        upcoming.append(row.optString("route", "Bus berikutnya"))
+                                .append('\n')
+                                .append(row.optString("departLabel", "Berangkat asal"))
                                 .append(' ').append(row.optString("departTime", "--:--"))
-                                .append("  →  ")
+                                .append(" · ")
                                 .append(row.optString("arriveLabel", "Tiba acuan"))
                                 .append(' ').append(row.optString("arriveTime", "±--:--"));
-                        String route = row.optString("route", "");
-                        if (!route.isEmpty()) upcoming.append('\n').append(route);
-                        if (row.optBoolean("alarm", false)) upcoming.append(" · Alarm aktif");
                     }
                 }
                 SharedPreferences prefs = getSharedPreferences(
@@ -438,14 +437,8 @@ public class MainActivity extends Activity {
                                 data.optString("secondaryLabel", "Tiba acuan"))
                         .putString(BusWidgetProviderBase.KEY_SECONDARY_TIME,
                                 data.optString("secondaryTime", "±--:--"))
-                        .putString(BusWidgetProviderBase.KEY_COUNTDOWN_LABEL,
-                                data.optString("countdownLabel", "Menuju berangkat"))
                         .putLong(BusWidgetProviderBase.KEY_COUNTDOWN_AT,
                                 data.optLong("countdownAt", 0L))
-                        .putLong(BusWidgetProviderBase.KEY_DEPART_AT,
-                                data.optLong("departAt", 0L))
-                        .putLong(BusWidgetProviderBase.KEY_ARRIVE_AT,
-                                data.optLong("arriveAt", 0L))
                         .putString(BusWidgetProviderBase.KEY_ALARM,
                                 data.optString("alarmText", ""))
                         .putString(BusWidgetProviderBase.KEY_UPCOMING,
@@ -463,17 +456,7 @@ public class MainActivity extends Activity {
                         .putFloat(BusWidgetProviderBase.KEY_WEATHER_SNOW,
                                 (float) data.optDouble("weatherSnow", 0))
                         .putFloat(BusWidgetProviderBase.KEY_WEATHER_PRECIP,
-                                (float) data.optDouble("weatherPrecip", 0))
-                        .putFloat(BusWidgetProviderBase.KEY_SCENE_PROGRESS,
-                                (float) data.optDouble("sceneProgress", 0))
-                        .putString(BusWidgetProviderBase.KEY_SCENE_FROM,
-                                data.optString("sceneFrom", "무극"))
-                        .putString(BusWidgetProviderBase.KEY_SCENE_MID,
-                                data.optString("sceneMid", "성본"))
-                        .putString(BusWidgetProviderBase.KEY_SCENE_TO,
-                                data.optString("sceneTo", "대소"))
-                        .putString(BusWidgetProviderBase.KEY_SCENE_STATUS,
-                                data.optString("sceneStatus", "Estimasi jadwal"));
+                                (float) data.optDouble("weatherPrecip", 0));
                 editor.apply();
                 BusWidgetProviderBase.updateAll(MainActivity.this);
             } catch (Exception ignored) {
@@ -498,9 +481,7 @@ public class MainActivity extends Activity {
                 data.put("primaryTime", timeText == null ? "--:--" : timeText);
                 data.put("secondaryLabel", "Tiba acuan");
                 data.put("secondaryTime", "±--:--");
-                data.put("countdownLabel", "Menuju berangkat asal");
                 data.put("countdownAt", departAtMillis);
-                data.put("departAt", departAtMillis);
                 data.put("alarmText", alarmText == null ? "" : alarmText);
                 updateWidgetData(data.toString());
             } catch (Exception ignored) {

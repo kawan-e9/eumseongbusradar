@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gerbang pra-push Eumseong Bus Radar v3.7."""
+"""Gerbang pra-push Eumseong Bus Radar v3.8."""
 import json
 import pathlib
 import re
@@ -45,10 +45,10 @@ for name in ["index.html", "style.css", "app.js", "sky.js", "sw.js", "build-apk.
     files[name] = path.read_text(errors="replace") if path.exists() else ""
 
 html, css, js, sky = files["index.html"], files["style.css"], files["app.js"], files["sky.js"]
-check("./style.css?v=3.7" in html and "./sky.js?v=3.7" in html and "./app.js?v=3.7" in html,
-      "index memuat style/sky/app v3.7")
+check("./style.css?v=3.8" in html and "./sky.js?v=3.8" in html and "./app.js?v=3.8" in html,
+      "index memuat style/sky/app v3.8")
 check("<style>" not in html and html.count("<script") == 3, "index modular tanpa style/script besar sebaris")
-check('APP_VERSION = "3.7"' in js, "APP_VERSION 3.7")
+check('APP_VERSION = "3.8"' in js, "APP_VERSION 3.8")
 check("선본" not in html + js, "typo 선본 tidak ada")
 check("성본" in html + js, "성본 benar")
 
@@ -127,12 +127,12 @@ check("hero-weather" not in html + js + css, "cuaca hero lama dibuang")
 manifest = files["app/src/main/AndroidManifest.xml"]
 build = files["build-apk.sh"]
 check('package="id.eumseong.busradar"' in manifest, "package lama dipertahankan")
-check('android:versionCode="19"' in manifest and 'android:versionName="3.7"' in manifest,
-      "manifest v3.7 versionCode 19")
-check("--version-code 19" in build and '--version-name "3.7"' in build, "build v3.7 versionCode 19")
-check("Eumseong-Bus-Radar-v3.7.apk" in build, "nama APK v3.7")
+check('android:versionCode="20"' in manifest and 'android:versionName="3.8"' in manifest,
+      "manifest v3.8 versionCode 20")
+check("--version-code 20" in build and '--version-name "3.8"' in build, "build v3.8 versionCode 20")
+check("Eumseong-Bus-Radar-v3.8.apk" in build, "nama APK v3.8")
 check("Eumseong Bus Radar" in files["app/src/main/res/values/strings.xml"], "label aplikasi")
-check("eumseong-bus-radar-v3.7" in files["sw.js"], "cache service worker v3.7")
+check("eumseong-bus-radar-v3.8" in files["sw.js"], "cache service worker v3.8")
 for asset in ["style.css", "app.js", "sky.js", "schedules.json"]:
     check(asset in files["sw.js"], f"cache memuat {asset}")
     check(asset in build, f"build menyalin {asset}")
@@ -156,8 +156,8 @@ check("setDecorFitsSystemWindows(true)" not in main_activity
       "konfigurasi notification bar tampil lama ditolak")
 check("env(safe-area-inset-bottom)" in css and "env(safe-area-inset-top)" in css,
       "dock dan konten aman safe-area/gesture bar")
-check("EumseongBusRadarApp/3.7" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
-      "UA APK v3.7")
+check("EumseongBusRadarApp/3.8" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
+      "UA APK v3.8")
 
 # Widget Android empat varian + jembatan data berlabel.
 widget_base = files["app/src/main/java/id/eumseong/busradar/BusWidgetProviderBase.java"]
@@ -185,32 +185,35 @@ check("setChronometerCountDown" in widget_base and "SystemClock.elapsedRealtime"
       "hitung mundur Chronometer widget")
 check("PendingIntent.getActivity" in widget_base and "MainActivity.class" in widget_base,
       "ketuk widget membuka aplikasi")
-check("Buka Eumseong Bus Radar" in widget_base and "memuat jadwal" in widget_base,
+check("Buka Eumseong Bus Radar" in widget_base and "bindNoData" in widget_base,
       "widget tanpa data memberi petunjuk, bukan jadwal palsu")
 check("Berangkat asal" in widget_base and "Tiba acuan" in widget_base
-      and "KEY_COUNTDOWN_LABEL" in widget_base,
-      "label berangkat/tiba/hitung mundur widget tidak ambigu")
+      and "KEY_COUNTDOWN_LABEL" not in widget_base,
+      "label berangkat/tiba widget tidak ambigu tanpa label menuju dobel")
 for layout, ids in {
     "widget_bus_strip": ["widget_root", "widget_scene", "widget_refresh", "widget_alarm_button",
-                         "widget_strip_route", "widget_strip_times", "widget_strip_countdown"],
+                         "widget_strip_route", "widget_strip_times"],
     "widget_bus_mini": ["widget_root", "widget_scene", "widget_refresh", "widget_alarm_button",
-                        "widget_mini_route", "widget_mini_primary_time", "widget_mini_countdown"],
-    "widget_next_bus": ["widget_root", "widget_route", "widget_depart_label",
-                        "widget_depart_time", "widget_arrive_label", "widget_arrive_time",
-                        "widget_countdown_label", "widget_countdown", "widget_alarm", "widget_hint"],
-    "widget_bus_compact": ["widget_root", "widget_compact_route", "widget_compact_primary_label",
-                           "widget_compact_primary_time", "widget_compact_secondary",
-                           "widget_compact_countdown_label", "widget_compact_countdown"],
-    "widget_bus_schedule": ["widget_root", "widget_schedule_route", "widget_schedule_row_1",
-                            "widget_schedule_row_2", "widget_schedule_row_3",
-                            "widget_schedule_countdown_label", "widget_schedule_countdown"],
-    "widget_bus_alarm": ["widget_root", "widget_alarm_route", "widget_alarm_countdown_label",
-                         "widget_alarm_countdown", "widget_alarm_primary", "widget_alarm_status"],
+                        "widget_mini_route", "widget_mini_primary_label",
+                        "widget_mini_primary_time", "widget_mini_secondary"],
+    "widget_next_bus": ["widget_root", "widget_scene", "widget_refresh", "widget_alarm_button",
+                        "widget_route", "widget_depart_label", "widget_depart_time",
+                        "widget_arrive_label", "widget_arrive_time"],
+    "widget_bus_compact": ["widget_root", "widget_scene", "widget_refresh", "widget_alarm_button",
+                           "widget_compact_route", "widget_compact_primary_label",
+                           "widget_compact_primary_time", "widget_compact_secondary"],
+    "widget_bus_schedule": ["widget_root", "widget_scene", "widget_refresh", "widget_alarm_button",
+                            "widget_schedule_row_1", "widget_schedule_row_2",
+                            "widget_schedule_row_3"],
+    "widget_bus_alarm": ["widget_root", "widget_scene", "widget_refresh", "widget_alarm_button",
+                         "widget_alarm_route", "widget_alarm_countdown",
+                         "widget_alarm_times", "widget_alarm_status"],
 }.items():
     layout_xml = files[f"app/src/main/res/layout/{layout}.xml"]
     for wid in ids:
         check(wid in layout_xml, f"layout {layout} {wid}")
-    check("<Chronometer" in layout_xml, f"layout {layout} memakai Chronometer")
+    check(("<Chronometer" in layout_xml) == (layout == "widget_bus_alarm"),
+          f"Chronometer hanya varian alarm: {layout}")
 check("updateWidgetData" in main_java and "JSONObject" in main_java
       and "BusWidgetProviderBase.updateAll" in main_java,
       "jembatan native updateWidgetData ke semua widget")
@@ -218,8 +221,8 @@ check("pushWidgetData" in js and "AndroidBridge.updateWidgetData" in js
       and "lastWidgetSig" in js and "widgetTimeMode" in js,
       "JS meneruskan data widget dan pilihan acuan")
 check("Berangkat ${originName}" in js and "Tiba ${anchorName}" in js
-      and "Menuju berangkat" in js and "Menuju tiba" in js,
-      "payload widget berangkat/tiba/hitung mundur berlabel")
+      and "Menuju berangkat" not in js and "Menuju tiba" not in js,
+      "payload widget berangkat/tiba berlabel tanpa menuju dobel")
 check("slice(0, 3)" in js and "upcoming" in js,
       "payload widget memuat tiga bus berikutnya")
 check('find "$BUILD/gen" "$APP/java"' in build,
@@ -254,25 +257,27 @@ check("pointerdown" in js and "lastPinch" in js and "zoomMap" in js
 check("position:static" in css and ".map-info-hud{position:static" in css
       and ".map-legend-bar{position:static" in css,
       "kontrol panel legenda peta tidak menimpa simpul")
-check("widgetScenePayload" in js and "sceneProgress" in js and "weatherCode" in js
+check("widgetAmbiencePayload" in js and "sceneProgress" not in js and "weatherCode" in js
       and "busweatherchange" in js + sky,
-      "payload widget cuaca dan progres bus")
-check("drawScene" in widget_base and "drawBus" not in widget_base and "Sailfish ambience" in widget_base
-      and "KEY_WEATHER_CODE" in widget_base and "KEY_SCENE_PROGRESS" in widget_base,
-      "widget Sailfish gelap progress bar tanpa gambar bus")
+      "payload widget hanya ambience visual, tanpa progres rute")
+check("drawAmbience" in widget_base and "drawBus" not in widget_base and "Sailfish ambience" in widget_base
+      and "KEY_WEATHER_CODE" in widget_base and "KEY_SCENE_PROGRESS" not in widget_base,
+      "widget Sailfish gelap tanpa garis rute dan tanpa gambar bus")
 check("ACTION_REFRESH" in widget_base and "widget_refresh" in widget_base
       and "widget_alarm_button" in widget_base and '"alarm"' in widget_base,
       "tombol refresh dan alarm widget")
-for info, cells in {"strip_bus_widget_info": (4, 1), "mini_bus_widget_info": (2, 1)}.items():
+for info, cells, min_h in [("strip_bus_widget_info", (4, 1), "56dp"),
+                            ("mini_bus_widget_info", (2, 1), "76dp")]:
     info_xml = files[f"app/src/main/res/xml/{info}.xml"]
     check(f'android:targetCellWidth="{cells[0]}"' in info_xml
           and f'android:targetCellHeight="{cells[1]}"' in info_xml
-          and 'android:minHeight="40dp"' in info_xml
-          and 'android:minResizeHeight="40dp"' in info_xml,
-          f"widget kecil {info} benar-benar {cells[0]}x{cells[1]}")
-check('android:minResizeHeight="70dp"' in files["app/src/main/res/xml/compact_bus_widget_info.xml"]
-      and 'android:minResizeHeight="70dp"' in files["app/src/main/res/xml/next_bus_widget_info.xml"],
-      "widget ringkas/lebar bisa dikecilkan")
+          and f'android:minHeight="{min_h}"' in info_xml
+          and f'android:minResizeHeight="{min_h}"' in info_xml,
+          f"widget kecil {info} benar-benar {cells[0]}x{cells[1]} dan teks tidak kepotong")
+check('android:minResizeWidth="140dp"' in files["app/src/main/res/xml/compact_bus_widget_info.xml"]
+      and 'android:minResizeHeight="150dp"' in files["app/src/main/res/xml/compact_bus_widget_info.xml"]
+      and 'android:minResizeHeight="110dp"' in files["app/src/main/res/xml/next_bus_widget_info.xml"],
+      "batas resize widget menjaga teks utuh")
 all_text = html + css + js + sky + widget_base + main_java + "".join(files.values())
 emoji_re = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 check(not emoji_re.search(all_text), "tidak ada emoticon/emoji sebagai ikon atau dekorasi")
@@ -352,9 +357,57 @@ check("KEY_WEATHER_CODE" in widget_base and "KEY_WEATHER_IS_DAY" in widget_base
       and "KEY_WEATHER_SNOW" in widget_base and "Sailfish ambience" in widget_base,
       "ambience Sailfish tetap mengikuti cuaca jam secara visual")
 check("Berangkat asal" in widget_base and "Tiba acuan" in widget_base
-      and "KEY_COUNTDOWN_LABEL" in widget_base and "KEY_ALARM" in widget_base
-      and "KEY_SCENE_PROGRESS" in widget_base,
-      "isi widget hanya rute berangkat tiba hitung mundur alarm progress")
+      and "KEY_ALARM" in widget_base and "KEY_COUNTDOWN_AT" in widget_base,
+      "isi widget hanya nomor bus rute berangkat tiba dan alarm")
+
+# v3.8 anti-regresi widget dobel, garis rute, dan 2x2 kepotong.
+widget_all = widget_layouts + widget_base + main_java + js
+check(not any(t in widget_all for t in ["sceneProgress", "sceneFrom", "sceneMid", "sceneTo",
+                                        "sceneStatus", "KEY_SCENE_", "progress bar",
+                                        "Menuju berangkat", "Menuju tiba", "widget_strip_countdown",
+                                        "widget_mini_countdown", "widget_compact_countdown",
+                                        "widget_schedule_countdown", "widget_countdown_label",
+                                        "widget_compact_hint", "widget_schedule_hint",
+                                        "widget_alarm_hint", "widget_hint"]),
+      "widget tanpa garis rute, label menuju, hitung mundur dobel, dan hint")
+check("drawLine" not in widget_base or "rain" in widget_base.lower(),
+      "bitmap widget tanpa garis rute bawah")
+check(widget_layouts.count("<Chronometer") == 1
+      and "widget_alarm_countdown" in files["app/src/main/res/layout/widget_bus_alarm.xml"],
+      "hitung mundur hanya varian alarm")
+compact_xml = files["app/src/main/res/layout/widget_bus_compact.xml"]
+compact_info = files["app/src/main/res/xml/compact_bus_widget_info.xml"]
+check(compact_xml.count("<TextView") == 4
+      and "<Chronometer" not in compact_xml
+      and "countdown" not in compact_xml and "hint" not in compact_xml
+      and "widget_compact_alarm" not in compact_xml, 
+      "widget 2x2 hanya rute, label jam, jam utama, jam kedua")
+check('<Space android:layout_width="match_parent" android:layout_height="32dp"/>' in compact_xml
+      and 'android:paddingEnd="76dp"' not in compact_xml
+      and 'android:maxLines="2"' in compact_xml
+      and 'android:textSize="12.5sp"' in compact_xml
+      and 'android:textSize="24sp"' in compact_xml,
+      "widget 2x2 rute full-width di bawah tombol, tidak kepotong tombol")
+check("compactRouteLine" in widget_base and "hasSeongbon" in widget_base
+      and 'append(" → 성본")' in widget_base,
+      "rute ringkas 2x2 asal Seongbon tujuan akhir")
+check('android:targetCellWidth="2"' in compact_info
+      and 'android:targetCellHeight="2"' in compact_info
+      and 'android:minWidth="140dp"' in compact_info
+      and 'android:minHeight="150dp"' in compact_info
+      and 'android:minResizeWidth="140dp"' in compact_info
+      and 'android:minResizeHeight="150dp"' in compact_info,
+      "geometri widget 2x2 awal dan resize aman")
+# Estimasi geometri 2x2 pada batas resize 140x150dp:
+# padding 16 + spacer tombol 32 + rute 2 baris 30 + margin 4 + label 14
+# + jam 29 + margin 1 + tiba 15 = 141dp, di bawah batas 150dp.
+check(compact_xml.count('android:autoSizeTextType="uniform"') == 4
+      and 'android:autoSizeMinTextSize="8sp"' in compact_xml,
+      "teks widget 2x2 auto-size agar label panjang tidak kepotong resize")
+check("widget_schedule_route" not in widget_all
+      and "widget_alarm_primary" not in widget_all
+      and "Alarm aktif" in widget_base,
+      "tiga bus tanpa rute pertama dobel, alarm tanpa jam dobel")
 
 print("=== Gerbang pra-push Eumseong Bus Radar ===")
 for msg in oks:

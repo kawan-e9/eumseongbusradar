@@ -2,6 +2,11 @@
 
 Jadwal bus koridor 대소·성본·무극·진천, alarm, peta hub, pencarian, dan cuaca live mengikuti GPS dengan fallback Eumseong.
 
+## v3.8
+
+- Semua enam widget disederhanakan: garis rute/progress bar bawah dan label titik halte dibuang, informasi dobel seperti “Menuju berangkat” + jam berangkat, hitung mundur di varian non-alarm, status alarm berulang, dan hint dibuang. Isi inti hanya nomor bus, rute, jam berangkat asal, dan jam tiba acuan; varian tiga bus hanya daftar tiga bus, varian alarm hitung mundur utama plus satu baris berangkat/tiba. Background tetap ambience Sailfish visual saja tanpa teks cuaca/suhu/lokasi/live.
+- APK: `Eumseong-Bus-Radar-v3.8.apk`, versionCode 20, package `id.eumseong.busradar`.
+
 ## v3.7
 
 - Widget disederhanakan: keterangan cuaca, suhu, lokasi cuaca, dan live/cache dibuang dari semua enam varian dan preview. Ambience Sailfish visual saja yang mewakili cuaca/jam; isi widget hanya rute, berangkat asal, tiba acuan, hitung mundur, alarm, dan progress bar tipis.

@@ -12,7 +12,6 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
-import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.os.SystemClock;
@@ -22,11 +21,9 @@ import android.widget.RemoteViews;
 import java.util.Random;
 
 /**
- * Widget Eumseong Bus Radar. Ambience cuaca Sailfish dan progress bar tipis digambar sebagai bitmap
- * native karena RemoteViews tidak menjalankan animasi bebas. Bitmap
- * diperbarui saat aplikasi mengirim data/cuaca, tombol refresh ditekan,
- * dan pembaruan berkala Android (minimum 30 menit). Chronometer tetap
- * berjalan oleh sistem.
+ * Widget Eumseong Bus Radar: nomor bus, rute, dan jam saja.
+ * Ambience Sailfish digambar sebagai bitmap native dan hanya mewakili
+ * cuaca/jam secara visual. Varian alarm memakai Chronometer sistem.
  */
 public abstract class BusWidgetProviderBase extends AppWidgetProvider {
     static final String PREFS = "bus_widget";
@@ -45,10 +42,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
     static final String KEY_PRIMARY_TIME = "primaryTime";
     static final String KEY_SECONDARY_LABEL = "secondaryLabel";
     static final String KEY_SECONDARY_TIME = "secondaryTime";
-    static final String KEY_COUNTDOWN_LABEL = "countdownLabel";
     static final String KEY_COUNTDOWN_AT = "countdownAt";
-    static final String KEY_DEPART_AT = "departAt";
-    static final String KEY_ARRIVE_AT = "arriveAt";
     static final String KEY_ALARM = "alarmText";
     static final String KEY_UPCOMING = "upcoming";
     static final String KEY_UPDATED_AT = "updatedAt";
@@ -58,11 +52,6 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
     static final String KEY_WEATHER_RAIN = "weatherRain";
     static final String KEY_WEATHER_SNOW = "weatherSnow";
     static final String KEY_WEATHER_PRECIP = "weatherPrecip";
-    static final String KEY_SCENE_PROGRESS = "sceneProgress";
-    static final String KEY_SCENE_FROM = "sceneFrom";
-    static final String KEY_SCENE_MID = "sceneMid";
-    static final String KEY_SCENE_TO = "sceneTo";
-    static final String KEY_SCENE_STATUS = "sceneStatus";
     private static final String ACTION_REFRESH = "id.eumseong.busradar.WIDGET_REFRESH";
 
     enum Variant { STRIP, MINI, COMPACT, WIDE, SCHEDULE, ALARM }
@@ -125,7 +114,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 openIntent(context, 300 + variant.ordinal(), "alarm"));
 
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        views.setImageViewBitmap(R.id.widget_scene, drawScene(prefs, variant));
+        views.setImageViewBitmap(R.id.widget_scene, drawAmbience(prefs, variant));
         if (!prefs.getBoolean(KEY_HAS_DATA, false)) {
             bindNoData(views, variant);
             return views;
@@ -143,57 +132,49 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         String primaryTime = text(prefs, KEY_PRIMARY_TIME, departTime);
         String secondaryLabel = text(prefs, KEY_SECONDARY_LABEL, arriveLabel);
         String secondaryTime = text(prefs, KEY_SECONDARY_TIME, arriveTime);
-        String countdownLabel = text(prefs, KEY_COUNTDOWN_LABEL, "Menuju berangkat");
         String alarm = text(prefs, KEY_ALARM, "");
         long countdownAt = prefs.getLong(KEY_COUNTDOWN_AT, 0L);
         long remain = countdownAt - System.currentTimeMillis();
         boolean empty = prefs.getBoolean(KEY_EMPTY, false);
         boolean passed = !empty && countdownAt > 0 && remain <= 0;
-        String hint = empty ? "Jadwal hari ini habis. Ketuk untuk membuka aplikasi."
-                : passed ? "Sudah lewat. Ketuk untuk memuat bus berikutnya."
-                : "Ketuk aplikasi · refresh gambar · alarm.";
+        if (passed && variant != Variant.SCHEDULE) routeLine += " · sudah lewat";
 
         switch (variant) {
             case STRIP:
                 views.setTextViewText(R.id.widget_strip_route, routeLine);
                 views.setTextViewText(R.id.widget_strip_times,
                         departLabel + " " + departTime + " · " + arriveLabel + " " + arriveTime);
-                views.setTextViewText(R.id.widget_strip_countdown_label, countdownLabel);
-                bindChronometer(views, R.id.widget_strip_countdown, remain, empty || passed);
                 break;
             case MINI:
                 views.setTextViewText(R.id.widget_mini_route, routeLine);
                 views.setTextViewText(R.id.widget_mini_primary_label, primaryLabel);
                 views.setTextViewText(R.id.widget_mini_primary_time, primaryTime);
                 views.setTextViewText(R.id.widget_mini_secondary, secondaryLabel + " " + secondaryTime);
-                bindChronometer(views, R.id.widget_mini_countdown, remain, empty || passed);
                 break;
             case COMPACT:
-                views.setTextViewText(R.id.widget_compact_route, routeLine);
+                views.setTextViewText(R.id.widget_compact_route,
+                        compactRouteLine(busNo, route) + (passed ? " · sudah lewat" : ""));
                 views.setTextViewText(R.id.widget_compact_primary_label, primaryLabel);
                 views.setTextViewText(R.id.widget_compact_primary_time, primaryTime);
                 views.setTextViewText(R.id.widget_compact_secondary, secondaryLabel + " " + secondaryTime);
-                views.setTextViewText(R.id.widget_compact_countdown_label, countdownLabel);
-                bindChronometer(views, R.id.widget_compact_countdown, remain, empty || passed);
-                views.setTextViewText(R.id.widget_compact_alarm, alarm);
-                views.setTextViewText(R.id.widget_compact_hint, hint);
                 break;
             case SCHEDULE:
-                views.setTextViewText(R.id.widget_schedule_route, routeLine);
-                bindScheduleRows(views, prefs);
-                views.setTextViewText(R.id.widget_schedule_countdown_label, countdownLabel);
-                bindChronometer(views, R.id.widget_schedule_countdown, remain, empty || passed);
-                views.setTextViewText(R.id.widget_schedule_alarm, alarm);
-                views.setTextViewText(R.id.widget_schedule_hint, hint);
+                if (empty || text(prefs, KEY_UPCOMING, "").isEmpty()) {
+                    views.setTextViewText(R.id.widget_schedule_row_1, routeLine);
+                    views.setViewVisibility(R.id.widget_schedule_row_1, View.VISIBLE);
+                    views.setViewVisibility(R.id.widget_schedule_row_2, View.GONE);
+                    views.setViewVisibility(R.id.widget_schedule_row_3, View.GONE);
+                } else bindScheduleRows(views, prefs);
                 break;
             case ALARM:
                 views.setTextViewText(R.id.widget_alarm_route, routeLine);
-                views.setTextViewText(R.id.widget_alarm_countdown_label, countdownLabel);
                 bindChronometer(views, R.id.widget_alarm_countdown, remain, empty || passed);
-                views.setTextViewText(R.id.widget_alarm_primary,
-                        primaryLabel + " " + primaryTime + " · " + secondaryLabel + " " + secondaryTime);
-                views.setTextViewText(R.id.widget_alarm_status, alarm);
-                views.setTextViewText(R.id.widget_alarm_hint, hint);
+                views.setTextViewText(R.id.widget_alarm_times,
+                        departLabel + " " + departTime + " · " + arriveLabel + " " + arriveTime);
+                boolean alarmActive = alarm.startsWith("Alarm aktif");
+                views.setViewVisibility(R.id.widget_alarm_status,
+                        alarmActive ? View.VISIBLE : View.GONE);
+                views.setTextViewText(R.id.widget_alarm_status, alarmActive ? alarm : "");
                 break;
             case WIDE: default:
                 views.setTextViewText(R.id.widget_route, routeLine);
@@ -201,10 +182,6 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_depart_time, departTime);
                 views.setTextViewText(R.id.widget_arrive_label, arriveLabel);
                 views.setTextViewText(R.id.widget_arrive_time, arriveTime);
-                views.setTextViewText(R.id.widget_countdown_label, countdownLabel);
-                bindChronometer(views, R.id.widget_countdown, remain, empty || passed);
-                views.setTextViewText(R.id.widget_alarm, alarm);
-                views.setTextViewText(R.id.widget_hint, hint);
                 break;
         }
         return views;
@@ -221,8 +198,8 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         }
     }
 
-    // Sailfish ambience: gelap simpel, cuaca samar, progress bar tipis, tanpa gambar bus.
-    private static Bitmap drawScene(SharedPreferences prefs, Variant variant) {
+    // Sailfish ambience: gelap simpel dan cuaca samar, tanpa garis rute atau gambar bus.
+    private static Bitmap drawAmbience(SharedPreferences prefs, Variant variant) {
         int w = variant == Variant.STRIP ? 640 : variant == Variant.MINI ? 320
                 : variant == Variant.COMPACT ? 340 : 546;
         int h = variant == Variant.STRIP || variant == Variant.MINI ? 112
@@ -278,31 +255,34 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
             p.setColor(Color.argb(42, 220, 235, 245));
             for (int i = 0; i < 3; i++) c.drawOval(new RectF(-w*.1f, h*(.3f+i*.16f), w*1.1f, h*(.42f+i*.16f)), p);
         }
-        // Progress bar tipis ala Sailfish + titik halte.
-        long departAt = prefs.getLong(KEY_DEPART_AT, 0L), arriveAt = prefs.getLong(KEY_ARRIVE_AT, 0L);
-        float progress = prefs.getFloat(KEY_SCENE_PROGRESS, 0f);
-        long now = System.currentTimeMillis();
-        if (departAt > 0 && arriveAt > departAt) progress = Math.max(0f, Math.min(1f, (now-departAt)/(float)(arriveAt-departAt)));
-        float x1 = w*.07f, x3 = w*.93f, y = h*.88f;
-        p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(3f);
-        p.setColor(Color.argb(90, 255, 255, 255)); c.drawLine(x1, y, x3, y, p);
-        p.setColor(Color.argb(230, 53, 208, 186)); c.drawLine(x1, y, x1 + (x3-x1)*progress, y, p);
-        p.setStyle(Paint.Style.FILL);
-        String[] labels = {text(prefs, KEY_SCENE_FROM, "무극"), text(prefs, KEY_SCENE_MID, "성본"), text(prefs, KEY_SCENE_TO, "대소")};
-        float[] xs = {x1, w*.5f, x3};
-        p.setTextAlign(Paint.Align.CENTER); p.setFakeBoldText(true); p.setTextSize(Math.max(11f, h*.065f));
-        for (int i=0;i<3;i++) {
-            p.setColor(Color.argb(235,255,255,255)); c.drawCircle(xs[i], y, 4f, p);
-            p.setColor(Color.argb(190,220,235,248)); c.drawText(labels[i], xs[i], Math.min(h-3, y+h*.105f), p);
-        }
         // Tanpa teks keterangan cuaca/suhu/lokasi/live: ambience visual saja yang mewakili cuaca.
         return bitmap;
     }
 
 
+
+    // Rute ringkas 2x2: nomor bus, asal, Seongbon bila dilewati, tujuan akhir.
+    private static String compactRouteLine(String busNo, String route) {
+        String clean = route == null ? "" : route.trim();
+        String prefix = busNo == null || busNo.trim().isEmpty() ? "" : busNo.trim() + " · ";
+        if (clean.length() <= 24) return prefix + clean;
+        String[] sides = clean.split("→", 2);
+        if (sides.length < 2) return prefix + clean;
+        String origin = sides[0].trim();
+        String[] stops = sides[1].split("[·,]");
+        String last = stops.length == 0 ? "" : stops[stops.length - 1].trim();
+        last = last.replaceAll("\\([^)]*\\)", "").trim();
+        StringBuilder out = new StringBuilder(prefix).append(origin);
+        boolean hasSeongbon = sides[1].contains("성본")
+                && !"성본".equals(origin) && !"성본".equals(last);
+        if (hasSeongbon) out.append(" → 성본");
+        if (!last.isEmpty() && !last.equals(origin)) out.append(" → ").append(last);
+        return out.toString();
+    }
+
     private static void bindScheduleRows(RemoteViews views, SharedPreferences prefs) {
         String upcoming = text(prefs, KEY_UPCOMING, "");
-        String[] rows = upcoming.isEmpty() ? new String[0] : upcoming.split("\\n");
+        String[] rows = upcoming.isEmpty() ? new String[0] : upcoming.split("\\n\\n");
         int[] ids = {R.id.widget_schedule_row_1, R.id.widget_schedule_row_2, R.id.widget_schedule_row_3};
         for (int i = 0; i < ids.length; i++) {
             if (i < rows.length && !rows[i].trim().isEmpty()) {
@@ -322,55 +302,42 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
 
     private static void bindNoData(RemoteViews views, Variant variant) {
         String title = "Buka Eumseong Bus Radar";
-        String hint = "Ketuk untuk memuat jadwal.";
         switch (variant) {
             case STRIP:
                 views.setTextViewText(R.id.widget_strip_route, title);
                 views.setTextViewText(R.id.widget_strip_times, "Berangkat --:-- · Tiba ±--:--");
-                views.setTextViewText(R.id.widget_strip_countdown_label, hint);
-                views.setViewVisibility(R.id.widget_strip_countdown, View.GONE); break;
+                break;
             case MINI:
                 views.setTextViewText(R.id.widget_mini_route, title);
-                views.setTextViewText(R.id.widget_mini_primary_label, "Bus berikutnya");
+                views.setTextViewText(R.id.widget_mini_primary_label, "Berangkat asal");
                 views.setTextViewText(R.id.widget_mini_primary_time, "--:--");
                 views.setTextViewText(R.id.widget_mini_secondary, "Tiba acuan ±--:--");
-                views.setViewVisibility(R.id.widget_mini_countdown, View.GONE); break;
+                break;
             case COMPACT:
                 views.setTextViewText(R.id.widget_compact_route, title);
-                views.setTextViewText(R.id.widget_compact_primary_label, "Bus berikutnya");
+                views.setTextViewText(R.id.widget_compact_primary_label, "Berangkat asal");
                 views.setTextViewText(R.id.widget_compact_primary_time, "--:--");
-                views.setTextViewText(R.id.widget_compact_secondary, "Berangkat dan tiba tampil di sini");
-                views.setTextViewText(R.id.widget_compact_countdown_label, "Hitung mundur");
-                views.setViewVisibility(R.id.widget_compact_countdown, View.GONE);
-                views.setTextViewText(R.id.widget_compact_alarm, "");
-                views.setTextViewText(R.id.widget_compact_hint, hint); break;
+                views.setTextViewText(R.id.widget_compact_secondary, "Tiba acuan ±--:--");
+                break;
             case SCHEDULE:
-                views.setTextViewText(R.id.widget_schedule_route, title);
-                views.setTextViewText(R.id.widget_schedule_row_1, "Tiga bus berikutnya tampil di sini");
+                views.setTextViewText(R.id.widget_schedule_row_1, title);
                 views.setViewVisibility(R.id.widget_schedule_row_1, View.VISIBLE);
                 views.setViewVisibility(R.id.widget_schedule_row_2, View.GONE);
                 views.setViewVisibility(R.id.widget_schedule_row_3, View.GONE);
-                views.setTextViewText(R.id.widget_schedule_countdown_label, "Hitung mundur");
-                views.setViewVisibility(R.id.widget_schedule_countdown, View.GONE);
-                views.setTextViewText(R.id.widget_schedule_alarm, "");
-                views.setTextViewText(R.id.widget_schedule_hint, hint); break;
+                break;
             case ALARM:
                 views.setTextViewText(R.id.widget_alarm_route, title);
-                views.setTextViewText(R.id.widget_alarm_countdown_label, "Hitung mundur bus berikutnya");
                 views.setViewVisibility(R.id.widget_alarm_countdown, View.GONE);
-                views.setTextViewText(R.id.widget_alarm_primary, "Berangkat --:-- · Tiba ±--:--");
-                views.setTextViewText(R.id.widget_alarm_status, "Alarm tampil di sini");
-                views.setTextViewText(R.id.widget_alarm_hint, hint); break;
+                views.setTextViewText(R.id.widget_alarm_times, "Berangkat --:-- · Tiba ±--:--");
+                views.setViewVisibility(R.id.widget_alarm_status, View.GONE);
+                break;
             case WIDE: default:
                 views.setTextViewText(R.id.widget_route, title);
                 views.setTextViewText(R.id.widget_depart_label, "Berangkat asal");
                 views.setTextViewText(R.id.widget_depart_time, "--:--");
                 views.setTextViewText(R.id.widget_arrive_label, "Tiba acuan");
                 views.setTextViewText(R.id.widget_arrive_time, "±--:--");
-                views.setTextViewText(R.id.widget_countdown_label, "Hitung mundur");
-                views.setViewVisibility(R.id.widget_countdown, View.GONE);
-                views.setTextViewText(R.id.widget_alarm, "");
-                views.setTextViewText(R.id.widget_hint, hint); break;
+                break;
         }
     }
 
