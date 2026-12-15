@@ -1,5 +1,14 @@
 # Changelog
 
+## v3.17 — 15 Desember 2026
+
+- Perbaikan widget 2x3 putih kosong: spacer `<View>` (tidak didukung RemoteViews) di layout tall dan preview diganti `LinearLayout` kosong berbobot.
+- Perbaikan widget 2x2: header 27dp yang menampung tombol 32dp (ikon refresh/alarm kepotong) dinaikkan ke 34dp; preview compact/mini disinkronkan ke tombol 32dp.
+- Strip 4x1: paddingEnd rute 58dp -> 72dp agar teks tidak tertutup tombol overlay 68dp.
+- Tekstur panel varian tall kini 280x420 (sebelumnya landscape 546x256 ter-stretch).
+- APK: `Eumseong-Bus-Radar-v3.17.apk`, versionCode 29, package `id.eumseong.busradar`.
+
+
 ## v3.16 — 15 Desember 2026
 - Widget ketujuh Tinggi 2×3 (110×180dp, target sel 2×3): nomor bus besar
   sebaris tombol refresh/alarm 36dp, rute utuh, jam berangkat 44sp, dan

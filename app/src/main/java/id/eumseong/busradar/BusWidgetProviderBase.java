@@ -226,9 +226,10 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
     // border putih 14% yang sama, tanpa gradasi atau efek cahaya.
     private static Bitmap drawAppPanelTexture(Variant variant) {
         int w = variant == Variant.STRIP ? 640 : variant == Variant.MINI ? 320
-                : variant == Variant.COMPACT ? 320 : 546;
+                : variant == Variant.COMPACT ? 320 : variant == Variant.TALL ? 280 : 546;
         int h = variant == Variant.STRIP || variant == Variant.MINI ? 112
-                : variant == Variant.SCHEDULE ? 250 : variant == Variant.COMPACT ? 320 : 256;
+                : variant == Variant.SCHEDULE ? 250 : variant == Variant.COMPACT ? 320
+                : variant == Variant.TALL ? 420 : 256;
         Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bitmap);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);

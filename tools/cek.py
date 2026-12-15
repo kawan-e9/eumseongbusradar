@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gerbang pra-push Eumseong Bus Radar v3.15."""
+"""Gerbang pra-push Eumseong Bus Radar v3.17 (web tetap v3.15)."""
 import json
 import pathlib
 import re
@@ -31,6 +31,10 @@ for name in ["index.html", "style.css", "app.js", "sky.js", "sw.js", "build-apk.
              "app/src/main/res/layout/widget_bus_alarm.xml",
              "app/src/main/res/layout/widget_bus_strip.xml",
              "app/src/main/res/layout/widget_bus_mini.xml",
+             "app/src/main/res/layout/widget_bus_tall.xml",
+             "app/src/main/res/layout/preview_widget_bus_tall.xml",
+             "app/src/main/res/xml/tall_bus_widget_info.xml",
+             "app/src/main/java/id/eumseong/busradar/TallBusWidgetProvider.java",
              "app/src/main/res/layout/preview_widget_bus_strip.xml",
              "app/src/main/res/layout/preview_widget_bus_mini.xml",
              "app/src/main/res/layout/preview_widget_bus_compact.xml",
@@ -135,10 +139,10 @@ check("hero-weather" not in html + js + css, "cuaca hero lama dibuang")
 manifest = files["app/src/main/AndroidManifest.xml"]
 build = files["build-apk.sh"]
 check('package="id.eumseong.busradar"' in manifest, "package lama dipertahankan")
-check('android:versionCode="27"' in manifest and 'android:versionName="3.15"' in manifest,
-      "manifest v3.15 versionCode 27")
-check("--version-code 27" in build and '--version-name "3.15"' in build, "build v3.15 versionCode 27")
-check("Eumseong-Bus-Radar-v3.15.apk" in build, "nama APK v3.15")
+check('android:versionCode="29"' in manifest and 'android:versionName="3.17"' in manifest,
+      "manifest v3.17 versionCode 29")
+check("--version-code 29" in build and '--version-name "3.17"' in build, "build v3.17 versionCode 29")
+check("Eumseong-Bus-Radar-v3.17.apk" in build, "nama APK v3.17")
 check("Eumseong Bus Radar" in files["app/src/main/res/values/strings.xml"], "label aplikasi")
 check("eumseong-bus-radar-v3.15" in files["sw.js"], "cache service worker v3.15")
 for asset in ["style.css", "app.js", "sky.js", "schedules.json"]:
@@ -316,7 +320,7 @@ check("grid-template-columns:92px minmax(0,1fr) 44px" in css and ".seg-btn{font-
 check("calc(var(--nav-height) + 118px" in css and ".float-nav button{width:52px;height:52px" in css,
       "dock dan tombol Atas tidak menimpa konten terakhir")
 check("Color.rgb(24, 36, 52)" in widget_base and "Tekstur panel aplikasi" in widget_base
-      and "drawBus" not in widget_base and all("centerCrop" not in files[f"app/src/main/res/layout/{n}.xml"] for n in ["widget_bus_strip","widget_bus_mini","widget_next_bus","widget_bus_compact","widget_bus_schedule","widget_bus_alarm"]),
+      and "drawBus" not in widget_base and all("centerCrop" not in files[f"app/src/main/res/layout/{n}.xml"] for n in ["widget_bus_strip","widget_bus_mini","widget_next_bus","widget_bus_compact","widget_bus_schedule","widget_bus_alarm","widget_bus_tall"]),
       "widget panel aplikasi datar tanpa bus dan tanpa centerCrop")
 check("640" in widget_base and "546" in widget_base and "shadowColor" not in "".join(files.values()),
       "bitmap widget aman dan teks datar tanpa bayangan cahaya")
@@ -349,7 +353,7 @@ check(".app-shell{padding-top:max(26px,calc(env(safe-area-inset-top,0px) + 14px)
 
 # v3.7/v3.15 anti-regresi cuaca widget: tanpa teks, payload, atau adegan cuaca.
 widget_layouts = "".join(files[f"app/src/main/res/layout/{n}.xml"] for n in
-    ["widget_bus_strip","widget_bus_mini","widget_next_bus","widget_bus_compact","widget_bus_schedule","widget_bus_alarm"])
+    ["widget_bus_strip","widget_bus_mini","widget_next_bus","widget_bus_compact","widget_bus_schedule","widget_bus_alarm","widget_bus_tall"])
 widget_strings = files["app/src/main/res/values/strings.xml"]
 check("weatherText" not in widget_base and "KEY_WEATHER_TEMP" not in widget_base
       and "KEY_WEATHER_LABEL" not in widget_base and "KEY_WEATHER_LIVE" not in widget_base,
@@ -396,7 +400,7 @@ check(compact_xml.index("widget_compact_bus_no") < compact_xml.index("widget_ref
       < compact_xml.index("widget_alarm_button") < compact_xml.index("widget_compact_route")
       and 'android:layout_width="0dp"' in compact_xml
       and 'android:layout_weight="1"' in compact_xml
-      and compact_xml.count('android:layout_width="25dp"') == 2
+      and compact_xml.count('android:layout_width="32dp"') == 2
       and 'android:text="511번"' in compact_xml
       and 'android:textSize="23sp"' in compact_xml,
       "nomor bus besar 2x2 di baris atas kiri sebaris refresh dan alarm")
@@ -453,7 +457,7 @@ check("widget_schedule_route" not in widget_all
 # v3.9 anti-regresi tidak dapat ditambahkan, preview kosong, teks kecil.
 preview_names = ["preview_widget_bus_strip", "preview_widget_bus_mini",
                  "preview_widget_bus_compact", "preview_widget_next_bus",
-                 "preview_widget_bus_schedule", "preview_widget_bus_alarm"]
+                 "preview_widget_bus_schedule", "preview_widget_bus_alarm", "preview_widget_bus_tall"]
 all_widget_layouts = widget_layouts + "".join(
     files[f"app/src/main/res/layout/{n}.xml"] for n in preview_names) + files["app/src/main/res/layout/widget_bus_fallback.xml"]
 layout_tags = set(re.findall(r"<([A-Za-z][A-Za-z0-9.]*)", all_widget_layouts))
@@ -523,22 +527,22 @@ check(not any(t in widget_base for t in scene_tokens)
                                                 "weatherPrecip", "KEY_WEATHER"]),
       "widget tanpa adegan matahari/bulan, awan, hujan, salju, kabut, bintang, atau payload cuaca")
 check("Sailfish" not in widget_base + all_widget_layouts
-      and all_widget_layouts.count("Panel aplikasi Eumseong Bus Radar") == 6
-      and widget_strings.count("tekstur panel aplikasi") == 6,
-      "enam widget, preview, dan deskripsi memakai tekstur panel aplikasi")
+      and all_widget_layouts.count("Panel aplikasi Eumseong Bus Radar") == 8
+      and widget_strings.count("tekstur panel aplikasi") == 7,
+      "tujuh widget, preview, dan deskripsi memakai tekstur panel aplikasi")
 check("#182434" in widget_bg and "#24FFFFFF" in widget_bg
       and 'android:radius="24dp"' in widget_bg and "<solid" in widget_bg
       and "<gradient" not in widget_bg,
       "preview/fallback widget panel navy datar aplikasi membulat 24dp")
 check("#1E2C40" in widget_panel_button and "#24FFFFFF" in widget_panel_button
       and "<solid" in widget_panel_button and "<gradient" not in widget_panel_button
-      and all_widget_layouts.count("@drawable/widget_panel_button") == 16,
-      "tombol refresh/alarm enam widget memakai chip panel aplikasi")
+      and all_widget_layouts.count("@drawable/widget_panel_button") == 20,
+      "tombol refresh/alarm tujuh widget memakai chip panel aplikasi")
 check(all(color in all_widget_layouts for color in ["#F3F6FA", "#9FB0C5", "#F5D800"]),
       "teks widget memakai putih, muted, dan kuning aplikasi dalam")
-check(max(640*112, 320*112, 320*320, 546*256, 546*250) <= 140000
+check(max(640*112, 320*112, 320*320, 280*420, 546*256, 546*250) <= 140000
       and "640" in widget_base and "546" in widget_base and "320" in widget_base,
-      "bitmap panel aplikasi enam varian aman di bawah 140000 piksel")
+      "bitmap panel aplikasi tujuh varian aman di bawah 140000 piksel")
 
 # Rute widget: simulasi pemadatan seluruh 176 jadwal pada lebar isi
 # minimum nyata tiap varian. Rute utama tidak boleh memakai ellipsize;
@@ -678,6 +682,16 @@ check("compactRouteLine(busNo, route)" in widget_base
       "semua varian memakai rute padat, bukan rute mentah panjang")
 check('passed ? "Sudah lewat" : primaryLabel' in widget_base,
       "status sudah lewat 2x2 di label, bukan memanjangkan rute")
+
+# v3.17 anti-regresi: RemoteViews tidak mendukung plain <View> spacer
+# (widget 2x3 putih kosong) dan header compact harus menampung tombol 32dp.
+_layouts = list(pathlib.Path("app/src/main/res/layout").glob("*.xml"))
+check(all("<View " not in f.read_text() for f in _layouts),
+      "tidak ada spacer <View> di layout widget (RemoteViews)")
+check('android:layout_height="34dp"' in files["app/src/main/res/layout/widget_bus_compact.xml"],
+      "header compact 34dp menampung tombol 32dp tanpa kepotong")
+check('android:paddingEnd="72dp"' in files["app/src/main/res/layout/widget_bus_strip.xml"],
+      "rute strip tidak tertutup tombol overlay")
 
 print("=== Gerbang pra-push Eumseong Bus Radar ===")
 for msg in oks:

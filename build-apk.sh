@@ -34,8 +34,8 @@ echo "== aapt2 link =="
   --java "$BUILD/gen" \
   --min-sdk-version 26 \
   --target-sdk-version 34 \
-  --version-code 28 \
-  --version-name "3.16" \
+  --version-code 29 \
+  --version-name "3.17" \
   --auto-add-overlay
 
 echo "== javac =="
@@ -80,7 +80,7 @@ if [ ! -f "$KEYSTORE" ]; then
     -dname "CN=Eumseong Bus Radar, O=Wahyu Rizki, C=ID"
 fi
 
-FINAL="$OUT_DIR/Eumseong-Bus-Radar-v3.16.apk"
+FINAL="$OUT_DIR/Eumseong-Bus-Radar-v3.17.apk"
 echo "== apksigner sign =="
 "$BT/apksigner" sign \
   --ks "$KEYSTORE" \

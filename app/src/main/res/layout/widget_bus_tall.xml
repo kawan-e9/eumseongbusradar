@@ -8,10 +8,10 @@
 <ImageButton android:id="@+id/widget_alarm_button" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginStart="4dp" android:background="@drawable/widget_panel_button" android:contentDescription="Buka alarm" android:padding="6dp" android:src="@drawable/ic_widget_alarm"/>
 </LinearLayout>
 <TextView android:id="@+id/widget_compact_route" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:maxLines="3" android:ellipsize="end" android:text="대소 → 성본&#10;→ 무극" android:textColor="#F3F6FA" android:textSize="15sp" android:textStyle="bold" android:lineSpacingMultiplier="1.05"/>
-<View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"/>
 <TextView android:id="@+id/widget_compact_primary_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Berangkat Daeso" android:textColor="#9FB0C5" android:textSize="12sp" android:textStyle="bold"/>
 <TextView android:id="@+id/widget_compact_primary_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="15:20" android:textColor="#F5D800" android:textSize="44sp" android:textStyle="bold" android:includeFontPadding="false"/>
 <TextView android:id="@+id/widget_compact_secondary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:maxLines="2" android:ellipsize="end" android:text="Tiba Seongbon ±15:27" android:textColor="#F3F6FA" android:textSize="14sp" android:textStyle="bold"/>
-<View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.6"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.6" android:orientation="vertical"/>
 </LinearLayout>
 </FrameLayout>

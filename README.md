@@ -1,5 +1,10 @@
 # Eumseong Bus Radar
 
+## v3.17
+
+- Widget 2x3 diperbaiki (spacer RemoteViews), ikon 2x2 tidak kepotong, audit semua varian widget.
+- APK: `Eumseong-Bus-Radar-v3.17.apk`, versionCode 29, package `id.eumseong.busradar`.
+
 ## v3.16
 
 - Widget ketujuh Tinggi 2×3 (110×180dp): nomor bus besar sebaris tombol refresh/alarm 36dp, rute utuh, jam berangkat 44sp, dan jam tiba acuan mengisi penuh tiga sel, lengkap dengan preview dan deskripsi sendiri. Sekarang tujuh varian widget: Strip 4×1, Mini 2×1, Ringkas 2×2, Tinggi 2×3, Lebar 4×2, Tiga Bus 4×3, dan Alarm 4×2. Tombol refresh/alarm Ringkas, Mini, dan Strip dinaikkan menjadi 32dp agar lebih mudah diketuk, dan semua widget diberi batas resize maksimum (`maxResizeWidth`/`maxResizeHeight`) agar tidak membesar tanpa batas saat di-resize. Tekstur panel navy aplikasi dalam dipertahankan.
