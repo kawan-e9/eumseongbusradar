@@ -43,8 +43,8 @@
 
   html {
     background-color: var(--bg-grad-1);
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow-x: clip;
+    overflow-y: visible;
     min-height: 100%;
   }
 
@@ -61,8 +61,9 @@
       radial-gradient(circle at 50% 92%, rgba(14, 165, 104, 0.16), transparent 48%),
       linear-gradient(160deg, var(--bg-grad-1), var(--bg-grad-2) 52%, var(--bg-grad-3));
     background-attachment: fixed;
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow-x: clip;
+    overflow-y: visible;
+    touch-action: pan-x pan-y;
     -webkit-overflow-scrolling: touch;
   }
 
@@ -860,9 +861,12 @@
   }
 
 
-/* ===== v3.0 upgrade: cuaca live, sentuh besar, anti-putih, Home/Atas ===== */
-html{background:#0C141D!important;color-scheme:dark;overscroll-behavior:none;overflow-x:hidden;overflow-y:auto}
-body{background:transparent!important;overscroll-behavior:none;overflow-x:hidden;overflow-y:auto;min-height:100dvh}
+/* ===== v3.1: gulir sentuh normal, anti-putih, hanya tombol Atas ===== */
+/* overflow-x:clip tidak membuat kontainer gulir; overscroll none hanya di html.
+   Kombinasi lama overflow-x:hidden + overscroll-behavior:none di body memutus
+   rantai gulir sentuh ke viewport sehingga halaman mentok di header. */
+html{background:#0C141D!important;color-scheme:dark;overscroll-behavior:none;overflow-x:clip;overflow-y:visible}
+body{background:transparent!important;overscroll-behavior:auto;overflow-x:clip;overflow-y:visible;touch-action:pan-x pan-y;min-height:100dvh}
 #sky{position:fixed;left:0;right:0;top:-96px;width:100%;height:calc(100lvh + 288px);z-index:-1;pointer-events:none}
 .app-shell{padding:10px 10px calc(var(--nav-height) + 92px)}
 .top-header,.card{padding:12px;margin-bottom:10px}

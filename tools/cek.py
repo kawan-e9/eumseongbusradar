@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gerbang pra-push Eumseong Bus Radar v3.0."""
+"""Gerbang pra-push Eumseong Bus Radar v3.1."""
 import json
 import pathlib
 import re
@@ -17,16 +17,20 @@ files = {}
 for name in ["index.html", "style.css", "app.js", "sky.js", "sw.js", "build-apk.sh",
              "app/src/main/AndroidManifest.xml",
              "app/src/main/java/id/eumseong/busradar/MainActivity.java",
-             "app/src/main/res/values/strings.xml", "README.md"]:
+             "app/src/main/res/values/strings.xml", "README.md",
+             "app/src/main/java/id/eumseong/busradar/NextBusWidgetProvider.java",
+             "app/src/main/res/layout/widget_next_bus.xml",
+             "app/src/main/res/xml/next_bus_widget_info.xml",
+             "app/src/main/res/drawable/widget_bg.xml"]:
     path = ROOT / name
     check(path.exists(), f"berkas {name} ada")
     files[name] = path.read_text(errors="replace") if path.exists() else ""
 
 html, css, js, sky = files["index.html"], files["style.css"], files["app.js"], files["sky.js"]
-check("./style.css?v=3.0" in html and "./sky.js?v=3.0" in html and "./app.js?v=3.0" in html,
-      "index memuat style/sky/app v3.0")
+check("./style.css?v=3.1" in html and "./sky.js?v=3.1" in html and "./app.js?v=3.1" in html,
+      "index memuat style/sky/app v3.1")
 check("<style>" not in html and html.count("<script") == 3, "index modular tanpa style/script besar sebaris")
-check('APP_VERSION = "3.0"' in js, "APP_VERSION 3.0")
+check('APP_VERSION = "3.1"' in js, "APP_VERSION 3.1")
 check("선본" not in html + js, "typo 선본 tidak ada")
 check("성본" in html + js, "성본 benar")
 
@@ -53,7 +57,7 @@ check(not missing_handlers, f"handler ada semua (hilang: {missing_handlers})")
 for required in ["leadMinutesInput", "walkBufferInput", "autoArmNextToggle",
                  "autoCleanAlarmToggle", "autoWeekendWarnToggle", "peakDelayToggle",
                  "quickImportBox", "glanceOverlay", "mapHudAlarmBtn", "weatherPill",
-                 "homeBtn", "topBtn"]:
+                 "topBtn"]:
     check(required in html_ids, f"panel/tombol {required} hidup")
 
 # Render hemat dan alarm.
@@ -63,6 +67,15 @@ check("updateSlide3InteractiveMap" not in js, "interval peta yatim 160ms dibuang
 check("function toggleAlarm" in js and "function runAutomations" in js, "alarm hidup")
 check("window.__androidBack" in js, "Back Android menutup panel dulu")
 check("overscroll-behavior:none" in css and "100lvh + 288px" in css, "anti-putih overscroll")
+# Anti-regresi gulir sentuh v3.1: pola lama memutus rantai gulir ke viewport.
+check("overflow-x:clip" in css and "overflow-y:visible" in css, "overflow clip/visible anti kontainer gulir")
+check("body{background:transparent!important;overscroll-behavior:auto" in css, "body overscroll auto")
+check(not re.search(r"body\{[^}]*overscroll-behavior:none", css), "body tanpa overscroll none")
+check("overflow-x:hidden;overflow-y:auto" not in css, "pola overflow lama tidak kembali")
+check("touch-action:pan-x pan-y" in css, "touch-action pan halaman")
+check("homeBtn" not in html and "goHome" not in html + js and ">Home<" not in html,
+      "tombol Home melayang dibuang")
+check("topBtn" in html_ids and "function goTop" in js, "tombol Atas dipertahankan")
 check("min-height:44px" in css, "target sentuh minimal 44px")
 
 # Cuaca satu sistem.
@@ -75,19 +88,51 @@ check("hero-weather" not in html + js + css, "cuaca hero lama dibuang")
 manifest = files["app/src/main/AndroidManifest.xml"]
 build = files["build-apk.sh"]
 check('package="id.eumseong.busradar"' in manifest, "package lama dipertahankan")
-check('android:versionCode="12"' in manifest and 'android:versionName="3.0"' in manifest,
-      "manifest v3.0 versionCode 12")
-check("--version-code 12" in build and '--version-name "3.0"' in build, "build v3.0 versionCode 12")
-check("Eumseong-Bus-Radar-v3.0.apk" in build, "nama APK v3.0")
+check('android:versionCode="13"' in manifest and 'android:versionName="3.1"' in manifest,
+      "manifest v3.1 versionCode 13")
+check("--version-code 13" in build and '--version-name "3.1"' in build, "build v3.1 versionCode 13")
+check("Eumseong-Bus-Radar-v3.1.apk" in build, "nama APK v3.1")
 check("Eumseong Bus Radar" in files["app/src/main/res/values/strings.xml"], "label aplikasi")
-check("eumseong-bus-radar-v3.0" in files["sw.js"], "cache service worker v3.0")
+check("eumseong-bus-radar-v3.1" in files["sw.js"], "cache service worker v3.1")
 for asset in ["style.css", "app.js", "sky.js", "schedules.json"]:
     check(asset in files["sw.js"], f"cache memuat {asset}")
     check(asset in build, f"build menyalin {asset}")
 check("#0C141D" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
       "notification bar #0C141D")
-check("EumseongBusRadarApp/3.0" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
-      "UA APK v3.0")
+check("EumseongBusRadarApp/3.1" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
+      "UA APK v3.1")
+
+# Widget Android Bus Berikutnya + jembatan data.
+widget_java = files["app/src/main/java/id/eumseong/busradar/NextBusWidgetProvider.java"]
+widget_layout = files["app/src/main/res/layout/widget_next_bus.xml"]
+widget_info = files["app/src/main/res/xml/next_bus_widget_info.xml"]
+main_java = files["app/src/main/java/id/eumseong/busradar/MainActivity.java"]
+check("NextBusWidgetProvider" in manifest and "APPWIDGET_UPDATE" in manifest
+      and "android.appwidget.provider" in manifest and "@xml/next_bus_widget_info" in manifest,
+      "manifest receiver widget terdaftar")
+check("extends AppWidgetProvider" in widget_java and "RemoteViews" in widget_java,
+      "provider widget AppWidgetProvider + RemoteViews")
+check("setChronometerCountDown" in widget_java and "SystemClock.elapsedRealtime" in widget_java,
+      "hitung mundur Chronometer widget")
+check("PendingIntent.getActivity" in widget_java and "MainActivity.class" in widget_java,
+      "ketuk widget membuka aplikasi")
+check("Buka Eumseong Bus Radar" in widget_java and "memuat jadwal" in widget_java,
+      "widget tanpa data memberi petunjuk, bukan jadwal palsu")
+for wid in ["widget_root", "widget_route", "widget_time", "widget_countdown",
+            "widget_alarm", "widget_hint"]:
+    check(wid in widget_layout, f"layout widget {wid}")
+check("<Chronometer" in widget_layout, "layout widget memakai Chronometer")
+check("initialLayout" in widget_info and "previewLayout" in widget_info
+      and "resizeMode" in widget_info and "home_screen" in widget_info,
+      "provider info widget lengkap")
+check("updateWidget" in main_java and "SharedPreferences" in main_java
+      and "NextBusWidgetProvider.updateAll" in main_java,
+      "jembatan native updateWidget ke SharedPreferences")
+check("pushWidgetData" in js and "AndroidBridge.updateWidget" in js
+      and "lastWidgetSig" in js,
+      "JS meneruskan bus berikutnya ke widget saat berubah")
+check('find "$BUILD/gen" "$APP/java"' in build,
+      "build mengompilasi semua Java termasuk widget")
 
 # Assets APK sinkron byte-identik.
 for name in ["index.html", "style.css", "app.js", "sky.js", "sw.js", "schedules.json", "manifest.json"]:

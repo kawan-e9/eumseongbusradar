@@ -69,7 +69,7 @@
     }
 
     const STORAGE_KEY = "eumseong_bus_radar_v27";
-    const APP_VERSION = "3.0";
+    const APP_VERSION = "3.1";
     let HOLIDAYS = new Set();
     function esc(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"’"}[c])); }
     function isHolidayDate(d){
@@ -426,7 +426,7 @@
       buses.forEach(bus => container.appendChild(createBusRow(bus, effDate, bus.id === nextId)));
     }
     function goTop() { window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
-    function goHome() {
+    function returnToCorridorTab() {
       closeRouteSheet(); closePocketGlance();
       state.simDrawerOpen = false;
       document.getElementById("simDrawer")?.classList.remove("open");
@@ -438,7 +438,7 @@
       if (document.getElementById("glanceOverlay")?.classList.contains("open")) { closePocketGlance(); return true; }
       if (state.simDrawerOpen) { toggleSimDrawer(); return true; }
       const active = document.querySelector(".view-section.active");
-      if (active && active.id !== "view-home") { goHome(); return true; }
+      if (active && active.id !== "view-home") { returnToCorridorTab(); return true; }
       return false;
     };
     addEventListener("scroll", () => {
@@ -689,6 +689,35 @@ if (curDx > 52) {
     }
 
     let latestNextBusRef = null;
+    let lastWidgetSig = "";
+    // Teruskan bus berikutnya ke widget Android lewat jembatan native.
+    // Hanya dikirim bila isinya berubah, bukan tiap detik.
+    function pushWidgetData(nextBus, effDate) {
+      try {
+        if (!window.AndroidBridge || !AndroidBridge.updateWidget) return;
+        let route, busNo = "", timeText = "--:--", departAt = 0, alarmText = "";
+        if (!nextBus) {
+          route = "Tidak ada bus tersisa hari ini";
+        } else {
+          const effStr = getEffectiveBusTimeStr(nextBus);
+          route = formatRouteChain(nextBus.origin, nextBus.stops);
+          busNo = nextBus.busNo || "";
+          timeText = effStr;
+          const dep = new Date(effDate);
+          dep.setHours(Number(effStr.slice(0, 2)), Number(effStr.slice(3, 5)), 0, 0);
+          // Kembalikan dari jam simulasi ke jam nyata perangkat.
+          departAt = dep.getTime() - (Number(state.simOffsetMinutes) || 0) * 60000;
+          const alarm = state.alarms[nextBus.id];
+          alarmText = alarm
+            ? `Alarm aktif ${Number(alarm.leadMin) || Number(state.settings.leadMinutes) || 10} menit sebelum bus`
+            : "Alarm: tidak aktif untuk bus ini";
+        }
+        const sig = [route, busNo, timeText, departAt, alarmText].join("|");
+        if (sig === lastWidgetSig) return;
+        lastWidgetSig = sig;
+        AndroidBridge.updateWidget(route, busNo, timeText, departAt, alarmText);
+      } catch (e) {}
+    }
 
     function updateBentoHero(nextBus, effDate) {
       latestNextBusRef = nextBus || null;
@@ -705,6 +734,7 @@ if (curDx > 52) {
 
       if (!tEl || !cdEl || !rtEl || !sbEl) return;
 
+      pushWidgetData(nextBus, effDate);
       if (!nextBus) {
         if (noEl) noEl.textContent = "SELESAI";
         tEl.textContent = "--:--";

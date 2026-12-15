@@ -8,6 +8,7 @@ import android.content.ClipboardManager;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
@@ -72,7 +73,7 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setSupportMultipleWindows(true);
-        settings.setUserAgentString(settings.getUserAgentString() + " EumseongBusRadarApp/3.0");
+        settings.setUserAgentString(settings.getUserAgentString() + " EumseongBusRadarApp/3.1");
         settings.setGeolocationEnabled(true);
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 2001);
@@ -346,6 +347,28 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 toast("Gagal menyimpan file: " + e.getMessage());
             }
+        }
+
+        /**
+         * Teruskan bus berikutnya ke widget layar utama. Dipanggil JS
+         * setiap bus berikutnya/alarm berubah dan aplikasi dibuka.
+         */
+        @JavascriptInterface
+        public void updateWidget(String route, String busNo, String timeText,
+                                 long departAtMillis, String alarmText) {
+            SharedPreferences prefs = getSharedPreferences(
+                    NextBusWidgetProvider.PREFS, Context.MODE_PRIVATE);
+            prefs.edit()
+                    .putBoolean(NextBusWidgetProvider.KEY_HAS_DATA, true)
+                    .putString(NextBusWidgetProvider.KEY_ROUTE, route == null ? "" : route)
+                    .putString(NextBusWidgetProvider.KEY_BUS_NO, busNo == null ? "" : busNo)
+                    .putString(NextBusWidgetProvider.KEY_TIME,
+                            timeText == null ? "--:--" : timeText)
+                    .putLong(NextBusWidgetProvider.KEY_DEPART_AT, departAtMillis)
+                    .putString(NextBusWidgetProvider.KEY_ALARM,
+                            alarmText == null ? "" : alarmText)
+                    .apply();
+            NextBusWidgetProvider.updateAll(MainActivity.this);
         }
 
         @JavascriptInterface
