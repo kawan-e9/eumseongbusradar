@@ -172,8 +172,8 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 String compactBusNo = compactBusNo(busNo);
                 views.setTextViewText(R.id.widget_compact_bus_no, compactBusNo);
                 views.setTextViewTextSize(R.id.widget_compact_bus_no,
-                        TypedValue.COMPLEX_UNIT_SP, compactBusNoTextSize(compactBusNo));
-                views.setTextViewText(R.id.widget_compact_route, compactRouteOnly(route));
+                        TypedValue.COMPLEX_UNIT_SP, compactBusNoTextSize(compactBusNo, variant == Variant.TALL));
+                views.setTextViewText(R.id.widget_compact_route, compactRouteOnly(route, variant == Variant.TALL));
                 views.setTextViewText(R.id.widget_compact_primary_label,
                         passed ? "Sudah lewat" : primaryLabel);
                 views.setTextViewText(R.id.widget_compact_primary_time, primaryTime);
@@ -291,20 +291,22 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         return clean.isEmpty() ? "Bus" : clean;
     }
 
-    private static float compactBusNoTextSize(String busNo) {
-        // Nomor biasa seperti 511번 tampil 23sp; nomor empat digit seperti
-        // 3001번 turun secukupnya agar tetap utuh di samping dua tombol
-        // pada sel 2x2 sebenarnya, tanpa memaksa widget menjadi 3x3.
+    private static float compactBusNoTextSize(String busNo, boolean tall) {
+        // 2x2: 511번 23sp, empat digit 3001번 19sp. 2x3 lebih sempit
+        // relatif terhadap tombolnya: 22sp, empat digit 17.5sp, agar
+        // nomor utuh tidak kepotong jadi "50…" di lebar dua sel.
+        if (tall) return busNo.length() >= 5 ? 17.5f : 22f;
         return busNo.length() >= 5 ? 19f : 23f;
     }
 
-    private static String compactRouteOnly(String route) {
+    private static String compactRouteOnly(String route, boolean tall) {
         String[] part = routeParts("", route);
         boolean viaSeongbon = "1".equals(part[3])
                 && !"성본".equals(part[1]) && !"성본".equals(part[2]);
         String first = viaSeongbon ? part[1] + " → 성본" : part[1];
         if (!part[2].isEmpty() && !part[2].equals(part[1])) {
-            return first + "\n→ " + part[2];
+            // 2x3 cukup tinggi: rute satu baris, tidak patah bertumpuk.
+            return tall ? first + " → " + part[2] : first + "\n→ " + part[2];
         }
         return first;
     }

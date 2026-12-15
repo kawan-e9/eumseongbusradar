@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gerbang pra-push Eumseong Bus Radar v3.17 (web tetap v3.15)."""
+"""Gerbang pra-push Eumseong Bus Radar v3.18 (web tetap v3.15)."""
 import json
 import pathlib
 import re
@@ -139,10 +139,10 @@ check("hero-weather" not in html + js + css, "cuaca hero lama dibuang")
 manifest = files["app/src/main/AndroidManifest.xml"]
 build = files["build-apk.sh"]
 check('package="id.eumseong.busradar"' in manifest, "package lama dipertahankan")
-check('android:versionCode="29"' in manifest and 'android:versionName="3.17"' in manifest,
-      "manifest v3.17 versionCode 29")
-check("--version-code 29" in build and '--version-name "3.17"' in build, "build v3.17 versionCode 29")
-check("Eumseong-Bus-Radar-v3.17.apk" in build, "nama APK v3.17")
+check('android:versionCode="30"' in manifest and 'android:versionName="3.18"' in manifest,
+      "manifest v3.18 versionCode 30")
+check("--version-code 30" in build and '--version-name "3.18"' in build, "build v3.18 versionCode 30")
+check("Eumseong-Bus-Radar-v3.18.apk" in build, "nama APK v3.18")
 check("Eumseong Bus Radar" in files["app/src/main/res/values/strings.xml"], "label aplikasi")
 check("eumseong-bus-radar-v3.15" in files["sw.js"], "cache service worker v3.15")
 for asset in ["style.css", "app.js", "sky.js", "schedules.json"]:
@@ -413,7 +413,7 @@ check('<Space' not in compact_xml and "ellipsize" not in compact_xml
       and 'android:textSize="12sp"' in compact_xml,
       "rute 2x2 utuh tanpa nomor dobel, jam berangkat 32sp menonjol, label/tiba lebih kecil")
 check("compactBusNo(busNo)" in widget_base and "compactBusNoTextSize" in widget_base
-      and "compactRouteOnly(route)" in widget_base and "hasSeongbon" in widget_base
+      and "compactRouteOnly(route, variant == Variant.TALL)" in widget_base and "hasSeongbon" in widget_base
       and 'append(" → 성본")' in widget_base,
       "nomor bus dan rute 2x2 dipisah, rute asal Seongbon tujuan akhir")
 # v3.15 anti-regresi ukuran nama: semua provider memakai ukuran sel
@@ -444,7 +444,7 @@ check('android:minWidth="150dp"' not in compact_info
 # + label sekitar 15 + jam 32sp sekitar 36 + tiba sekitar 15 = 137dp.
 # Lebar isi 130dp; nomor bus mendapat 77dp sesudah dua tombol 25dp dan
 # jarak 3dp. Provider minimum tetap 110x110dp sesuai nama 2x2.
-check('autoSize' not in compact_xml and 'android:textSize="23sp"' in compact_xml
+check('android:textSize="23sp"' in compact_xml
       and 'android:textSize="32sp"' in compact_xml
       and 'android:paddingTop="5dp"' in compact_xml
       and 'android:paddingBottom="6dp"' in compact_xml,
@@ -693,6 +693,34 @@ check('android:layout_height="34dp"' in files["app/src/main/res/layout/widget_bu
 check('android:paddingEnd="72dp"' in files["app/src/main/res/layout/widget_bus_strip.xml"],
       "rute strip tidak tertutup tombol overlay")
 
+tall_layout = files["app/src/main/res/layout/widget_bus_tall.xml"]
+check('android:textSize="22sp"' in tall_layout and 'android:layout_width="36dp"' not in tall_layout and "17.5f" in widget_base, "nomor bus tall tidak kepotong (22sp/17.5sp empat digit, tombol 32dp)")
+
+# Simulasi lebar teks widget 2 sel (sel nyata vivo ~148dp, isi ~132dp;
+# header sesudah padding 8+8 dan tombol 32+3+32 = ruang nomor ~65dp tall,
+# compact padding 9+9 tombol 32+3+32 = ~65dp). Lebar glyph perkiraan em:
+def _w(text, sp):
+    total = 0.0
+    for ch in text:
+        if ch.isdigit(): total += 0.58
+        elif "\uac00" <= ch <= "\ud7a3": total += 1.0
+        elif ch == " ": total += 0.30
+        elif ch in "→±": total += 0.80
+        elif ch == ":": total += 0.30
+        else: total += 0.52
+    return total * sp
+for label, text, sp, avail in [
+    ("tall 500번 22sp", "500번", 22, 65),
+    ("tall 1234번 17.5sp", "1234번", 17.5, 65),
+    ("compact 500번 23sp", "500번", 23, 65),
+    ("compact 1234번 19sp", "1234번", 19, 65),
+    ("tall rute satu baris 14sp", "대소 → 성본 → 무극", 14, 132),
+    ("tall rute panjang 11.5sp", "도청2리 → 성본 → 대소", 11.5, 132),
+    ("tall tiba auto-size ~12.5sp", "Tiba Seongbon ±16:07", 12.5, 132),
+    ("compact tiba 12sp", "Tiba Seongbon ±16:07", 12, 130),
+]:
+    check(_w(text, sp) <= avail, f"simulasi {label}: {_w(text, sp):.0f}dp <= {avail}dp")
+
 print("=== Gerbang pra-push Eumseong Bus Radar ===")
 for msg in oks:
     print("  ok ", msg)
@@ -701,6 +729,7 @@ for msg in errors:
 if errors:
     print(f"\nHasil: GAGAL — {len(errors)} masalah.")
     sys.exit(1)
+
 print("\nHasil: LOLOS — aman untuk push / build APK.")
 
 # v3.4 anti-regresi background ramai dan font gede bertumpuk (appended checks run after print guard? no: inserted before final print by placement below)

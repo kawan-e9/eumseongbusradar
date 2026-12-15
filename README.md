@@ -1,5 +1,10 @@
 # Eumseong Bus Radar
 
+## v3.18
+
+- Nomor bus widget 2x3 tidak kepotong lagi (22sp, empat digit 17.5sp, tombol 32dp), rute dan teks tiba satu baris rapi; simulasi nomor 4 digit utuh di 2x3 dan 2x2.
+- APK: `Eumseong-Bus-Radar-v3.18.apk`, versionCode 30, package `id.eumseong.busradar`.
+
 ## v3.17
 
 - Widget 2x3 diperbaiki (spacer RemoteViews), ikon 2x2 tidak kepotong, audit semua varian widget.
