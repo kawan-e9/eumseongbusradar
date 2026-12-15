@@ -222,9 +222,9 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
     // border putih 14% yang sama, tanpa gradasi atau efek cahaya.
     private static Bitmap drawAppPanelTexture(Variant variant) {
         int w = variant == Variant.STRIP ? 640 : variant == Variant.MINI ? 320
-                : variant == Variant.COMPACT ? 340 : 546;
+                : variant == Variant.COMPACT ? 320 : 546;
         int h = variant == Variant.STRIP || variant == Variant.MINI ? 112
-                : variant == Variant.SCHEDULE ? 250 : variant == Variant.COMPACT ? 340 : 256;
+                : variant == Variant.SCHEDULE ? 250 : variant == Variant.COMPACT ? 320 : 256;
         Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bitmap);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -287,9 +287,10 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
     }
 
     private static float compactBusNoTextSize(String busNo) {
-        // Nomor biasa seperti 511번 tampil 26sp; nomor empat digit seperti
-        // 3001번 turun secukupnya agar tetap utuh di samping dua tombol.
-        return busNo.length() >= 5 ? 20f : 26f;
+        // Nomor biasa seperti 511번 tampil 23sp; nomor empat digit seperti
+        // 3001번 turun secukupnya agar tetap utuh di samping dua tombol
+        // pada sel 2x2 sebenarnya, tanpa memaksa widget menjadi 3x3.
+        return busNo.length() >= 5 ? 19f : 23f;
     }
 
     private static String compactRouteOnly(String route) {
@@ -365,7 +366,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
             case COMPACT:
                 views.setTextViewText(R.id.widget_compact_bus_no, "Bus");
                 views.setTextViewTextSize(R.id.widget_compact_bus_no,
-                        TypedValue.COMPLEX_UNIT_SP, 26f);
+                        TypedValue.COMPLEX_UNIT_SP, 23f);
                 views.setTextViewText(R.id.widget_compact_route, "Buka aplikasi");
                 views.setTextViewText(R.id.widget_compact_primary_label, "Berangkat asal");
                 views.setTextViewText(R.id.widget_compact_primary_time, "--:--");
