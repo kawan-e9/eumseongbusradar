@@ -47,7 +47,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
     static final String KEY_UPDATED_AT = "updatedAt";
     private static final String ACTION_REFRESH = "id.eumseong.busradar.WIDGET_REFRESH";
 
-    enum Variant { STRIP, MINI, COMPACT, WIDE, SCHEDULE, ALARM }
+    enum Variant { STRIP, MINI, COMPACT, WIDE, SCHEDULE, ALARM, TALL }
 
     protected abstract Variant variant();
 
@@ -88,6 +88,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         updateVariant(context, manager, NextBusWidgetProvider.class, Variant.WIDE);
         updateVariant(context, manager, ScheduleBusWidgetProvider.class, Variant.SCHEDULE);
         updateVariant(context, manager, AlarmBusWidgetProvider.class, Variant.ALARM);
+        updateVariant(context, manager, TallBusWidgetProvider.class, Variant.TALL);
     }
 
     private static void updateVariant(Context context, AppWidgetManager manager, Class<?> cls, Variant variant) {
@@ -103,6 +104,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
             case COMPACT: return R.layout.widget_bus_compact;
             case SCHEDULE: return R.layout.widget_bus_schedule;
             case ALARM: return R.layout.widget_bus_alarm;
+            case TALL: return R.layout.widget_bus_tall;
             case WIDE: default: return R.layout.widget_next_bus;
         }
     }
@@ -166,6 +168,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_mini_secondary, secondaryLabel + " " + secondaryTime);
                 break;
             case COMPACT:
+            case TALL:
                 String compactBusNo = compactBusNo(busNo);
                 views.setTextViewText(R.id.widget_compact_bus_no, compactBusNo);
                 views.setTextViewTextSize(R.id.widget_compact_bus_no,
@@ -213,6 +216,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
             case COMPACT: return CompactBusWidgetProvider.class;
             case SCHEDULE: return ScheduleBusWidgetProvider.class;
             case ALARM: return AlarmBusWidgetProvider.class;
+            case TALL: return TallBusWidgetProvider.class;
             case WIDE: default: return NextBusWidgetProvider.class;
         }
     }
@@ -247,7 +251,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
     }
 
     // Rute widget selalu dipadatkan dan tidak pernah mengandalkan wrap
-    // launcher. Khusus 2x2, nomor bus besar berdiri sendiri di baris atas
+    // launcher. Khusus 2x2 dan 2x3, nomor bus besar berdiri sendiri di baris atas
     // sebaris refresh/alarm, lalu rute tanpa nomor dobel tampil di bawahnya,
     // misalnya "511번" / "대소 → 성본" / "→ 무극". Varian kecil cukup
     // nomor bus, asal, dan Seongbon.
@@ -364,6 +368,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_mini_secondary, "Tiba acuan ±--:--");
                 break;
             case COMPACT:
+            case TALL:
                 views.setTextViewText(R.id.widget_compact_bus_no, "Bus");
                 views.setTextViewTextSize(R.id.widget_compact_bus_no,
                         TypedValue.COMPLEX_UNIT_SP, 23f);

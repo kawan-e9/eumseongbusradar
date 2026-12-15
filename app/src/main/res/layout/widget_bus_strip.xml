@@ -6,7 +6,7 @@
 <TextView android:id="@+id/widget_strip_times" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:ellipsize="end" android:maxLines="1" android:text="Berangkat --:-- · Tiba ±--:--" android:textColor="#F5D800" android:textSize="15sp" android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="15sp" android:autoSizeStepGranularity="0.5sp"/>
 </LinearLayout>
 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|end" android:layout_margin="5dp" android:orientation="horizontal">
-<ImageButton android:id="@+id/widget_refresh" android:layout_width="27dp" android:layout_height="27dp" android:background="@drawable/widget_panel_button" android:contentDescription="Segarkan widget" android:padding="5dp" android:src="@drawable/ic_widget_refresh"/>
-<ImageButton android:id="@+id/widget_alarm_button" android:layout_width="27dp" android:layout_height="27dp" android:layout_marginStart="4dp" android:background="@drawable/widget_panel_button" android:contentDescription="Buka alarm" android:padding="5dp" android:src="@drawable/ic_widget_alarm"/>
+<ImageButton android:id="@+id/widget_refresh" android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/widget_panel_button" android:contentDescription="Segarkan widget" android:padding="5dp" android:src="@drawable/ic_widget_refresh"/>
+<ImageButton android:id="@+id/widget_alarm_button" android:layout_width="32dp" android:layout_height="32dp" android:layout_marginStart="4dp" android:background="@drawable/widget_panel_button" android:contentDescription="Buka alarm" android:padding="5dp" android:src="@drawable/ic_widget_alarm"/>
 </LinearLayout>
 </FrameLayout>

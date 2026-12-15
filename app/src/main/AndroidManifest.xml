@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="id.eumseong.busradar"
-    android:versionCode="27"
-    android:versionName="3.15">
+    android:versionCode="28"
+    android:versionName="3.16">
 
     <uses-sdk
         android:minSdkVersion="26"
@@ -55,6 +55,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/compact_bus_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".TallBusWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_tall_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/tall_bus_widget_info" />
         </receiver>
 
         <receiver

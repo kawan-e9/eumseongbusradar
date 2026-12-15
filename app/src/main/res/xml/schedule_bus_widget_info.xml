@@ -4,6 +4,7 @@
     android:initialLayout="@layout/widget_bus_schedule"
     android:minWidth="250dp" android:minHeight="180dp"
     android:minResizeWidth="250dp" android:minResizeHeight="180dp"
+    android:maxResizeWidth="420dp" android:maxResizeHeight="420dp"
     android:previewLayout="@layout/preview_widget_bus_schedule" android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4" android:targetCellHeight="3"
     android:updatePeriodMillis="1800000" android:widgetCategory="home_screen" />
