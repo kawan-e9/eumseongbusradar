@@ -2,7 +2,10 @@
 
 Jadwal bus koridor 대소·성본·무극·진천, alarm, peta hub, pencarian, dan cuaca live mengikuti GPS dengan fallback Eumseong.
 
-## v3.3
+## v3.4
+
+- Widget background Sailfish gelap simpel, progress bar tipis tanpa gambar bus, teks kontras tinggi.
+- Tipografi kartu jadwal dan filter dirapikan di 360/412px.
 
 - Strip kuning fullscreen dibuang: toast kuning yang tersembunyi kini benar-benar tidak terlihat dan tidak mengintip dari safe-area atas; fullscreen immersive dan dock aman dipertahankan.
 - Header subjudul 대소·성본·무극·진천 tetap satu baris, judul utuh, tipografi seimbang.
@@ -12,7 +15,7 @@ Jadwal bus koridor 대소·성본·무극·진천, alarm, peta hub, pencarian, d
 - Enam varian widget: Strip 4×1, Mini 2×1, Ringkas 2×2, Lebar 4×2, Tiga Bus 4×3, Alarm 4×2. Background bitmap native mengikuti cuaca dan adegan bus Daeso–Seongbon–Mugeuk mengikuti progres jadwal; tombol refresh menggambar ulang, tombol alarm membuka Tersimpan/alarm, ketuk widget membuka aplikasi.
 - Batas widget: RemoteViews bukan animasi 60fps. Adegan diperbarui saat data/cuaca berubah, refresh ditekan, aplikasi dibuka, dan pembaruan berkala Android minimum 30 menit; Chronometer tetap berjalan.
 - Semua ikon web SVG dan ikon/adegan widget vektor/bitmap native; emoticon/emoji dilarang oleh `tools/cek.py`.
-- APK: `Eumseong-Bus-Radar-v3.3.apk`, versionCode 15, package `id.eumseong.busradar`.
+- APK: `Eumseong-Bus-Radar-v3.4.apk`, versionCode 16, package `id.eumseong.busradar`.
 
 ## v3.1
 

@@ -1163,3 +1163,46 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
  .brand-titles p{font-size:11.5px}
  .interactive-map-viewport{height:360px}
 }
+
+/* ===== v3.4: tipografi rapi, kartu tidak bertumpuk ===== */
+body{font-size:14.5px;line-height:1.42}
+.app-shell{padding:10px 10px calc(var(--nav-height) + 118px + env(safe-area-inset-bottom))}
+.top-header,.card{padding:14px;margin-bottom:10px;border-radius:24px}
+.card-title{font-size:19px}.card-desc{font-size:13.5px}
+.sonar-hero{padding:16px}.sonar-big-time{font-size:clamp(42px,12vw,54px)}
+.sonar-route-title{font-size:16.5px;word-break:keep-all;overflow-wrap:normal}
+.hero-time-cell strong{font-size:22px}
+.preset-chip{font-size:12.5px;padding:8px 11px;white-space:nowrap}
+.seg-bar{display:grid;grid-template-columns:.82fr 1.09fr 1.09fr;gap:5px;padding:5px}
+.seg-btn{font-size:12px;line-height:1.2;padding:8px 3px;white-space:nowrap;overflow:hidden;text-overflow:clip;overflow-wrap:normal;word-break:keep-all;letter-spacing:-.02em}
+.anchor-btn{font-size:12.5px;padding:8px 11px;white-space:nowrap}
+.schedule-heading{font-size:15px}
+.bus-list{gap:8px}
+.bus-item{display:grid;grid-template-columns:72px minmax(0,1fr) 44px;align-items:start;gap:10px;padding:12px;border-radius:19px}
+.bus-item.passed{padding:11px 12px}
+.bus-time-col{min-width:0}
+.bus-badge-pill{font-size:11px;padding:3px 7px;white-space:nowrap}
+.bus-time{font-size:20px;line-height:1.12;margin-top:2px;white-space:nowrap}
+.bus-delta{font-size:11.5px;white-space:nowrap}
+.bus-status-tag{font-size:10.5px;padding:3px 7px;white-space:nowrap}
+.bus-route-col{min-width:0;gap:3px;padding-top:1px}
+.bus-route-main{font-size:14.5px;line-height:1.32;word-break:keep-all;overflow-wrap:normal}
+.bus-route-sub{font-size:12.5px;line-height:1.38;word-break:keep-all;overflow-wrap:normal}
+.bus-anchor-time{display:inline-block;margin-top:2px;font-size:13px;white-space:nowrap}
+.tag-eta{font-size:12px;line-height:1.38;word-break:keep-all;overflow-wrap:normal}
+.bus-right-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;width:44px}
+.tag-badge{font-size:10.5px;padding:4px 7px;white-space:nowrap}
+.star-btn{min-width:44px;min-height:44px}
+.float-nav{right:10px;bottom:calc(var(--nav-height) + 38px + env(safe-area-inset-bottom))}
+.float-nav button{width:52px;height:52px;opacity:.96}
+.float-nav button span{font-size:17px}.float-nav button small{font-size:9.5px}
+.iphone-dock{height:68px}.dock-item{min-height:58px;font-size:12px}
+@media (max-width:380px){
+ .app-shell{padding-left:8px;padding-right:8px}
+ .top-header,.card{padding:12px}
+ .bus-item{grid-template-columns:68px minmax(0,1fr) 44px;gap:8px;padding:11px}
+ .bus-time{font-size:19px}.bus-route-main{font-size:14px}
+ .seg-btn{font-size:11.5px;padding-left:2px;padding-right:2px}
+}
+.brand-titles h1{font-size:17.5px;letter-spacing:-.03em;white-space:nowrap}
+@media (max-width:380px){.brand-titles h1{font-size:16.5px}.brand-mark{width:40px;height:40px;flex-basis:40px}}

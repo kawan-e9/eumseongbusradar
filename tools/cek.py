@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gerbang pra-push Eumseong Bus Radar v3.3."""
+"""Gerbang pra-push Eumseong Bus Radar v3.4."""
 import json
 import pathlib
 import re
@@ -45,10 +45,10 @@ for name in ["index.html", "style.css", "app.js", "sky.js", "sw.js", "build-apk.
     files[name] = path.read_text(errors="replace") if path.exists() else ""
 
 html, css, js, sky = files["index.html"], files["style.css"], files["app.js"], files["sky.js"]
-check("./style.css?v=3.3" in html and "./sky.js?v=3.3" in html and "./app.js?v=3.3" in html,
-      "index memuat style/sky/app v3.3")
+check("./style.css?v=3.4" in html and "./sky.js?v=3.4" in html and "./app.js?v=3.4" in html,
+      "index memuat style/sky/app v3.4")
 check("<style>" not in html and html.count("<script") == 3, "index modular tanpa style/script besar sebaris")
-check('APP_VERSION = "3.3"' in js, "APP_VERSION 3.3")
+check('APP_VERSION = "3.4"' in js, "APP_VERSION 3.4")
 check("선본" not in html + js, "typo 선본 tidak ada")
 check("성본" in html + js, "성본 benar")
 
@@ -88,7 +88,7 @@ check("updateSlide3InteractiveMap" not in js, "interval peta yatim 160ms dibuang
 check("function toggleAlarm" in js and "function runAutomations" in js, "alarm hidup")
 check("window.__androidBack" in js, "Back Android menutup panel dulu")
 check("overscroll-behavior:none" in css and "100lvh + 288px" in css, "anti-putih overscroll")
-# Anti-regresi gulir sentuh v3.3: pola lama memutus rantai gulir ke viewport.
+# Anti-regresi gulir sentuh v3.4: pola lama memutus rantai gulir ke viewport.
 check("overflow-x:clip" in css and "overflow-y:visible" in css, "overflow clip/visible anti kontainer gulir")
 check("body{background:transparent!important;overscroll-behavior:auto" in css, "body overscroll auto")
 check(not re.search(r"body\{[^}]*overscroll-behavior:none", css), "body tanpa overscroll none")
@@ -127,12 +127,12 @@ check("hero-weather" not in html + js + css, "cuaca hero lama dibuang")
 manifest = files["app/src/main/AndroidManifest.xml"]
 build = files["build-apk.sh"]
 check('package="id.eumseong.busradar"' in manifest, "package lama dipertahankan")
-check('android:versionCode="15"' in manifest and 'android:versionName="3.3"' in manifest,
-      "manifest v3.3 versionCode 15")
-check("--version-code 15" in build and '--version-name "3.3"' in build, "build v3.3 versionCode 15")
-check("Eumseong-Bus-Radar-v3.3.apk" in build, "nama APK v3.3")
+check('android:versionCode="16"' in manifest and 'android:versionName="3.4"' in manifest,
+      "manifest v3.4 versionCode 16")
+check("--version-code 16" in build and '--version-name "3.4"' in build, "build v3.4 versionCode 16")
+check("Eumseong-Bus-Radar-v3.4.apk" in build, "nama APK v3.4")
 check("Eumseong Bus Radar" in files["app/src/main/res/values/strings.xml"], "label aplikasi")
-check("eumseong-bus-radar-v3.3" in files["sw.js"], "cache service worker v3.3")
+check("eumseong-bus-radar-v3.4" in files["sw.js"], "cache service worker v3.4")
 for asset in ["style.css", "app.js", "sky.js", "schedules.json"]:
     check(asset in files["sw.js"], f"cache memuat {asset}")
     check(asset in build, f"build menyalin {asset}")
@@ -156,8 +156,8 @@ check("setDecorFitsSystemWindows(true)" not in main_activity
       "konfigurasi notification bar tampil lama ditolak")
 check("env(safe-area-inset-bottom)" in css and "env(safe-area-inset-top)" in css,
       "dock dan konten aman safe-area/gesture bar")
-check("EumseongBusRadarApp/3.3" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
-      "UA APK v3.3")
+check("EumseongBusRadarApp/3.4" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
+      "UA APK v3.4")
 
 # Widget Android empat varian + jembatan data berlabel.
 widget_base = files["app/src/main/java/id/eumseong/busradar/BusWidgetProviderBase.java"]
@@ -226,7 +226,7 @@ check('find "$BUILD/gen" "$APP/java"' in build,
       "build mengompilasi semua Java termasuk widget")
 
 
-# v3.3 anti-regresi strip kuning, header, peta interaktif, widget kecil, SVG.
+# v3.4 anti-regresi strip kuning, header, peta interaktif, widget kecil, SVG.
 check(".toast-banner{visibility:hidden;opacity:0;pointer-events:none" in css
       and "calc(-100% - env(safe-area-inset-top,0px) - 40px)" in css
       and ".toast-banner.show{visibility:visible;opacity:1;pointer-events:auto" in css,
@@ -257,9 +257,9 @@ check("position:static" in css and ".map-info-hud{position:static" in css
 check("widgetScenePayload" in js and "sceneProgress" in js and "weatherCode" in js
       and "busweatherchange" in js + sky,
       "payload widget cuaca dan progres bus")
-check("drawScene" in widget_base and "drawBus" in widget_base
+check("drawScene" in widget_base and "drawBus" not in widget_base and "Sailfish ambience" in widget_base
       and "KEY_WEATHER_CODE" in widget_base and "KEY_SCENE_PROGRESS" in widget_base,
-      "adegan widget bitmap native cuaca dan bus")
+      "widget Sailfish gelap progress bar tanpa gambar bus")
 check("ACTION_REFRESH" in widget_base and "widget_refresh" in widget_base
       and "widget_alarm_button" in widget_base and '"alarm"' in widget_base,
       "tombol refresh dan alarm widget")
@@ -295,6 +295,17 @@ for name in ["app.js", "sky.js", "sw.js"]:
                             capture_output=True, text=True)
     check(result.returncode == 0, f"sintaks {name} bersih")
 
+check("grid-template-columns:72px minmax(0,1fr) 44px" in css and ".seg-btn{font-size:12px" in css
+      and "white-space:nowrap;overflow:hidden" in css and ".bus-anchor-time{display:inline-block" in css,
+      "kartu jadwal dan filter arah tidak patah per kata")
+check("calc(var(--nav-height) + 118px" in css and ".float-nav button{width:52px;height:52px" in css,
+      "dock dan tombol Atas tidak menimpa konten terakhir")
+check("Color.rgb(10, 42, 64)" in widget_base and "Sailfish ambience: gelap simpel" in widget_base
+      and "drawBus" not in widget_base and all("centerCrop" not in files[f"app/src/main/res/layout/{n}.xml"] for n in ["widget_bus_strip","widget_bus_mini","widget_next_bus","widget_bus_compact","widget_bus_schedule","widget_bus_alarm"]),
+      "widget Sailfish gelap simpel tanpa bus dan tanpa centerCrop")
+check("640" in widget_base and "546" in widget_base and "shadowColor" in "".join(files.values()),
+      "bitmap widget aman dan teks berbayang kontras")
+
 print("=== Gerbang pra-push Eumseong Bus Radar ===")
 for msg in oks:
     print("  ok ", msg)
@@ -304,3 +315,5 @@ if errors:
     print(f"\nHasil: GAGAL — {len(errors)} masalah.")
     sys.exit(1)
 print("\nHasil: LOLOS — aman untuk push / build APK.")
+
+# v3.4 anti-regresi background ramai dan font gede bertumpuk (appended checks run after print guard? no: inserted before final print by placement below)

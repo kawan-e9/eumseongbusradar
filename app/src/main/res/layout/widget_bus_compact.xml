@@ -1,38 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg">
-<ImageView android:id="@+id/widget_scene" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:contentDescription="Adegan cuaca dan bus"/>
+<ImageView android:id="@+id/widget_scene" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="Ambience cuaca Sailfish dan progress bar"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="10dp" android:paddingEnd="86dp">
-<TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+<TextView android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:text="BUS BERIKUTNYA" android:textColor="#35D0BA" android:textSize="10sp"
         android:textStyle="bold" />
-    <TextView android:id="@+id/widget_compact_route" android:layout_width="match_parent"
+    <TextView android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:id="@+id/widget_compact_route" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_marginTop="3dp" android:ellipsize="end"
         android:maxLines="2" android:text="Buka Eumseong Bus Radar" android:textColor="#FFFFFF"
         android:textSize="13sp" android:textStyle="bold" />
-    <TextView android:id="@+id/widget_compact_primary_label" android:layout_width="match_parent"
+    <TextView android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:id="@+id/widget_compact_primary_label" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_marginTop="6dp" android:ellipsize="end"
-        android:maxLines="1" android:text="Berangkat asal" android:textColor="#9FB0C5"
+        android:maxLines="1" android:text="Berangkat asal" android:textColor="#C7D5E8"
         android:textSize="11sp" android:textStyle="bold" />
-    <TextView android:id="@+id/widget_compact_primary_time" android:layout_width="wrap_content"
+    <TextView android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:id="@+id/widget_compact_primary_time" android:layout_width="wrap_content"
         android:layout_height="wrap_content" android:text="--:--" android:textColor="#FEE500"
         android:textSize="25sp" android:textStyle="bold" />
-    <TextView android:id="@+id/widget_compact_secondary" android:layout_width="match_parent"
+    <TextView android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:id="@+id/widget_compact_secondary" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1"
         android:text="Tiba acuan ±--:--" android:textColor="#FFFFFF" android:textSize="12sp"
         android:textStyle="bold" />
-    <TextView android:id="@+id/widget_compact_countdown_label" android:layout_width="match_parent"
+    <TextView android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:id="@+id/widget_compact_countdown_label" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_marginTop="5dp" android:ellipsize="end"
-        android:maxLines="1" android:text="Hitung mundur" android:textColor="#9FB0C5"
+        android:maxLines="1" android:text="Hitung mundur" android:textColor="#C7D5E8"
         android:textSize="11sp" android:textStyle="bold" />
-    <Chronometer android:id="@+id/widget_compact_countdown" android:layout_width="wrap_content"
+    <Chronometer android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:id="@+id/widget_compact_countdown" android:layout_width="wrap_content"
         android:layout_height="wrap_content" android:countDown="true" android:format="dalam %s"
         android:textColor="#35D0BA" android:textSize="17sp" android:textStyle="bold" />
-    <TextView android:id="@+id/widget_compact_alarm" android:layout_width="match_parent"
+    <TextView android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:id="@+id/widget_compact_alarm" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1"
         android:textColor="#CBD5E1" android:textSize="11sp" />
-    <TextView android:id="@+id/widget_compact_hint" android:layout_width="match_parent"
+    <TextView android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:id="@+id/widget_compact_hint" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2"
-        android:text="Ketuk untuk membuka aplikasi." android:textColor="#9FB0C5" android:textSize="10sp" />
+        android:text="Ketuk untuk membuka aplikasi." android:textColor="#C7D5E8" android:textSize="10sp" />
 </LinearLayout>
 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|end" android:layout_margin="6dp" android:orientation="horizontal">
 <ImageButton android:id="@+id/widget_refresh" android:layout_width="36dp" android:layout_height="36dp" android:background="#660B1622" android:contentDescription="Segarkan widget" android:padding="8dp" android:src="@drawable/ic_widget_refresh"/>

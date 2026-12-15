@@ -22,7 +22,7 @@ import android.widget.RemoteViews;
 import java.util.Random;
 
 /**
- * Widget Eumseong Bus Radar. Adegan cuaca/bus digambar sebagai bitmap
+ * Widget Eumseong Bus Radar. Ambience cuaca Sailfish dan progress bar tipis digambar sebagai bitmap
  * native karena RemoteViews tidak menjalankan animasi bebas. Bitmap
  * diperbarui saat aplikasi mengirim data/cuaca, tombol refresh ditekan,
  * dan pembaruan berkala Android (minimum 30 menit). Chronometer tetap
@@ -224,10 +224,12 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         }
     }
 
+    // Sailfish ambience: gelap simpel, cuaca samar, progress bar tipis, tanpa gambar bus.
     private static Bitmap drawScene(SharedPreferences prefs, Variant variant) {
-        int w = variant == Variant.MINI || variant == Variant.COMPACT ? 420 : 760;
-        int h = variant == Variant.STRIP || variant == Variant.MINI ? 190
-                : variant == Variant.SCHEDULE ? 540 : variant == Variant.COMPACT ? 420 : 360;
+        int w = variant == Variant.STRIP ? 640 : variant == Variant.MINI ? 320
+                : variant == Variant.COMPACT ? 340 : 546;
+        int h = variant == Variant.STRIP || variant == Variant.MINI ? 112
+                : variant == Variant.SCHEDULE ? 250 : variant == Variant.COMPACT ? 340 : 256;
         Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bitmap);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -239,102 +241,67 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         boolean snow = prefs.getFloat(KEY_WEATHER_SNOW, 0f) > 0 || (code >= 71 && code <= 77) || code == 85 || code == 86;
         boolean fog = code == 45 || code == 48;
         int top, mid, bottom;
-        if (snow) { top = Color.rgb(116, 145, 170); mid = Color.rgb(190, 211, 226); bottom = Color.rgb(235, 244, 250); }
-        else if (rain) { top = Color.rgb(39, 57, 78); mid = Color.rgb(82, 108, 133); bottom = Color.rgb(145, 168, 184); }
-        else if (fog) { top = Color.rgb(91, 108, 124); mid = Color.rgb(151, 168, 181); bottom = Color.rgb(204, 216, 224); }
-        else if (!day) { top = Color.rgb(5, 15, 34); mid = Color.rgb(20, 42, 72); bottom = Color.rgb(43, 68, 99); }
-        else if (cloud > 75) { top = Color.rgb(83, 113, 140); mid = Color.rgb(151, 179, 200); bottom = Color.rgb(220, 235, 243); }
-        else { top = Color.rgb(38, 122, 190); mid = Color.rgb(111, 190, 235); bottom = Color.rgb(220, 243, 252); }
-        p.setShader(new LinearGradient(0, 0, 0, h, new int[]{top, mid, bottom}, null, Shader.TileMode.CLAMP));
+        if (snow) { top = Color.rgb(18, 34, 48); mid = Color.rgb(27, 52, 70); bottom = Color.rgb(12, 26, 38); }
+        else if (rain) { top = Color.rgb(8, 24, 38); mid = Color.rgb(16, 44, 62); bottom = Color.rgb(8, 22, 34); }
+        else if (fog) { top = Color.rgb(20, 34, 44); mid = Color.rgb(35, 54, 66); bottom = Color.rgb(14, 28, 38); }
+        else if (!day) { top = Color.rgb(4, 12, 24); mid = Color.rgb(10, 28, 46); bottom = Color.rgb(6, 18, 30); }
+        else if (cloud > 75) { top = Color.rgb(16, 36, 52); mid = Color.rgb(28, 58, 78); bottom = Color.rgb(12, 32, 46); }
+        else { top = Color.rgb(10, 42, 64); mid = Color.rgb(18, 72, 96); bottom = Color.rgb(10, 36, 52); }
+        p.setShader(new LinearGradient(0, 0, w, h, new int[]{top, mid, bottom}, null, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, h, p);
         p.setShader(null);
-
+        // Cahaya ambience lembut di kanan atas, tidak menutupi teks.
+        float glowX = w * .86f, glowY = h * .16f, glowR = Math.min(w, h) * .42f;
+        p.setShader(new android.graphics.RadialGradient(glowX, glowY, glowR,
+                new int[]{day ? Color.argb(72, 255, 213, 120) : Color.argb(64, 210, 226, 255), Color.TRANSPARENT},
+                null, Shader.TileMode.CLAMP));
+        c.drawCircle(glowX, glowY, glowR, p); p.setShader(null);
+        p.setColor(day ? Color.argb(150, 255, 220, 130) : Color.argb(170, 240, 246, 255));
+        c.drawCircle(glowX, glowY, Math.max(7f, Math.min(w, h) * .055f), p);
         Random random = new Random(42);
         if (!day && cloud < 55 && !rain && !snow) {
-            p.setColor(Color.argb(210, 255, 255, 255));
-            for (int i = 0; i < 70; i++) c.drawCircle(random.nextFloat() * w, random.nextFloat() * h * .62f, 1.6f, p);
+            p.setColor(Color.argb(120, 255, 255, 255));
+            for (int i = 0; i < 42; i++) c.drawCircle(random.nextFloat() * w, random.nextFloat() * h * .55f, 1.2f, p);
         }
-        float sunX = w * .82f, sunY = h * .20f;
-        p.setColor(day ? Color.rgb(255, 213, 74) : Color.rgb(253, 246, 216));
-        c.drawCircle(sunX, sunY, Math.min(w, h) * .075f, p);
-        if (!day) {
-            p.setColor(top);
-            c.drawCircle(sunX + 14, sunY - 8, Math.min(w, h) * .068f, p);
-        }
-        int clouds = Math.max(1, Math.round(cloud / 18f));
-        p.setColor(Color.argb(day ? 150 : 105, 255, 255, 255));
+        int clouds = Math.max(1, Math.round(cloud / 24f));
+        p.setColor(Color.argb(day ? 42 : 34, 255, 255, 255));
         for (int i = 0; i < clouds; i++) {
-            float cx = w * (.12f + .16f * i), cy = h * (.13f + .05f * (i % 3));
-            c.drawOval(new RectF(cx - 58, cy - 18, cx + 58, cy + 20), p);
-            c.drawOval(new RectF(cx - 28, cy - 32, cx + 42, cy + 18), p);
+            float cx = w * (.18f + .2f * i), cy = h * (.12f + .05f * (i % 3));
+            c.drawOval(new RectF(cx - w*.13f, cy - h*.07f, cx + w*.13f, cy + h*.07f), p);
         }
         if (rain) {
-            p.setColor(Color.argb(185, 220, 240, 255)); p.setStrokeWidth(2.4f);
-            for (int i = 0; i < 95; i++) {
-                float x = random.nextFloat() * w, y = random.nextFloat() * h;
-                c.drawLine(x, y, x - 7, y + 22, p);
-            }
+            p.setColor(Color.argb(72, 190, 225, 255)); p.setStrokeWidth(1.6f);
+            for (int i = 0; i < 46; i++) { float x = random.nextFloat()*w, y = random.nextFloat()*h; c.drawLine(x, y, x-4, y+13, p); }
         }
         if (snow) {
-            p.setColor(Color.argb(230, 255, 255, 255));
-            for (int i = 0; i < 110; i++) c.drawCircle(random.nextFloat() * w, random.nextFloat() * h, 2.6f, p);
+            p.setColor(Color.argb(110, 255, 255, 255));
+            for (int i = 0; i < 54; i++) c.drawCircle(random.nextFloat()*w, random.nextFloat()*h, 1.7f, p);
         }
         if (fog) {
-            p.setColor(Color.argb(105, 238, 245, 248));
-            for (int i = 0; i < 5; i++) c.drawOval(new RectF(-w*.15f, h*(.28f+i*.12f), w*1.15f, h*(.42f+i*.12f)), p);
+            p.setColor(Color.argb(42, 220, 235, 245));
+            for (int i = 0; i < 3; i++) c.drawOval(new RectF(-w*.1f, h*(.3f+i*.16f), w*1.1f, h*(.42f+i*.16f)), p);
         }
-
-        float groundY = h * .82f;
-        p.setColor(Color.argb(175, 7, 22, 36));
-        c.drawRect(0, groundY, w, h, p);
-        float x1 = w * .10f, x2 = w * .50f, x3 = w * .90f;
-        float y1 = groundY - h * .10f, y2 = groundY - h * .20f, y3 = groundY - h * .10f;
-        Path route = new Path(); route.moveTo(x1, y1); route.quadTo(x2, y2 - h*.08f, x3, y3);
-        p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND);
-        p.setColor(Color.argb(220, 255, 255, 255)); p.setStrokeWidth(11f); c.drawPath(route, p);
-        p.setColor(Color.rgb(254, 229, 0)); p.setStrokeWidth(6f); c.drawPath(route, p);
-        p.setStyle(Paint.Style.FILL);
-        String[] labels = {text(prefs, KEY_SCENE_FROM, "무극"), text(prefs, KEY_SCENE_MID, "성본"), text(prefs, KEY_SCENE_TO, "대소")};
-        float[] xs = {x1, x2, x3}, ys = {y1, y2, y3};
-        p.setTextAlign(Paint.Align.CENTER); p.setFakeBoldText(true); p.setTextSize(Math.max(20f, h * .075f));
-        for (int i = 0; i < 3; i++) {
-            p.setColor(Color.WHITE); c.drawCircle(xs[i], ys[i], 10f, p);
-            p.setColor(Color.rgb(11, 22, 34)); c.drawCircle(xs[i], ys[i], 4.5f, p);
-            p.setColor(Color.WHITE);
-            c.drawText(labels[i], xs[i], Math.min(h - 8, ys[i] + h * .13f), p);
-        }
-
+        // Progress bar tipis ala Sailfish + titik halte.
         long departAt = prefs.getLong(KEY_DEPART_AT, 0L), arriveAt = prefs.getLong(KEY_ARRIVE_AT, 0L);
         float progress = prefs.getFloat(KEY_SCENE_PROGRESS, 0f);
         long now = System.currentTimeMillis();
-        if (departAt > 0 && arriveAt > departAt) {
-            progress = Math.max(0f, Math.min(1f, (now - departAt) / (float) (arriveAt - departAt)));
-        }
-        float bx = (1-progress)*(1-progress)*x1 + 2*(1-progress)*progress*x2 + progress*progress*x3;
-        float by = (1-progress)*(1-progress)*y1 + 2*(1-progress)*progress*(y2-h*.08f) + progress*progress*y3;
-        drawBus(c, bx, by - h*.10f, Math.max(48f, w*.085f));
-        p.setTextAlign(Paint.Align.LEFT); p.setTextSize(Math.max(17f, h*.058f)); p.setColor(Color.WHITE);
-        String weather = weatherText(prefs, code);
-        c.drawText(weather, 16, h - 14, p);
-        return bitmap;
-    }
-
-    private static void drawBus(Canvas c, float cx, float cy, float width) {
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        float height = width * .72f;
-        p.setColor(Color.argb(90, 254, 229, 0));
-        c.drawCircle(cx, cy, width*.72f, p);
-        p.setColor(Color.rgb(254, 229, 0));
-        c.drawRoundRect(new RectF(cx-width/2, cy-height/2, cx+width/2, cy+height/2), 12, 12, p);
-        p.setColor(Color.rgb(11, 22, 34));
-        c.drawRoundRect(new RectF(cx-width*.38f, cy-height*.34f, cx+width*.38f, cy-height*.02f), 7, 7, p);
-        p.setStrokeWidth(4f); p.setStyle(Paint.Style.STROKE);
-        c.drawLine(cx-width/2, cy+height*.12f, cx+width/2, cy+height*.12f, p);
+        if (departAt > 0 && arriveAt > departAt) progress = Math.max(0f, Math.min(1f, (now-departAt)/(float)(arriveAt-departAt)));
+        float x1 = w*.07f, x3 = w*.93f, y = h*.88f;
+        p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(3f);
+        p.setColor(Color.argb(90, 255, 255, 255)); c.drawLine(x1, y, x3, y, p);
+        p.setColor(Color.argb(230, 53, 208, 186)); c.drawLine(x1, y, x1 + (x3-x1)*progress, y, p);
         p.setStyle(Paint.Style.FILL);
-        c.drawCircle(cx-width*.28f, cy+height*.28f, 4.5f, p);
-        c.drawCircle(cx+width*.28f, cy+height*.28f, 4.5f, p);
-        c.drawCircle(cx-width*.28f, cy+height*.52f, width*.10f, p);
-        c.drawCircle(cx+width*.28f, cy+height*.52f, width*.10f, p);
+        String[] labels = {text(prefs, KEY_SCENE_FROM, "무극"), text(prefs, KEY_SCENE_MID, "성본"), text(prefs, KEY_SCENE_TO, "대소")};
+        float[] xs = {x1, w*.5f, x3};
+        p.setTextAlign(Paint.Align.CENTER); p.setFakeBoldText(true); p.setTextSize(Math.max(11f, h*.065f));
+        for (int i=0;i<3;i++) {
+            p.setColor(Color.argb(235,255,255,255)); c.drawCircle(xs[i], y, 4f, p);
+            p.setColor(Color.argb(190,220,235,248)); c.drawText(labels[i], xs[i], Math.min(h-3, y+h*.105f), p);
+        }
+        p.setTextAlign(Paint.Align.LEFT); p.setFakeBoldText(false); p.setTextSize(Math.max(11f, h*.06f));
+        p.setColor(Color.argb(175, 215, 232, 248));
+        c.drawText(weatherText(prefs, code), 12, Math.max(14, h*.1f), p);
+        return bitmap;
     }
 
     private static String weatherText(SharedPreferences prefs, int code) {
