@@ -1,4 +1,4 @@
-/* Eumseong Bus Radar v3.1 — satu sistem cuaca live Open-Meteo.
+/* Eumseong Bus Radar v3.2 — satu sistem cuaca live Open-Meteo.
    GPS pengguna, fallback Eumseong. Refresh ±10 menit, saat kembali
    terlihat bila basi, dan saat online kembali. Tanpa pohon/bukit/karakter. */
 (function () {
@@ -152,10 +152,14 @@
       71:"salju ringan",73:"salju",75:"salju lebat",80:"hujan sesaat",81:"hujan sesaat",82:"hujan lebat",
       85:"salju sesaat",86:"salju lebat",95:"badai petir",96:"badai petir",99:"badai petir"};
     var time = state.at ? new Date(state.at).toLocaleTimeString("id-ID", {hour:"2-digit",minute:"2-digit"}) : "--:--";
-    el.textContent = (state.temp == null ? "" : Math.round(state.temp) + "°C ") +
-      (names[state.code] || "cuaca") + " · " + state.label + " · " +
-      (state.live ? "live " + time : "cache " + time + ", belum live");
-    el.title = "Ketuk untuk memperbarui cuaca";
+    el.textContent = state.at
+      ? (state.temp == null ? "" : Math.round(state.temp) + "°C ") +
+        (names[state.code] || "cuaca") + " · " + state.label + " · " +
+        (state.live ? "live " + time : "cache " + time + ", belum live")
+      : "Cuaca belum termuat";
+    el.title = state.live ? "Cuaca live. Ketuk untuk memperbarui." : "Cuaca cache, belum live. Ketuk untuk memperbarui.";
+    el.classList.toggle("weather-live", Boolean(state.live));
+    el.classList.toggle("weather-cache", !state.live);
   }
   function apply(data, lat, lon, place) {
     var c = data.current || {}, d = data.daily || {};

@@ -69,7 +69,7 @@
     }
 
     const STORAGE_KEY = "eumseong_bus_radar_v27";
-    const APP_VERSION = "3.1";
+    const APP_VERSION = "3.2";
     let HOLIDAYS = new Set();
     function esc(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"’"}[c])); }
     function isHolidayDate(d){
@@ -110,7 +110,8 @@
         autoArmNext: false,
         autoCleanAlarm: true,
         autoWeekendWarn: true,
-        peakDelayAdvisor: true
+        peakDelayAdvisor: true,
+        widgetTimeMode: "origin"
       }
     };
 
@@ -134,6 +135,7 @@
           tripNote: typeof parsed.tripNote === "string" ? parsed.tripNote : ""
         });
         if (!state.alarms) state.alarms = {};
+        if (!["origin", "anchor"].includes(state.settings.widgetTimeMode)) state.settings.widgetTimeMode = "origin";
         const simDay = state.simSetDay || "";
         const todayKey = new Date().toDateString();
         if ((state.simOffsetMinutes || 0) !== 0 && simDay !== todayKey) {
@@ -405,7 +407,19 @@
         el.className = "bus-delta " + (delta.status === "passed" ? "delta-passed" : delta.status === "now" ? "delta-now" : delta.status === "soon" ? "delta-soon" : "");
       }
       row.classList.toggle("passed", delta.status === "passed");
+      row.classList.toggle("soon", delta.status === "soon");
+      row.classList.toggle("now", delta.status === "now");
       row.classList.toggle("alarm-armed", Boolean(state.alarms[bus.id]));
+      const statusEl = row.querySelector(".bus-status-tag");
+      if (statusEl) {
+        const statusText = row.classList.contains("next-up") ? "Berikutnya"
+          : delta.status === "passed" ? "Sudah lewat"
+          : delta.status === "now" ? "Sekarang"
+          : delta.status === "soon" ? "Segera"
+          : state.alarms[bus.id] ? "Alarm aktif" : "Terjadwal";
+        statusEl.textContent = statusText;
+        statusEl.className = "bus-status-tag status-" + (row.classList.contains("next-up") ? "next" : delta.status);
+      }
     }
     function updateVisibleCountdowns(effDate) {
       document.querySelectorAll(".bus-item[data-bus-id]").forEach(row => updateRowCountdown(row, effDate));
@@ -451,7 +465,7 @@
       const isSaved = state.savedIds.includes(bus.id);
       const day = effDate.getDay(), isWeekend = day === 0 || day === 6 || isHolidayDate(effDate);
       const row = document.createElement("div");
-      row.className = ["bus-item", delta.status === "passed" ? "passed" : "", isNextUp ? "next-up" : "", state.alarms[bus.id] ? "alarm-armed" : ""].filter(Boolean).join(" ");
+      row.className = ["bus-item", delta.status === "passed" ? "passed" : "", delta.status === "soon" ? "soon" : "", delta.status === "now" ? "now" : "", isNextUp ? "next-up" : "", state.alarms[bus.id] ? "alarm-armed" : ""].filter(Boolean).join(" ");
       row.dataset.busId = bus.id;
       row.onclick = () => openBusDetailSheet(bus.id);
       const deltaClass = delta.status === "passed" ? "delta-passed" : (delta.status === "now" ? "delta-now" : (delta.status === "soon" ? "delta-soon" : ""));
@@ -462,9 +476,9 @@
             : `<span class="tag-badge" style="background:rgba(14,165,104,0.13);color:var(--accent-green);">Aktif</span>`)
         : "";
       const peakTag = pkMin > 0 ? `<span class="tag-badge tag-peak">+${pkMin}m</span>` : "";
-      const ancTag = (state.countdownAnchor && state.countdownAnchor !== "SEONGBON" && effTimeStr !== bus.time) ? `<br><span style="color:var(--accent-blue);font-weight:700;">Acuan ~${effTimeStr}</span>` : "";
+      const ancTag = effTimeStr !== bus.time ? `<br><span class="bus-anchor-time">Tiba ${esc(anchorDisplayName())} ±${effTimeStr}</span>` : "";
       row.innerHTML = `
-        <div class="bus-time-col"><span class="bus-badge-pill ${getBusBadgeClass(bus)}">${esc(bus.busNo || "버스")}</span><div class="bus-time">${bus.time}</div><div class="bus-delta ${deltaClass}">${delta.label}</div></div>
+        <div class="bus-time-col"><span class="bus-badge-pill ${getBusBadgeClass(bus)}">${esc(bus.busNo || "버스")}</span><div class="bus-time">${bus.time}</div><div class="bus-delta ${deltaClass}">${delta.label}</div><span class="bus-status-tag status-${isNextUp ? "next" : delta.status}">${isNextUp ? "Berikutnya" : delta.status === "passed" ? "Sudah lewat" : delta.status === "now" ? "Sekarang" : delta.status === "soon" ? "Segera" : state.alarms[bus.id] ? "Alarm aktif" : "Terjadwal"}</span></div>
         <div class="bus-route-col"><div class="bus-route-main">${esc(formatRouteChain(bus.origin, bus.stops))}</div><div class="bus-route-sub">${esc(bus.note)}${ancTag}</div>${etaLine ? `<div class="tag-eta">${etaLine}</div>` : ""}</div>
         <div class="bus-right-col">${peakTag}${weekendTag}<button class="star-btn" title="Simpan ke favorit" onclick="toggleSaved('${bus.id}', event)">${isSaved ? SVG_ICONS.starFilled : SVG_ICONS.starOutline}</button></div>
       `;
@@ -692,34 +706,99 @@ if (curDx > 52) {
     let lastWidgetSig = "";
     // Teruskan bus berikutnya ke widget Android lewat jembatan native.
     // Hanya dikirim bila isinya berubah, bukan tiap detik.
-    function pushWidgetData(nextBus, effDate) {
+    const PLACE_DISPLAY_NAMES = {
+      "대소": "Daeso", "성본": "Seongbon", "무극": "Mugeuk", "진천": "Jincheon",
+      "광혜원": "Gwanghyewon", "광혜": "Gwanghyewon", "음성": "Eumseong",
+      "감곡": "Gamgok", "삼성": "Samseong", "생극": "Saenggeuk", "맹동": "Maengdong",
+      "혁신": "Hyeoksin", "덕산": "Deoksan", "이월": "Iwol", "백곡": "Baekgok",
+      "초평": "Chopyeong", "증평": "Jeungpyeong", "보천": "Bocheon", "청주": "Cheongju",
+      "충주": "Chungju", "서울남부": "Seoul Nambu", "수원": "Suwon", "안산": "Ansan",
+      "인천공항": "Incheon Airport"
+    };
+    function placeDisplayName(value) {
+      const raw = String(value || "").trim();
+      return PLACE_DISPLAY_NAMES[raw] || raw;
+    }
+    function anchorDisplayName() {
+      const anc = state.countdownAnchor || "SEONGBON";
+      return anc === "MUGEUK" ? "Mugeuk" : (anc === "DAESO" ? "Daeso" : "Seongbon");
+    }
+    function busWidgetTimes(bus, effDate) {
+      const originName = placeDisplayName(bus.origin);
+      const anchorName = anchorDisplayName();
+      const departTime = bus.time;
+      const arriveTime = getEffectiveBusTimeStr(bus);
+      const mode = state.settings.widgetTimeMode === "anchor" ? "anchor" : "origin";
+      const atMillis = (hhmm) => {
+        const d = new Date(effDate);
+        d.setHours(Number(hhmm.slice(0, 2)), Number(hhmm.slice(3, 5)), 0, 0);
+        return d.getTime() - (Number(state.simOffsetMinutes) || 0) * 60000;
+      };
+      const departAt = atMillis(departTime);
+      const arriveAt = atMillis(arriveTime);
+      const primaryIsAnchor = mode === "anchor";
+      return {
+        mode, originName, anchorName, departTime, arriveTime, departAt, arriveAt,
+        departLabel: `Berangkat ${originName}`,
+        arriveLabel: `Tiba ${anchorName}`,
+        primaryLabel: primaryIsAnchor ? `Tiba ${anchorName}` : `Berangkat ${originName}`,
+        primaryTime: primaryIsAnchor ? `±${arriveTime}` : departTime,
+        secondaryLabel: primaryIsAnchor ? `Berangkat ${originName}` : `Tiba ${anchorName}`,
+        secondaryTime: primaryIsAnchor ? departTime : `±${arriveTime}`,
+        countdownLabel: primaryIsAnchor ? `Menuju tiba ${anchorName}` : `Menuju berangkat ${originName}`,
+        countdownAt: primaryIsAnchor ? arriveAt : departAt
+      };
+    }
+    function pushWidgetData(nextBus, effDate, upcomingList = []) {
       try {
-        if (!window.AndroidBridge || !AndroidBridge.updateWidget) return;
-        let route, busNo = "", timeText = "--:--", departAt = 0, alarmText = "";
+        if (!window.AndroidBridge || !AndroidBridge.updateWidgetData) return;
+        let payload;
         if (!nextBus) {
-          route = "Tidak ada bus tersisa hari ini";
+          payload = {
+            hasData: true, empty: true, mode: state.settings.widgetTimeMode || "origin",
+            route: "Tidak ada bus tersisa hari ini", busNo: "",
+            originName: "", anchorName: anchorDisplayName(),
+            departLabel: "Berangkat asal", departTime: "--:--",
+            arriveLabel: `Tiba ${anchorDisplayName()}`, arriveTime: "±--:--",
+            primaryLabel: "Jadwal hari ini", primaryTime: "Habis",
+            secondaryLabel: "Bus berikutnya", secondaryTime: "Buka aplikasi",
+            countdownLabel: "Tidak ada hitung mundur", countdownAt: 0,
+            departAt: 0, arriveAt: 0, alarmText: "Alarm: tidak ada bus tersisa",
+            upcoming: [], updatedAt: Date.now()
+          };
         } else {
-          const effStr = getEffectiveBusTimeStr(nextBus);
-          route = formatRouteChain(nextBus.origin, nextBus.stops);
-          busNo = nextBus.busNo || "";
-          timeText = effStr;
-          const dep = new Date(effDate);
-          dep.setHours(Number(effStr.slice(0, 2)), Number(effStr.slice(3, 5)), 0, 0);
-          // Kembalikan dari jam simulasi ke jam nyata perangkat.
-          departAt = dep.getTime() - (Number(state.simOffsetMinutes) || 0) * 60000;
+          const times = busWidgetTimes(nextBus, effDate);
           const alarm = state.alarms[nextBus.id];
-          alarmText = alarm
-            ? `Alarm aktif ${Number(alarm.leadMin) || Number(state.settings.leadMinutes) || 10} menit sebelum bus`
-            : "Alarm: tidak aktif untuk bus ini";
+          const upcoming = (upcomingList.length ? upcomingList : [nextBus]).slice(0, 3).map(bus => {
+            const t = busWidgetTimes(bus, effDate);
+            return {
+              busNo: bus.busNo || "", route: formatRouteChain(bus.origin, bus.stops),
+              departLabel: t.departLabel, departTime: t.departTime,
+              arriveLabel: t.arriveLabel, arriveTime: `±${t.arriveTime}`,
+              primaryLabel: t.primaryLabel, primaryTime: t.primaryTime,
+              alarm: Boolean(state.alarms[bus.id])
+            };
+          });
+          payload = Object.assign({
+            hasData: true, empty: false,
+            route: formatRouteChain(nextBus.origin, nextBus.stops),
+            busNo: nextBus.busNo || "",
+            alarmText: alarm
+              ? `Alarm aktif ${Number(alarm.leadMin) || Number(state.settings.leadMinutes) || 10} menit sebelum bus`
+              : "Alarm: tidak aktif untuk bus ini",
+            upcoming, updatedAt: Date.now()
+          }, times);
         }
-        const sig = [route, busNo, timeText, departAt, alarmText].join("|");
+        const sigPayload = Object.assign({}, payload);
+        delete sigPayload.updatedAt;
+        const sig = JSON.stringify(sigPayload);
         if (sig === lastWidgetSig) return;
         lastWidgetSig = sig;
-        AndroidBridge.updateWidget(route, busNo, timeText, departAt, alarmText);
+        AndroidBridge.updateWidgetData(JSON.stringify(payload));
       } catch (e) {}
     }
 
-    function updateBentoHero(nextBus, effDate) {
+    function updateBentoHero(nextBus, effDate, upcomingList = []) {
       latestNextBusRef = nextBus || null;
       const heroCard = document.getElementById("bentoHeroCard");
       const noEl = document.getElementById("bentoHeroBusNo");
@@ -734,8 +813,21 @@ if (curDx > 52) {
 
       if (!tEl || !cdEl || !rtEl || !sbEl) return;
 
-      pushWidgetData(nextBus, effDate);
+      pushWidgetData(nextBus, effDate, upcomingList);
+      const departLabelEl = document.getElementById("heroDepartLabel");
+      const departTimeEl = document.getElementById("heroDepartTime");
+      const arriveLabelEl = document.getElementById("heroArriveLabel");
+      const arriveTimeEl = document.getElementById("heroArriveTime");
+      const alarmStatusEl = document.getElementById("heroAlarmStatus");
       if (!nextBus) {
+        if (departLabelEl) departLabelEl.textContent = "Berangkat asal";
+        if (departTimeEl) departTimeEl.textContent = "--:--";
+        if (arriveLabelEl) arriveLabelEl.textContent = `Tiba ${anchorDisplayName()}`;
+        if (arriveTimeEl) arriveTimeEl.textContent = "±--:--";
+        if (alarmStatusEl) {
+          alarmStatusEl.textContent = "Jadwal hari ini habis · cek bus besok di aplikasi";
+          alarmStatusEl.className = "hero-alarm-status is-empty";
+        }
         if (noEl) noEl.textContent = "SELESAI";
         tEl.textContent = "--:--";
         cdEl.textContent = "Habis";
@@ -749,9 +841,21 @@ if (curDx > 52) {
       const effStr = getEffectiveBusTimeStr(nextBus);
       const d = getDeltaInfo(effStr, effDate);
       const eta = computeIntermediateEta(nextBus);
+      const times = busWidgetTimes(nextBus, effDate);
+      if (departLabelEl) departLabelEl.textContent = times.departLabel;
+      if (departTimeEl) departTimeEl.textContent = times.departTime;
+      if (arriveLabelEl) arriveLabelEl.textContent = times.arriveLabel;
+      if (arriveTimeEl) arriveTimeEl.textContent = `±${times.arriveTime}`;
+      if (alarmStatusEl) {
+        const alarm = state.alarms[nextBus.id];
+        alarmStatusEl.textContent = alarm
+          ? `Alarm aktif ${Number(alarm.leadMin) || Number(state.settings.leadMinutes) || 10} menit sebelum bus`
+          : "Alarm belum aktif";
+        alarmStatusEl.className = "hero-alarm-status" + (alarm ? " is-active" : "");
+      }
       if (noEl) noEl.textContent = nextBus.busNo || "시내버스";
       tEl.textContent = nextBus.time;
-      cdEl.textContent = (effStr !== nextBus.time) ? `${d.label} · ~${effStr}` : d.label;
+      cdEl.textContent = (effStr !== nextBus.time) ? `${d.label} · tiba ${times.anchorName} ±${effStr}` : d.label;
       rtEl.textContent = `${formatRouteChain(nextBus.origin, nextBus.stops)}`;
       sbEl.textContent = eta ? `${eta} · Ketuk detail` : `${nextBus.note} · Ketuk detail`;
 
@@ -819,7 +923,7 @@ if (curDx > 52) {
 
       const scrubbedDate = new Date(effDate.getTime() + routeScrubMinutes * 60000);
       updateSlide1NearestBus(nextBus, scrubbedDate, backupBus);
-      updateBentoHero(nextBus, scrubbedDate);
+      updateBentoHero(nextBus, scrubbedDate, upcomingList);
       updateLiveSecondsBadge(nextBus, scrubbedDate);
 
       if (countBadge) countBadge.textContent = `${upcomingList.length} tersisa`;
@@ -1216,11 +1320,11 @@ if (curDx > 52) {
           fill = "#fee500"; txtCol = "#0b1622"; strokeCol = "#f59e0b";
         }
         const shortName = h.name.split(" ")[0];
-        const w = Math.max(36, shortName.length * 10 + 12);
+        const w = Math.max(42, shortName.length * 11 + 14);
         return `
           <g class="topo-node-btn" onclick="onRegionalNodeTap('${h.id}')">
-            <rect x="${pt[0] - w / 2}" y="${pt[1] - 11}" width="${w}" height="22" rx="8" fill="${fill}" stroke="${strokeCol}" stroke-width="1.5" />
-            <text x="${pt[0]}" y="${pt[1] + 3.5}" text-anchor="middle" fill="${txtCol}" font-size="9.5" font-weight="900">${shortName}</text>
+            <rect x="${pt[0] - w / 2}" y="${pt[1] - 13}" width="${w}" height="26" rx="9" fill="${fill}" stroke="${strokeCol}" stroke-width="1.5" />
+            <text x="${pt[0]}" y="${pt[1] + 4}" text-anchor="middle" fill="${txtCol}" font-size="11.5" font-weight="900">${shortName}</text>
           </g>
         `;
       }).join("");
@@ -1273,30 +1377,30 @@ if (curDx > 52) {
         const bg = active ? "var(--accent-blue)" : "var(--glass-bg-strong)";
         const fg = active ? "#ffffff" : "var(--text-main)";
         const bd = active ? "transparent" : "var(--line-subtle)";
-        return `<button type="button" onclick="selectTopologyHub('${h.id}')" style="border:1px solid ${bd};background:${bg};color:${fg};border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer;">${h.name}</button>`;
+        return `<button type="button" class="network-hub-chip${active ? " active" : ""}" title="${esc(h.name)}" aria-label="${esc(h.name)}" onclick="selectTopologyHub('${h.id}')" style="border-color:${bd};background:${bg};color:${fg};">${esc(h.name.split(" ")[0])}</button>`;
       }).join("");
 
       const activeHub = BUS_NETWORK_TOPOLOGY.hubs.find(h => h.id === selectedTopologyHubId) || BUS_NETWORK_TOPOLOGY.hubs[0];
       const connBadges = activeHub.connects.map(c =>
-        `<button type="button" onclick="searchTopologyStop('${c}')" style="border:1px solid rgba(29,110,242,0.3);background:rgba(29,110,242,0.1);color:var(--accent-blue);border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:800;cursor:pointer;">→ ${c}</button>`
+        `<button type="button" class="network-connect-btn" onclick="searchTopologyStop('${c}')">→ ${c}</button>`
       ).join(" ");
 
       detailEl.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
-          <strong style="font-size:12.5px;">${activeHub.name} <span style="font-size:10.5px;font-weight:700;color:var(--text-muted);">(${activeHub.zone})</span></strong>
-          <button type="button" onclick="searchTopologyStop('${activeHub.name.split(" ")[0]}')" class="btn-secondary" style="padding:3px 9px;font-size:10.5px;">Cari Jadwal</button>
+        <div class="network-detail-head">
+          <strong class="network-detail-title">${activeHub.name} <span>(${activeHub.zone})</span></strong>
+          <button type="button" onclick="searchTopologyStop('${activeHub.name.split(" ")[0]}')" class="btn-secondary network-search-btn">Cari Jadwal</button>
         </div>
-        <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">${activeHub.desc}</div>
-        <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
-          <span style="font-size:10.5px;font-weight:700;color:var(--text-muted);">Terhubung ke:</span>
+        <div class="network-detail-desc">${activeHub.desc}</div>
+        <div class="network-connect-row">
+          <span class="network-connect-label">Terhubung ke:</span>
           ${connBadges}
         </div>
       `;
 
       corrEl.innerHTML = BUS_NETWORK_TOPOLOGY.corridors.map(c => `
-        <div style="padding:7px 10px;border-radius:12px;background:var(--glass-bg-strong);border:1px solid var(--line-subtle);font-size:11px;">
-          <div style="font-weight:800;color:var(--accent-blue);margin-bottom:2px;">${c.code} · ${c.title}</div>
-          <div style="color:var(--text-main);line-height:1.35;">${esc(c.stops)}</div>
+        <div class="network-corridor-card">
+          <div class="network-corridor-title">${c.code} · ${c.title}</div>
+          <div class="network-corridor-stops">${esc(c.stops)}</div>
         </div>
       `).join("");
     }
@@ -1459,7 +1563,8 @@ if (curDx > 52) {
           const busesNow = getCorridorBuses();
           const nextNow = busesNow.find(b => getDeltaInfo(getEffectiveBusTimeStr(b), effDate).diff >= 0) || null;
           updateSlide1NearestBus(nextNow, effDate, busesNow[busesNow.indexOf(nextNow) + 1] || null);
-          updateBentoHero(nextNow, effDate);
+          const nextIndex = busesNow.indexOf(nextNow);
+          updateBentoHero(nextNow, effDate, nextIndex >= 0 ? busesNow.slice(nextIndex, nextIndex + 3) : []);
           updateLiveSecondsBadge(nextNow, effDate);
           updateLeaveByAndRecovery(busesNow, nextNow, effDate);
         }
@@ -1495,13 +1600,16 @@ if (curDx > 52) {
     function updateSettings() {
       const leadEl = document.getElementById("leadMinutesInput"), walkEl = document.getElementById("walkBufferInput"),
         autoArmEl = document.getElementById("autoArmNextToggle"), autoCleanEl = document.getElementById("autoCleanAlarmToggle"),
-        autoWkndEl = document.getElementById("autoWeekendWarnToggle"), peakEl = document.getElementById("peakDelayToggle");
+        autoWkndEl = document.getElementById("autoWeekendWarnToggle"), peakEl = document.getElementById("peakDelayToggle"),
+        widgetModeEl = document.getElementById("widgetTimeModeSelect");
       if (leadEl) state.settings.leadMinutes = Math.max(1, Math.min(60, Number(leadEl.value) || 10));
       if (walkEl) state.settings.walkBuffer = Math.max(0, Math.min(45, Number(walkEl.value) || 5));
       if (autoArmEl) state.settings.autoArmNext = Boolean(autoArmEl.checked);
       if (autoCleanEl) state.settings.autoCleanAlarm = Boolean(autoCleanEl.checked);
       if (autoWkndEl) state.settings.autoWeekendWarn = Boolean(autoWkndEl.checked);
       if (peakEl) state.settings.peakDelayAdvisor = Boolean(peakEl.checked);
+      if (widgetModeEl) state.settings.widgetTimeMode = widgetModeEl.value === "anchor" ? "anchor" : "origin";
+      lastWidgetSig = "";
       saveState(); renderAll();
     }
     function hydrateUI() {
@@ -1513,13 +1621,14 @@ if (curDx > 52) {
       document.querySelectorAll(".anchor-btn").forEach(b => b.classList.toggle("active", b.dataset.anchor === anc));
       const ancLbl = document.getElementById("anchorLabel");
       if (ancLbl) ancLbl.textContent = anc === "MUGEUK" ? "무극터미널" : (anc === "DAESO" ? "대소터미널" : "성본 (GS25)");
-      const leadEl = document.getElementById("leadMinutesInput"), walkEl = document.getElementById("walkBufferInput"), autoArmEl = document.getElementById("autoArmNextToggle"), autoCleanEl = document.getElementById("autoCleanAlarmToggle"), autoWkndEl = document.getElementById("autoWeekendWarnToggle"), peakEl = document.getElementById("peakDelayToggle"), noteInput = document.getElementById("tripNoteInput");
+      const leadEl = document.getElementById("leadMinutesInput"), walkEl = document.getElementById("walkBufferInput"), autoArmEl = document.getElementById("autoArmNextToggle"), autoCleanEl = document.getElementById("autoCleanAlarmToggle"), autoWkndEl = document.getElementById("autoWeekendWarnToggle"), peakEl = document.getElementById("peakDelayToggle"), widgetModeEl = document.getElementById("widgetTimeModeSelect"), noteInput = document.getElementById("tripNoteInput");
       if (leadEl) leadEl.value = String(state.settings.leadMinutes);
       if (walkEl) walkEl.value = String(state.settings.walkBuffer);
       if (autoArmEl) autoArmEl.checked = Boolean(state.settings.autoArmNext);
       if (autoCleanEl) autoCleanEl.checked = Boolean(state.settings.autoCleanAlarm);
       if (autoWkndEl) autoWkndEl.checked = Boolean(state.settings.autoWeekendWarn);
       if (peakEl) peakEl.checked = Boolean(state.settings.peakDelayAdvisor);
+      if (widgetModeEl) widgetModeEl.value = state.settings.widgetTimeMode === "anchor" ? "anchor" : "origin";
       if (noteInput) noteInput.value = state.tripNote || "";
     }
 

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:background="@drawable/widget_bg"
+    android:orientation="vertical" android:padding="12dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="BUS BERIKUTNYA" android:textColor="#35D0BA" android:textSize="10sp"
+        android:textStyle="bold" />
+    <TextView android:id="@+id/widget_compact_route" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="3dp" android:ellipsize="end"
+        android:maxLines="2" android:text="Buka Eumseong Bus Radar" android:textColor="#FFFFFF"
+        android:textSize="13sp" android:textStyle="bold" />
+    <TextView android:id="@+id/widget_compact_primary_label" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="6dp" android:ellipsize="end"
+        android:maxLines="1" android:text="Berangkat asal" android:textColor="#9FB0C5"
+        android:textSize="11sp" android:textStyle="bold" />
+    <TextView android:id="@+id/widget_compact_primary_time" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:text="--:--" android:textColor="#FEE500"
+        android:textSize="30sp" android:textStyle="bold" />
+    <TextView android:id="@+id/widget_compact_secondary" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1"
+        android:text="Tiba acuan ±--:--" android:textColor="#FFFFFF" android:textSize="12sp"
+        android:textStyle="bold" />
+    <TextView android:id="@+id/widget_compact_countdown_label" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="5dp" android:ellipsize="end"
+        android:maxLines="1" android:text="Hitung mundur" android:textColor="#9FB0C5"
+        android:textSize="11sp" android:textStyle="bold" />
+    <Chronometer android:id="@+id/widget_compact_countdown" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:countDown="true" android:format="dalam %s"
+        android:textColor="#35D0BA" android:textSize="17sp" android:textStyle="bold" />
+    <TextView android:id="@+id/widget_compact_alarm" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1"
+        android:textColor="#CBD5E1" android:textSize="11sp" />
+    <TextView android:id="@+id/widget_compact_hint" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2"
+        android:text="Ketuk untuk membuka aplikasi." android:textColor="#9FB0C5" android:textSize="10sp" />
+</LinearLayout>

@@ -10,6 +10,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -22,6 +23,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.Window;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -35,6 +37,9 @@ import android.widget.Toast;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /**
  * Eumseong Bus Radar - offline WebView wrapper around assets/index.html.
@@ -73,7 +78,7 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setSupportMultipleWindows(true);
-        settings.setUserAgentString(settings.getUserAgentString() + " EumseongBusRadarApp/3.1");
+        settings.setUserAgentString(settings.getUserAgentString() + " EumseongBusRadarApp/3.2");
         settings.setGeolocationEnabled(true);
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 2001);
@@ -92,6 +97,12 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 return handleUrl(Uri.parse(url));
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                enterFullscreen();
             }
         });
 
@@ -350,25 +361,111 @@ public class MainActivity extends Activity {
         }
 
         /**
-         * Teruskan bus berikutnya ke widget layar utama. Dipanggil JS
-         * setiap bus berikutnya/alarm berubah dan aplikasi dibuka.
+         * Teruskan data bus berikutnya ke semua varian widget.
+         * Payload JSON dari JS memuat jam berangkat asal, jam tiba
+         * acuan, pilihan acuan utama, alarm, dan tiga bus berikutnya.
          */
+        @JavascriptInterface
+        public void updateWidgetData(String json) {
+            try {
+                JSONObject data = new JSONObject(json == null ? "{}" : json);
+                StringBuilder upcoming = new StringBuilder();
+                JSONArray rows = data.optJSONArray("upcoming");
+                if (rows != null) {
+                    for (int i = 0; i < Math.min(3, rows.length()); i++) {
+                        JSONObject row = rows.optJSONObject(i);
+                        if (row == null) continue;
+                        if (upcoming.length() > 0) upcoming.append('\n');
+                        String busNo = row.optString("busNo", "");
+                        if (!busNo.isEmpty()) upcoming.append(busNo).append(" · ");
+                        upcoming.append(row.optString("departLabel", "Berangkat asal"))
+                                .append(' ').append(row.optString("departTime", "--:--"))
+                                .append("  →  ")
+                                .append(row.optString("arriveLabel", "Tiba acuan"))
+                                .append(' ').append(row.optString("arriveTime", "±--:--"));
+                        String route = row.optString("route", "");
+                        if (!route.isEmpty()) upcoming.append('\n').append(route);
+                        if (row.optBoolean("alarm", false)) upcoming.append(" · Alarm aktif");
+                    }
+                }
+                SharedPreferences prefs = getSharedPreferences(
+                        BusWidgetProviderBase.PREFS, Context.MODE_PRIVATE);
+                prefs.edit()
+                        .putBoolean(BusWidgetProviderBase.KEY_HAS_DATA,
+                                data.optBoolean("hasData", true))
+                        .putBoolean(BusWidgetProviderBase.KEY_EMPTY,
+                                data.optBoolean("empty", false))
+                        .putString(BusWidgetProviderBase.KEY_MODE,
+                                data.optString("mode", "origin"))
+                        .putString(BusWidgetProviderBase.KEY_ROUTE,
+                                data.optString("route", ""))
+                        .putString(BusWidgetProviderBase.KEY_BUS_NO,
+                                data.optString("busNo", ""))
+                        .putString(BusWidgetProviderBase.KEY_ORIGIN_NAME,
+                                data.optString("originName", ""))
+                        .putString(BusWidgetProviderBase.KEY_ANCHOR_NAME,
+                                data.optString("anchorName", ""))
+                        .putString(BusWidgetProviderBase.KEY_DEPART_LABEL,
+                                data.optString("departLabel", "Berangkat asal"))
+                        .putString(BusWidgetProviderBase.KEY_DEPART_TIME,
+                                data.optString("departTime", "--:--"))
+                        .putString(BusWidgetProviderBase.KEY_ARRIVE_LABEL,
+                                data.optString("arriveLabel", "Tiba acuan"))
+                        .putString(BusWidgetProviderBase.KEY_ARRIVE_TIME,
+                                data.optString("arriveTime", "±--:--"))
+                        .putString(BusWidgetProviderBase.KEY_PRIMARY_LABEL,
+                                data.optString("primaryLabel", "Berangkat asal"))
+                        .putString(BusWidgetProviderBase.KEY_PRIMARY_TIME,
+                                data.optString("primaryTime", "--:--"))
+                        .putString(BusWidgetProviderBase.KEY_SECONDARY_LABEL,
+                                data.optString("secondaryLabel", "Tiba acuan"))
+                        .putString(BusWidgetProviderBase.KEY_SECONDARY_TIME,
+                                data.optString("secondaryTime", "±--:--"))
+                        .putString(BusWidgetProviderBase.KEY_COUNTDOWN_LABEL,
+                                data.optString("countdownLabel", "Menuju berangkat"))
+                        .putLong(BusWidgetProviderBase.KEY_COUNTDOWN_AT,
+                                data.optLong("countdownAt", 0L))
+                        .putLong(BusWidgetProviderBase.KEY_DEPART_AT,
+                                data.optLong("departAt", 0L))
+                        .putLong(BusWidgetProviderBase.KEY_ARRIVE_AT,
+                                data.optLong("arriveAt", 0L))
+                        .putString(BusWidgetProviderBase.KEY_ALARM,
+                                data.optString("alarmText", ""))
+                        .putString(BusWidgetProviderBase.KEY_UPCOMING,
+                                upcoming.toString())
+                        .putLong(BusWidgetProviderBase.KEY_UPDATED_AT,
+                                data.optLong("updatedAt", System.currentTimeMillis()))
+                        .apply();
+                BusWidgetProviderBase.updateAll(MainActivity.this);
+            } catch (Exception ignored) {
+                // Payload widget rusak tidak boleh mengganggu aplikasi utama.
+            }
+        }
+
+        /** Kompatibilitas jembatan lama; data baru memakai updateWidgetData. */
         @JavascriptInterface
         public void updateWidget(String route, String busNo, String timeText,
                                  long departAtMillis, String alarmText) {
-            SharedPreferences prefs = getSharedPreferences(
-                    NextBusWidgetProvider.PREFS, Context.MODE_PRIVATE);
-            prefs.edit()
-                    .putBoolean(NextBusWidgetProvider.KEY_HAS_DATA, true)
-                    .putString(NextBusWidgetProvider.KEY_ROUTE, route == null ? "" : route)
-                    .putString(NextBusWidgetProvider.KEY_BUS_NO, busNo == null ? "" : busNo)
-                    .putString(NextBusWidgetProvider.KEY_TIME,
-                            timeText == null ? "--:--" : timeText)
-                    .putLong(NextBusWidgetProvider.KEY_DEPART_AT, departAtMillis)
-                    .putString(NextBusWidgetProvider.KEY_ALARM,
-                            alarmText == null ? "" : alarmText)
-                    .apply();
-            NextBusWidgetProvider.updateAll(MainActivity.this);
+            try {
+                JSONObject data = new JSONObject();
+                data.put("hasData", true);
+                data.put("route", route == null ? "" : route);
+                data.put("busNo", busNo == null ? "" : busNo);
+                data.put("departLabel", "Berangkat asal");
+                data.put("departTime", timeText == null ? "--:--" : timeText);
+                data.put("arriveLabel", "Tiba acuan");
+                data.put("arriveTime", "±--:--");
+                data.put("primaryLabel", "Berangkat asal");
+                data.put("primaryTime", timeText == null ? "--:--" : timeText);
+                data.put("secondaryLabel", "Tiba acuan");
+                data.put("secondaryTime", "±--:--");
+                data.put("countdownLabel", "Menuju berangkat asal");
+                data.put("countdownAt", departAtMillis);
+                data.put("departAt", departAtMillis);
+                data.put("alarmText", alarmText == null ? "" : alarmText);
+                updateWidgetData(data.toString());
+            } catch (Exception ignored) {
+            }
         }
 
         @JavascriptInterface
@@ -383,24 +480,54 @@ public class MainActivity extends Activity {
     }
 
     private void enterFullscreen() {
-        // Fullscreen di bawah notification bar: bar tampil, warnanya seragam tema aplikasi.
+        // Fullscreen immersive seperti Teman Saenghwal: status bar dan
+        // navigation bar tersembunyi, konten sampai tepi layar. Geser
+        // dari tepi menampilkan bar sementara lalu sembunyi lagi.
         try {
-            android.view.Window window = getWindow();
+            Window window = getWindow();
             int theme = Color.parseColor("#0C141D");
             window.setStatusBarColor(theme);
             window.setNavigationBarColor(theme);
+            window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            if (Build.VERSION.SDK_INT >= 28) {
+                WindowManager.LayoutParams lp = window.getAttributes();
+                lp.layoutInDisplayCutoutMode =
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                window.setAttributes(lp);
+            }
             if (Build.VERSION.SDK_INT >= 30) {
-                window.setDecorFitsSystemWindows(true);
+                window.setDecorFitsSystemWindows(false);
                 WindowInsetsController controller = window.getInsetsController();
                 if (controller != null) {
-                    controller.show(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                    controller.hide(WindowInsets.Type.statusBars()
+                            | WindowInsets.Type.navigationBars());
+                    controller.setSystemBarsBehavior(
+                            WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
                     controller.setSystemBarsAppearance(0,
                         WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
                         | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
                 }
             }
-            window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+            window.getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    | View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
         } catch (Exception ignored) {}
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        enterFullscreen();
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        enterFullscreen();
     }
 
     @Override

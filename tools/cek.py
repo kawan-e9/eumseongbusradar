@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gerbang pra-push Eumseong Bus Radar v3.1."""
+"""Gerbang pra-push Eumseong Bus Radar v3.2."""
 import json
 import pathlib
 import re
@@ -18,19 +18,29 @@ for name in ["index.html", "style.css", "app.js", "sky.js", "sw.js", "build-apk.
              "app/src/main/AndroidManifest.xml",
              "app/src/main/java/id/eumseong/busradar/MainActivity.java",
              "app/src/main/res/values/strings.xml", "README.md",
+             "app/src/main/java/id/eumseong/busradar/BusWidgetProviderBase.java",
              "app/src/main/java/id/eumseong/busradar/NextBusWidgetProvider.java",
+             "app/src/main/java/id/eumseong/busradar/CompactBusWidgetProvider.java",
+             "app/src/main/java/id/eumseong/busradar/ScheduleBusWidgetProvider.java",
+             "app/src/main/java/id/eumseong/busradar/AlarmBusWidgetProvider.java",
              "app/src/main/res/layout/widget_next_bus.xml",
+             "app/src/main/res/layout/widget_bus_compact.xml",
+             "app/src/main/res/layout/widget_bus_schedule.xml",
+             "app/src/main/res/layout/widget_bus_alarm.xml",
              "app/src/main/res/xml/next_bus_widget_info.xml",
+             "app/src/main/res/xml/compact_bus_widget_info.xml",
+             "app/src/main/res/xml/schedule_bus_widget_info.xml",
+             "app/src/main/res/xml/alarm_bus_widget_info.xml",
              "app/src/main/res/drawable/widget_bg.xml"]:
     path = ROOT / name
     check(path.exists(), f"berkas {name} ada")
     files[name] = path.read_text(errors="replace") if path.exists() else ""
 
 html, css, js, sky = files["index.html"], files["style.css"], files["app.js"], files["sky.js"]
-check("./style.css?v=3.1" in html and "./sky.js?v=3.1" in html and "./app.js?v=3.1" in html,
-      "index memuat style/sky/app v3.1")
+check("./style.css?v=3.2" in html and "./sky.js?v=3.2" in html and "./app.js?v=3.2" in html,
+      "index memuat style/sky/app v3.2")
 check("<style>" not in html and html.count("<script") == 3, "index modular tanpa style/script besar sebaris")
-check('APP_VERSION = "3.1"' in js, "APP_VERSION 3.1")
+check('APP_VERSION = "3.2"' in js, "APP_VERSION 3.2")
 check("선본" not in html + js, "typo 선본 tidak ada")
 check("성본" in html + js, "성본 benar")
 
@@ -57,7 +67,9 @@ check(not missing_handlers, f"handler ada semua (hilang: {missing_handlers})")
 for required in ["leadMinutesInput", "walkBufferInput", "autoArmNextToggle",
                  "autoCleanAlarmToggle", "autoWeekendWarnToggle", "peakDelayToggle",
                  "quickImportBox", "glanceOverlay", "mapHudAlarmBtn", "weatherPill",
-                 "topBtn"]:
+                 "heroDepartLabel", "heroDepartTime", "heroArriveLabel", "heroArriveTime",
+                 "heroAlarmStatus", "widgetTimeModeSelect", "networkHubChips",
+                 "networkHubDetail", "networkCorridorList", "topBtn"]:
     check(required in html_ids, f"panel/tombol {required} hidup")
 
 # Render hemat dan alarm.
@@ -67,7 +79,7 @@ check("updateSlide3InteractiveMap" not in js, "interval peta yatim 160ms dibuang
 check("function toggleAlarm" in js and "function runAutomations" in js, "alarm hidup")
 check("window.__androidBack" in js, "Back Android menutup panel dulu")
 check("overscroll-behavior:none" in css and "100lvh + 288px" in css, "anti-putih overscroll")
-# Anti-regresi gulir sentuh v3.1: pola lama memutus rantai gulir ke viewport.
+# Anti-regresi gulir sentuh v3.2: pola lama memutus rantai gulir ke viewport.
 check("overflow-x:clip" in css and "overflow-y:visible" in css, "overflow clip/visible anti kontainer gulir")
 check("body{background:transparent!important;overscroll-behavior:auto" in css, "body overscroll auto")
 check(not re.search(r"body\{[^}]*overscroll-behavior:none", css), "body tanpa overscroll none")
@@ -77,6 +89,24 @@ check("homeBtn" not in html and "goHome" not in html + js and ">Home<" not in ht
       "tombol Home melayang dibuang")
 check("topBtn" in html_ids and "function goTop" in js, "tombol Atas dipertahankan")
 check("min-height:44px" in css, "target sentuh minimal 44px")
+check("white-space:normal;overflow:visible;text-overflow:clip" in css
+      and "Eumseong Bus Radar" in html, "judul header utuh tanpa ellipsis")
+check("font-size:clamp(19px,5.4vw,23px)" in css and ".bus-route-main{font-size:16px" in css
+      and ".bus-time{font-size:23px" in css, "tipografi judul dan kartu jadwal naik skala")
+check("hero-time-grid" in html + css and "Berangkat asal" in html and "Tiba acuan" in html,
+      "hero berangkat dan tiba berlabel")
+check("bus-status-tag" in js + css and "Berikutnya" in js and "Sudah lewat" in js,
+      "status kartu jadwal mudah dibedakan")
+check(".network-hub-chip{height:46px;min-height:46px" in css
+      and "font-size:14.5px" in css and ".network-connect-btn{height:46px" in css,
+      "chip Peta Hub pil 46px berteks besar")
+check(".network-corridor-card{padding:10px 12px" in css
+      and ".network-corridor-stops{font-size:14px" in css
+      and ".map-canvas{height:398px" in css,
+      "kartu Peta Hub rapat dan terbaca")
+check("prefers-reduced-motion:reduce" in css, "gerakan menghormati reduced-motion")
+check("weather-cache" in sky + css and "belum live" in sky,
+      "cuaca cache berlabel jujur")
 
 # Cuaca satu sistem.
 check(sky.count("api.open-meteo.com") == 1, "satu fetch Open-Meteo di sky.js")
@@ -88,49 +118,95 @@ check("hero-weather" not in html + js + css, "cuaca hero lama dibuang")
 manifest = files["app/src/main/AndroidManifest.xml"]
 build = files["build-apk.sh"]
 check('package="id.eumseong.busradar"' in manifest, "package lama dipertahankan")
-check('android:versionCode="13"' in manifest and 'android:versionName="3.1"' in manifest,
-      "manifest v3.1 versionCode 13")
-check("--version-code 13" in build and '--version-name "3.1"' in build, "build v3.1 versionCode 13")
-check("Eumseong-Bus-Radar-v3.1.apk" in build, "nama APK v3.1")
+check('android:versionCode="14"' in manifest and 'android:versionName="3.2"' in manifest,
+      "manifest v3.2 versionCode 14")
+check("--version-code 14" in build and '--version-name "3.2"' in build, "build v3.2 versionCode 14")
+check("Eumseong-Bus-Radar-v3.2.apk" in build, "nama APK v3.2")
 check("Eumseong Bus Radar" in files["app/src/main/res/values/strings.xml"], "label aplikasi")
-check("eumseong-bus-radar-v3.1" in files["sw.js"], "cache service worker v3.1")
+check("eumseong-bus-radar-v3.2" in files["sw.js"], "cache service worker v3.2")
 for asset in ["style.css", "app.js", "sky.js", "schedules.json"]:
     check(asset in files["sw.js"], f"cache memuat {asset}")
     check(asset in build, f"build menyalin {asset}")
-check("#0C141D" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
-      "notification bar #0C141D")
-check("EumseongBusRadarApp/3.1" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
-      "UA APK v3.1")
+main_activity = files["app/src/main/java/id/eumseong/busradar/MainActivity.java"]
+check("setDecorFitsSystemWindows(false)" in main_activity
+      and "controller.hide(WindowInsets.Type.statusBars()" in main_activity
+      and "WindowInsets.Type.navigationBars()" in main_activity
+      and "BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE" in main_activity,
+      "fullscreen immersive status/navigation bar tersembunyi")
+check("SYSTEM_UI_FLAG_IMMERSIVE_STICKY" in main_activity
+      and "SYSTEM_UI_FLAG_FULLSCREEN" in main_activity
+      and "SYSTEM_UI_FLAG_HIDE_NAVIGATION" in main_activity
+      and "LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES" in main_activity,
+      "fullscreen immersive sticky sampai tepi/cutout")
+check("onWindowFocusChanged" in main_activity and "onResume" in main_activity
+      and "onConfigurationChanged" in main_activity and "onPageFinished" in main_activity,
+      "fullscreen diterapkan ulang fokus/resume/rotasi/WebView selesai")
+check("setDecorFitsSystemWindows(true)" not in main_activity
+      and "controller.show(WindowInsets.Type.statusBars()" not in main_activity
+      and "bar tampil" not in main_activity,
+      "konfigurasi notification bar tampil lama ditolak")
+check("env(safe-area-inset-bottom)" in css and "env(safe-area-inset-top)" in css,
+      "dock dan konten aman safe-area/gesture bar")
+check("EumseongBusRadarApp/3.2" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
+      "UA APK v3.2")
 
-# Widget Android Bus Berikutnya + jembatan data.
-widget_java = files["app/src/main/java/id/eumseong/busradar/NextBusWidgetProvider.java"]
-widget_layout = files["app/src/main/res/layout/widget_next_bus.xml"]
-widget_info = files["app/src/main/res/xml/next_bus_widget_info.xml"]
+# Widget Android empat varian + jembatan data berlabel.
+widget_base = files["app/src/main/java/id/eumseong/busradar/BusWidgetProviderBase.java"]
 main_java = files["app/src/main/java/id/eumseong/busradar/MainActivity.java"]
-check("NextBusWidgetProvider" in manifest and "APPWIDGET_UPDATE" in manifest
-      and "android.appwidget.provider" in manifest and "@xml/next_bus_widget_info" in manifest,
-      "manifest receiver widget terdaftar")
-check("extends AppWidgetProvider" in widget_java and "RemoteViews" in widget_java,
-      "provider widget AppWidgetProvider + RemoteViews")
-check("setChronometerCountDown" in widget_java and "SystemClock.elapsedRealtime" in widget_java,
+providers = {
+    "CompactBusWidgetProvider": ("widget_compact_name", "compact_bus_widget_info"),
+    "NextBusWidgetProvider": ("widget_name", "next_bus_widget_info"),
+    "ScheduleBusWidgetProvider": ("widget_schedule_name", "schedule_bus_widget_info"),
+    "AlarmBusWidgetProvider": ("widget_alarm_name", "alarm_bus_widget_info"),
+}
+for provider, (label, info) in providers.items():
+    java = files[f"app/src/main/java/id/eumseong/busradar/{provider}.java"]
+    check(provider in manifest and label in manifest and f"@xml/{info}" in manifest,
+          f"manifest receiver widget {provider} terdaftar")
+    check("extends BusWidgetProviderBase" in java, f"provider {provider} memakai basis bersama")
+    info_xml = files[f"app/src/main/res/xml/{info}.xml"]
+    check("initialLayout" in info_xml and "previewLayout" in info_xml
+          and "resizeMode" in info_xml and "home_screen" in info_xml,
+          f"provider info {info} lengkap")
+check("extends AppWidgetProvider" in widget_base and "RemoteViews" in widget_base,
+      "basis widget AppWidgetProvider + RemoteViews")
+check("setChronometerCountDown" in widget_base and "SystemClock.elapsedRealtime" in widget_base,
       "hitung mundur Chronometer widget")
-check("PendingIntent.getActivity" in widget_java and "MainActivity.class" in widget_java,
+check("PendingIntent.getActivity" in widget_base and "MainActivity.class" in widget_base,
       "ketuk widget membuka aplikasi")
-check("Buka Eumseong Bus Radar" in widget_java and "memuat jadwal" in widget_java,
+check("Buka Eumseong Bus Radar" in widget_base and "memuat jadwal" in widget_base,
       "widget tanpa data memberi petunjuk, bukan jadwal palsu")
-for wid in ["widget_root", "widget_route", "widget_time", "widget_countdown",
-            "widget_alarm", "widget_hint"]:
-    check(wid in widget_layout, f"layout widget {wid}")
-check("<Chronometer" in widget_layout, "layout widget memakai Chronometer")
-check("initialLayout" in widget_info and "previewLayout" in widget_info
-      and "resizeMode" in widget_info and "home_screen" in widget_info,
-      "provider info widget lengkap")
-check("updateWidget" in main_java and "SharedPreferences" in main_java
-      and "NextBusWidgetProvider.updateAll" in main_java,
-      "jembatan native updateWidget ke SharedPreferences")
-check("pushWidgetData" in js and "AndroidBridge.updateWidget" in js
-      and "lastWidgetSig" in js,
-      "JS meneruskan bus berikutnya ke widget saat berubah")
+check("Berangkat asal" in widget_base and "Tiba acuan" in widget_base
+      and "KEY_COUNTDOWN_LABEL" in widget_base,
+      "label berangkat/tiba/hitung mundur widget tidak ambigu")
+for layout, ids in {
+    "widget_next_bus": ["widget_root", "widget_route", "widget_depart_label",
+                        "widget_depart_time", "widget_arrive_label", "widget_arrive_time",
+                        "widget_countdown_label", "widget_countdown", "widget_alarm", "widget_hint"],
+    "widget_bus_compact": ["widget_root", "widget_compact_route", "widget_compact_primary_label",
+                           "widget_compact_primary_time", "widget_compact_secondary",
+                           "widget_compact_countdown_label", "widget_compact_countdown"],
+    "widget_bus_schedule": ["widget_root", "widget_schedule_route", "widget_schedule_row_1",
+                            "widget_schedule_row_2", "widget_schedule_row_3",
+                            "widget_schedule_countdown_label", "widget_schedule_countdown"],
+    "widget_bus_alarm": ["widget_root", "widget_alarm_route", "widget_alarm_countdown_label",
+                         "widget_alarm_countdown", "widget_alarm_primary", "widget_alarm_status"],
+}.items():
+    layout_xml = files[f"app/src/main/res/layout/{layout}.xml"]
+    for wid in ids:
+        check(wid in layout_xml, f"layout {layout} {wid}")
+    check("<Chronometer" in layout_xml, f"layout {layout} memakai Chronometer")
+check("updateWidgetData" in main_java and "JSONObject" in main_java
+      and "BusWidgetProviderBase.updateAll" in main_java,
+      "jembatan native updateWidgetData ke semua widget")
+check("pushWidgetData" in js and "AndroidBridge.updateWidgetData" in js
+      and "lastWidgetSig" in js and "widgetTimeMode" in js,
+      "JS meneruskan data widget dan pilihan acuan")
+check("Berangkat ${originName}" in js and "Tiba ${anchorName}" in js
+      and "Menuju berangkat" in js and "Menuju tiba" in js,
+      "payload widget berangkat/tiba/hitung mundur berlabel")
+check("slice(0, 3)" in js and "upcoming" in js,
+      "payload widget memuat tiga bus berikutnya")
 check('find "$BUILD/gen" "$APP/java"' in build,
       "build mengompilasi semua Java termasuk widget")
 
