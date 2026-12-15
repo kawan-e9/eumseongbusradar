@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gerbang pra-push Eumseong Bus Radar v3.12."""
+"""Gerbang pra-push Eumseong Bus Radar v3.13."""
 import json
 import pathlib
 import re
@@ -53,10 +53,10 @@ for name in ["index.html", "style.css", "app.js", "sky.js", "sw.js", "build-apk.
     files[name] = path.read_text(errors="replace") if path.exists() else ""
 
 html, css, js, sky = files["index.html"], files["style.css"], files["app.js"], files["sky.js"]
-check("./style.css?v=3.12" in html and "./sky.js?v=3.12" in html and "./app.js?v=3.12" in html,
-      "index memuat style/sky/app v3.12")
+check("./style.css?v=3.13" in html and "./sky.js?v=3.13" in html and "./app.js?v=3.13" in html,
+      "index memuat style/sky/app v3.13")
 check("<style>" not in html and html.count("<script") == 3, "index modular tanpa style/script besar sebaris")
-check('APP_VERSION = "3.12"' in js, "APP_VERSION 3.12")
+check('APP_VERSION = "3.13"' in js, "APP_VERSION 3.13")
 check("선본" not in html + js, "typo 선본 tidak ada")
 check("성본" in html + js, "성본 benar")
 
@@ -135,12 +135,12 @@ check("hero-weather" not in html + js + css, "cuaca hero lama dibuang")
 manifest = files["app/src/main/AndroidManifest.xml"]
 build = files["build-apk.sh"]
 check('package="id.eumseong.busradar"' in manifest, "package lama dipertahankan")
-check('android:versionCode="24"' in manifest and 'android:versionName="3.12"' in manifest,
-      "manifest v3.12 versionCode 24")
-check("--version-code 24" in build and '--version-name "3.12"' in build, "build v3.12 versionCode 24")
-check("Eumseong-Bus-Radar-v3.12.apk" in build, "nama APK v3.12")
+check('android:versionCode="25"' in manifest and 'android:versionName="3.13"' in manifest,
+      "manifest v3.13 versionCode 25")
+check("--version-code 25" in build and '--version-name "3.13"' in build, "build v3.13 versionCode 25")
+check("Eumseong-Bus-Radar-v3.13.apk" in build, "nama APK v3.13")
 check("Eumseong Bus Radar" in files["app/src/main/res/values/strings.xml"], "label aplikasi")
-check("eumseong-bus-radar-v3.12" in files["sw.js"], "cache service worker v3.12")
+check("eumseong-bus-radar-v3.13" in files["sw.js"], "cache service worker v3.13")
 for asset in ["style.css", "app.js", "sky.js", "schedules.json"]:
     check(asset in files["sw.js"], f"cache memuat {asset}")
     check(asset in build, f"build menyalin {asset}")
@@ -164,8 +164,8 @@ check("setDecorFitsSystemWindows(true)" not in main_activity
       "konfigurasi notification bar tampil lama ditolak")
 check("env(safe-area-inset-bottom)" in css and "env(safe-area-inset-top)" in css,
       "dock dan konten aman safe-area/gesture bar")
-check("EumseongBusRadarApp/3.12" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
-      "UA APK v3.12")
+check("EumseongBusRadarApp/3.13" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
+      "UA APK v3.13")
 
 # Widget Android empat varian + jembatan data berlabel.
 widget_base = files["app/src/main/java/id/eumseong/busradar/BusWidgetProviderBase.java"]
@@ -346,7 +346,7 @@ check(".app-shell{padding-top:max(26px,calc(env(safe-area-inset-top,0px) + 14px)
       and ".top-header{padding-top:14px}" in css,
       "judul turun aman dari punch hole kamera")
 
-# v3.7/v3.12 anti-regresi cuaca widget: tanpa teks, payload, atau adegan cuaca.
+# v3.7/v3.13 anti-regresi cuaca widget: tanpa teks, payload, atau adegan cuaca.
 widget_layouts = "".join(files[f"app/src/main/res/layout/{n}.xml"] for n in
     ["widget_bus_strip","widget_bus_mini","widget_next_bus","widget_bus_compact","widget_bus_schedule","widget_bus_alarm"])
 widget_strings = files["app/src/main/res/values/strings.xml"]
@@ -451,7 +451,7 @@ check('android:textSize="16sp"' in compact_xml and 'android:textSize="34sp"' in 
       and 'android:textSize="15sp"' in compact_xml and compact_xml.count("<TextView") == 4,
       "widget 2x2 rute jam tiba terbaca besar")
 
-# v3.12 anti-regresi tekstur widget sama aplikasi dalam, tanpa efek cahaya.
+# v3.13 anti-regresi tekstur widget sama aplikasi dalam, tanpa efek cahaya.
 widget_bg = files["app/src/main/res/drawable/widget_bg.xml"]
 widget_panel_button = files["app/src/main/res/drawable/widget_panel_button.xml"]
 widget_texture_text = (widget_base + all_widget_layouts + widget_strings +
@@ -502,13 +502,14 @@ check(max(640*112, 320*112, 340*340, 546*256, 546*250) <= 140000
       and "640" in widget_base and "546" in widget_base and "340" in widget_base,
       "bitmap panel aplikasi enam varian aman di bawah 140000 piksel")
 
-# Rute 2x2: simulasi pemadatan untuk seluruh 176 jadwal. Lebar isi minimum
-# 150dp - padding 24dp = 126dp, rute 16sp bold, maksimal dua baris.
-def compact_route(bus_no, route):
+# Rute widget: simulasi pemadatan seluruh 176 jadwal pada lebar isi
+# minimum nyata tiap varian. Rute utama tidak boleh memakai ellipsize;
+# 2x2/lebar/alarm dua baris eksplisit agar launcher tidak memotongnya.
+def route_parts(bus_no, route):
     short_bus = bus_no.replace("시외버스", "시외").replace("시내버스", "시내")
     prefix = f"{short_bus} · " if short_bus else ""
     if "→" not in route:
-        return prefix + route
+        return prefix, route, "", False
     origin, rest = [x.strip() for x in route.split("→", 1)]
     origin = re.split(r"[/·]", re.sub(r"\([^)]*\)", "", origin).strip())[0].strip().replace("무극터미널", "무극")
     tokens = []
@@ -516,11 +517,23 @@ def compact_route(bus_no, route):
         stop = token.replace("경유", "").replace("공휴일운행안함", "공휴일 없음").strip()
         if stop:
             tokens.append(stop)
-    last = tokens[-1] if tokens else ""
-    out = prefix + origin
-    if "성본" in tokens and origin != "성본" and last != "성본":
-        out += " → 성본"
+    return prefix, origin, (tokens[-1] if tokens else ""), "성본" in tokens
+
+def compact_route(bus_no, route):
+    prefix, origin, last, has_seongbon = route_parts(bus_no, route)
+    first = prefix + origin
+    if has_seongbon and origin != "성본" and last != "성본" and last and last != origin:
+        return first + "\n성본 → " + last
     if last and last != origin:
+        return first + "\n→ " + last
+    return first
+
+def short_route(bus_no, route, include_final=True):
+    prefix, origin, last, has_seongbon = route_parts(bus_no, route)
+    out = prefix + origin
+    if has_seongbon and origin != "성본" and last != "성본":
+        out += " → 성본"
+    if include_final and last and last != origin:
         out += " → " + last
     return out
 
@@ -532,7 +545,7 @@ def format_route(origin, stops):
         stops = stops[len(origin) + 1:].strip()
     return f"{origin} → {stops}" if stops else origin
 
-def text_width_dp(text):
+def text_width_dp(text, sp=16.0):
     width = 0.0
     for ch in text:
         if ch == " ":
@@ -547,36 +560,52 @@ def text_width_dp(text):
             width += 16.0
         else:
             width += 8.0
-    return width
+    return width * sp / 16.0
 
-def wrapped_lines(text, max_width=126.0):
-    lines, current = 1, 0.0
-    for word in text.split(" "):
-        word_width = text_width_dp(word)
-        extra = word_width if current == 0 else current + 4.5 + word_width
-        if extra <= max_width:
-            current = extra
-        else:
-            lines += 1
-            current = word_width
-    return lines
+def route_fits(text, sp, max_width):
+    return "…" not in text and all(text_width_dp(line, sp) <= max_width
+                                    for line in text.split("\n"))
 
-compact_routes = [compact_route(x.get("busNo", ""),
-                                format_route(x.get("origin", ""), x.get("stops", "")))
-                  for x in schedules]
-check(compact_route("900번", "무극 → 성본·대소·광혜·진천") == "900번 · 무극 → 성본 → 진천",
-      "contoh screenshot rute 2x2 dipadatkan utuh tanpa ellipsis")
-check(all("…" not in route and wrapped_lines(route) <= 2 for route in compact_routes),
-      f"seluruh {len(compact_routes)} rute ringkas 2x2 muat dua baris tanpa ellipsis "
-      f"(terpanjang: {max(compact_routes, key=len)})")
-compact_route_line = next(line for line in compact_xml.splitlines()
-                          if "widget_compact_route" in line)
-preview_compact_xml = files["app/src/main/res/layout/preview_widget_bus_compact.xml"]
-preview_route_line = next(line for line in preview_compact_xml.splitlines()
-                          if "900번 · 무극 → 성본 → 진천" in line)
-check("ellipsize" not in compact_route_line and "ellipsize" not in preview_route_line
-      and 'android:maxLines="2"' in compact_route_line,
-      "rute 2x2 dan preview tanpa ellipsize")
+route_inputs = [(x.get("busNo", ""), format_route(x.get("origin", ""), x.get("stops", "")))
+                for x in schedules]
+compact_routes = [compact_route(bus, route) for bus, route in route_inputs]
+anchor_routes = [short_route(bus, route, False) for bus, route in route_inputs]
+final_routes = [short_route(bus, route, True) for bus, route in route_inputs]
+check(compact_route("511번", "대소 → 성본 → 무극") == "511번 · 대소\n성본 → 무극",
+      "contoh screenshot 511 rute 2x2 dua baris eksplisit tanpa ellipsis")
+check(all(route_fits(route, 16, 126) and route.count("\n") <= 1 for route in compact_routes),
+      f"seluruh {len(compact_routes)} rute 2x2 utuh dua baris pada lebar isi 126dp "
+      f"(terlebar: {max(compact_routes, key=lambda r: max(text_width_dp(l) for l in r.split(chr(10))))!r})")
+check(all(route_fits(route, 16, 122) for route in compact_routes),
+      "seluruh rute lebar/alarm utuh pada lebar isi 122dp sesudah tombol")
+check(all(route_fits(route, 12, 130) for route in anchor_routes),
+      "seluruh rute mini asal-Seongbon utuh pada lebar isi 130dp")
+check(all(route_fits(route, 13, 138) for route in anchor_routes),
+      "seluruh rute strip asal-Seongbon utuh pada lebar isi 138dp sesudah tombol")
+check(all(route_fits(route, 12, 198) for route in final_routes),
+      "seluruh rute tiga-bus utuh pada lebar isi 198dp dengan auto-size minimum 12sp")
+route_layout_names = ["widget_bus_strip", "widget_bus_mini", "widget_bus_compact",
+                      "widget_next_bus", "widget_bus_schedule", "widget_bus_alarm",
+                      "preview_widget_bus_strip", "preview_widget_bus_mini",
+                      "preview_widget_bus_compact", "preview_widget_next_bus",
+                      "preview_widget_bus_alarm"]
+route_ids = ["widget_strip_route", "widget_mini_route", "widget_compact_route",
+             "widget_route", "widget_alarm_route", "widget_schedule_row_1",
+             "widget_schedule_row_2", "widget_schedule_row_3"]
+route_lines = []
+for name in route_layout_names:
+    for line in files[f"app/src/main/res/layout/{name}.xml"].splitlines():
+        if any(route_id in line for route_id in route_ids) or "900번" in line:
+            route_lines.append(line)
+check(route_lines and all("ellipsize" not in line for line in route_lines),
+      "semua rute utama dan preview widget tanpa ellipsize")
+check('android:minWidth="150dp"' in files["app/src/main/res/xml/mini_bus_widget_info.xml"]
+      and 'android:minResizeWidth="150dp"' in files["app/src/main/res/xml/mini_bus_widget_info.xml"],
+      "mini minimum 150dp agar rute asal-Seongbon utuh")
+check("compactRouteLine(busNo, route)" in widget_base
+      and "shortRouteLine(busNo, route, false)" in widget_base
+      and "BusWidgetProviderBase.shortRouteLine" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
+      "semua varian memakai rute padat, bukan rute mentah panjang")
 check('passed ? "Sudah lewat" : primaryLabel' in widget_base,
       "status sudah lewat 2x2 di label, bukan memanjangkan rute")
 

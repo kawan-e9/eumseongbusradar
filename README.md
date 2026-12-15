@@ -1,5 +1,10 @@
 # Eumseong Bus Radar
 
+## v3.13
+
+- Rute widget tidak lagi terpotong ellipsis: 2×2, lebar, dan alarm memakai dua baris eksplisit nomor bus + asal lalu Seongbon → tujuan akhir, misalnya `511번 · 대소` / `성본 → 무극`. Strip dan mini cukup nomor bus, asal, dan Seongbon. Semua rute utama dan preview tanpa `ellipsize`; tekstur panel navy aplikasi dalam dipertahankan.
+- APK: `Eumseong-Bus-Radar-v3.13.apk`, versionCode 25, package `id.eumseong.busradar`.
+
 ## v3.12
 
 - Tekstur semua enam widget disamakan dengan aplikasi dalamnya: panel navy datar `#182434`, border putih 14%, tombol chip `#1E2C40`, teks `#F3F6FA`/`#9FB0C5`, dan aksen kuning `#F5D800`. Efek cahaya, sheen diagonal, specular, highlight tepi mencolok, dan frost glass OriginOS dibuang. Isi tetap simpel nomor bus, rute, dan jam; 2×2 besar utuh tanpa ellipsis.

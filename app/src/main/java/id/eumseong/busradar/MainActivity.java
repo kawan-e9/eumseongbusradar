@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setSupportMultipleWindows(true);
-        settings.setUserAgentString(settings.getUserAgentString() + " EumseongBusRadarApp/3.12");
+        settings.setUserAgentString(settings.getUserAgentString() + " EumseongBusRadarApp/3.13");
         settings.setGeolocationEnabled(true);
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 2001);
@@ -392,9 +392,9 @@ public class MainActivity extends Activity {
                         JSONObject row = rows.optJSONObject(i);
                         if (row == null) continue;
                         if (upcoming.length() > 0) upcoming.append("\n\n");
-                        String busNo = row.optString("busNo", "");
-                        if (!busNo.isEmpty()) upcoming.append(busNo).append(" · ");
-                        upcoming.append(row.optString("route", "Bus berikutnya"))
+                        upcoming.append(BusWidgetProviderBase.shortRouteLine(
+                                row.optString("busNo", ""),
+                                row.optString("route", "Bus berikutnya"), true))
                                 .append('\n')
                                 .append(row.optString("departLabel", "Berangkat asal"))
                                 .append(' ').append(row.optString("departTime", "--:--"))

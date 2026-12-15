@@ -134,7 +134,8 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
 
         String route = text(prefs, KEY_ROUTE, "Bus berikutnya");
         String busNo = text(prefs, KEY_BUS_NO, "");
-        String routeLine = busNo.isEmpty() ? route : busNo + " · " + route;
+        String routeLine = shortRouteLine(busNo, route, true);
+        String anchorRouteLine = shortRouteLine(busNo, route, false);
         String departLabel = text(prefs, KEY_DEPART_LABEL, "Berangkat asal");
         String departTime = text(prefs, KEY_DEPART_TIME, "--:--");
         String arriveLabel = text(prefs, KEY_ARRIVE_LABEL, "Tiba acuan");
@@ -149,17 +150,17 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         long remain = countdownAt - System.currentTimeMillis();
         boolean empty = prefs.getBoolean(KEY_EMPTY, false);
         boolean passed = !empty && countdownAt > 0 && remain <= 0;
-        if (passed && variant != Variant.SCHEDULE) routeLine += " · sudah lewat";
 
         switch (variant) {
             case STRIP:
-                views.setTextViewText(R.id.widget_strip_route, routeLine);
+                views.setTextViewText(R.id.widget_strip_route, anchorRouteLine);
                 views.setTextViewText(R.id.widget_strip_times,
-                        departLabel + " " + departTime + " · " + arriveLabel + " " + arriveTime);
+                        (passed ? "Sudah lewat · " : "") + departLabel + " " + departTime
+                                + " · " + arriveLabel + " " + arriveTime);
                 break;
             case MINI:
-                views.setTextViewText(R.id.widget_mini_route, routeLine);
-                views.setTextViewText(R.id.widget_mini_primary_label, primaryLabel);
+                views.setTextViewText(R.id.widget_mini_route, anchorRouteLine);
+                views.setTextViewText(R.id.widget_mini_primary_label, passed ? "Sudah lewat" : primaryLabel);
                 views.setTextViewText(R.id.widget_mini_primary_time, primaryTime);
                 views.setTextViewText(R.id.widget_mini_secondary, secondaryLabel + " " + secondaryTime);
                 break;
@@ -179,18 +180,19 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 } else bindScheduleRows(views, prefs);
                 break;
             case ALARM:
-                views.setTextViewText(R.id.widget_alarm_route, routeLine);
+                views.setTextViewText(R.id.widget_alarm_route, compactRouteLine(busNo, route));
                 bindChronometer(views, R.id.widget_alarm_countdown, remain, empty || passed);
                 views.setTextViewText(R.id.widget_alarm_times,
                         departLabel + " " + departTime + " · " + arriveLabel + " " + arriveTime);
                 boolean alarmActive = alarm.startsWith("Alarm aktif");
                 views.setViewVisibility(R.id.widget_alarm_status,
-                        alarmActive ? View.VISIBLE : View.GONE);
-                views.setTextViewText(R.id.widget_alarm_status, alarmActive ? alarm : "");
+                        alarmActive || passed ? View.VISIBLE : View.GONE);
+                views.setTextViewText(R.id.widget_alarm_status,
+                        alarmActive ? alarm : passed ? "Sudah lewat" : "");
                 break;
             case WIDE: default:
-                views.setTextViewText(R.id.widget_route, routeLine);
-                views.setTextViewText(R.id.widget_depart_label, departLabel);
+                views.setTextViewText(R.id.widget_route, compactRouteLine(busNo, route));
+                views.setTextViewText(R.id.widget_depart_label, passed ? "Sudah lewat" : departLabel);
                 views.setTextViewText(R.id.widget_depart_time, departTime);
                 views.setTextViewText(R.id.widget_arrive_label, arriveLabel);
                 views.setTextViewText(R.id.widget_arrive_time, arriveTime);
@@ -239,21 +241,21 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         return bitmap;
     }
 
-    // Rute ringkas 2x2 selalu dipadatkan: nomor bus, asal, Seongbon bila
-    // dilewati, lalu tujuan akhir. Contoh screenshot lama
-    // "900번 · 무극 → 성본·대소·광혜·진천" menjadi
-    // "900번 · 무극 → 성본 → 진천", utuh tanpa ellipsis.
-    private static String compactRouteLine(String busNo, String route) {
+    // Rute widget selalu dipadatkan dan tidak pernah mengandalkan wrap
+    // launcher: 2x2 memakai dua baris eksplisit, misalnya screenshot
+    // "511번 · 대소 → 성본 → …" menjadi "511번 · 대소" / "성본 → 무극".
+    // Varian kecil cukup nomor bus, asal, dan Seongbon.
+    private static String[] routeParts(String busNo, String route) {
         String clean = route == null ? "" : route.trim();
         String shortBusNo = busNo == null ? "" : busNo.trim()
                 .replace("시외버스", "시외").replace("시내버스", "시내");
         String prefix = shortBusNo.isEmpty() ? "" : shortBusNo + " · ";
-        if (clean.isEmpty()) return prefix + "Bus berikutnya";
-        if (!clean.contains("→")) return prefix + clean;
+        if (clean.isEmpty()) return new String[]{prefix, "Bus berikutnya", "", "0"};
+        if (!clean.contains("→")) return new String[]{prefix, clean, "", "0"};
 
         String[] sides = clean.split("→", 2);
         // Asal dipadatkan juga: "(급행) 감곡/무극" menjadi "감곡",
-        // "서울남부/출발지" menjadi "서울남부", agar rute 2x2 utuh.
+        // "서울남부/출발지" menjadi "서울남부", agar rute utuh.
         String origin = sides[0].replaceAll("\\([^)]*\\)", "").trim();
         origin = origin.split("[/·]")[0].trim().replace("무극터미널", "무극");
         String rest = sides.length > 1 ? sides[1] : "";
@@ -269,12 +271,32 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
             if ("성본".equals(stop)) hasSeongbon = true;
             last = stop;
         }
+        return new String[]{prefix, origin, last, hasSeongbon ? "1" : "0"};
+    }
 
-        StringBuilder out = new StringBuilder(prefix).append(origin);
-        if (hasSeongbon && !"성본".equals(origin) && !"성본".equals(last)) {
-            out.append(" → 성본");
+    private static String compactRouteLine(String busNo, String route) {
+        String[] part = routeParts(busNo, route);
+        String first = part[0] + part[1];
+        boolean viaSeongbon = "1".equals(part[3])
+                && !"성본".equals(part[1]) && !"성본".equals(part[2]);
+        if (viaSeongbon && !part[2].isEmpty() && !part[2].equals(part[1])) {
+            return first + "\n성본 → " + part[2];
         }
-        if (!last.isEmpty() && !last.equals(origin)) out.append(" → ").append(last);
+        if (!part[2].isEmpty() && !part[2].equals(part[1])) {
+            return first + "\n→ " + part[2];
+        }
+        return first;
+    }
+
+    static String shortRouteLine(String busNo, String route, boolean includeFinal) {
+        String[] part = routeParts(busNo, route);
+        StringBuilder out = new StringBuilder(part[0]).append(part[1]);
+        boolean viaSeongbon = "1".equals(part[3])
+                && !"성본".equals(part[1]) && !"성본".equals(part[2]);
+        if (viaSeongbon) out.append(" → 성본");
+        if (includeFinal && !part[2].isEmpty() && !part[2].equals(part[1])) {
+            out.append(" → ").append(part[2]);
+        }
         return out.toString();
     }
 
