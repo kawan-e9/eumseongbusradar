@@ -7,10 +7,10 @@
     <string name="widget_compact_name">Bus Berikutnya Ringkas 2x2 — Eumseong</string>
     <string name="widget_schedule_name">Tiga Bus Berikutnya 4x3 — Eumseong</string>
     <string name="widget_alarm_name">Alarm Bus Besar 4x2 — Eumseong</string>
-    <string name="widget_strip_description">Strip 4x1: nomor bus, rute, jam berangkat asal, dan jam tiba acuan.</string>
-    <string name="widget_mini_description">Mini 2x1: nomor bus, rute ringkas, jam utama, dan jam kedua.</string>
-    <string name="widget_description">Lebar 4x2: nomor bus, rute, jam berangkat asal, dan jam tiba acuan.</string>
-    <string name="widget_compact_description">Ringkas 2x2: nomor bus, rute ringkas, jam berangkat besar, dan jam tiba acuan.</string>
-    <string name="widget_schedule_description">Besar 4x3: tiga bus berikutnya dengan rute, jam berangkat, dan jam tiba.</string>
-    <string name="widget_alarm_description">Alarm 4x2: nomor bus, rute, hitung mundur, jam berangkat, dan jam tiba.</string>
+    <string name="widget_strip_description">Strip 4x1 kaca buram OriginOS: nomor bus, rute, jam berangkat asal, dan jam tiba acuan.</string>
+    <string name="widget_mini_description">Mini 2x1 kaca buram OriginOS: nomor bus, rute ringkas, jam utama, dan jam kedua.</string>
+    <string name="widget_description">Lebar 4x2 kaca buram OriginOS: nomor bus, rute, jam berangkat asal, dan jam tiba acuan.</string>
+    <string name="widget_compact_description">Ringkas 2x2 kaca buram OriginOS: nomor bus, rute ringkas, jam berangkat besar, dan jam tiba acuan.</string>
+    <string name="widget_schedule_description">Besar 4x3 kaca buram OriginOS: tiga bus berikutnya dengan rute, jam berangkat, dan jam tiba.</string>
+    <string name="widget_alarm_description">Alarm 4x2 kaca buram OriginOS: nomor bus, rute, hitung mundur, jam berangkat, dan jam tiba.</string>
 </resources>

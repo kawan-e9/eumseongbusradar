@@ -79,7 +79,7 @@
     }
 
     const STORAGE_KEY = "eumseong_bus_radar_v27";
-    const APP_VERSION = "3.10";
+    const APP_VERSION = "3.11";
     let HOLIDAYS = new Set();
     function esc(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"’"}[c])); }
     function isHolidayDate(d){
@@ -953,14 +953,6 @@ if (curDx > 52) {
         countdownAt: primaryIsAnchor ? arriveAt : departAt
       };
     }
-    function widgetAmbiencePayload() {
-      const w = window.BusWeather?.state?.() || {};
-      return {
-        weatherCode:Number(w.code)||0, weatherIsDay:w.isDay==null?1:Number(w.isDay),
-        weatherCloud:Number(w.cloud)||0, weatherRain:Number(w.rain)||0,
-        weatherSnow:Number(w.snow)||0, weatherPrecip:Number(w.precip)||0
-      };
-    }
     function pushWidgetData(nextBus, effDate, upcomingList = [], force=false) {
       try {
         if (!window.AndroidBridge || !AndroidBridge.updateWidgetData) return;
@@ -975,7 +967,7 @@ if (curDx > 52) {
             primaryLabel: "Berangkat asal", primaryTime: "--:--",
             secondaryLabel: `Tiba ${anchorDisplayName()}`, secondaryTime: "±--:--",
             countdownAt: 0, alarmText: "",
-            upcoming: [], updatedAt: Date.now(), ...widgetAmbiencePayload()
+            upcoming: [], updatedAt: Date.now()
           };
         } else {
           const times = busWidgetTimes(nextBus, effDate);
@@ -995,7 +987,7 @@ if (curDx > 52) {
             alarmText: alarm
               ? `Alarm aktif ${Number(alarm.leadMin) || Number(state.settings.leadMinutes) || 10} menit sebelum bus`
               : "",
-            upcoming, updatedAt: Date.now(), ...widgetAmbiencePayload()
+            upcoming, updatedAt: Date.now()
           }, times);
         }
         const sigPayload = Object.assign({}, payload);
@@ -1648,6 +1640,5 @@ if (curDx > 52) {
       else if (value === "refresh") { renderAll(true); window.BusWeather?.refresh(true); }
     }
     window.handleBusOpenTarget = handleBusOpenTarget;
-    window.addEventListener("busweatherchange", () => { lastWidgetSig=""; if(latestNextBusRef) pushWidgetData(latestNextBusRef,getEffectiveNow(),[],true); });
     mountStaticIcons(); initGraphRouteSelectors(); computeShortestGraphRoute(false); renderNetworkTopology(false); renderGeoNodeDetail(mapState.selected); loadExternalSchedules(); initMapGestures(); startBusSmoothLoop(); handleBusOpenTarget();
     hydrateUI(); renderAll(); setInterval(tickClock, 1000);

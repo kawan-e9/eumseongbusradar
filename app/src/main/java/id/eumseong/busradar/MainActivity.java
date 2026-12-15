@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setSupportMultipleWindows(true);
-        settings.setUserAgentString(settings.getUserAgentString() + " EumseongBusRadarApp/3.10");
+        settings.setUserAgentString(settings.getUserAgentString() + " EumseongBusRadarApp/3.11");
         settings.setGeolocationEnabled(true);
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 2001);
@@ -444,19 +444,7 @@ public class MainActivity extends Activity {
                         .putString(BusWidgetProviderBase.KEY_UPCOMING,
                                 upcoming.toString())
                         .putLong(BusWidgetProviderBase.KEY_UPDATED_AT,
-                                data.optLong("updatedAt", System.currentTimeMillis()))
-                        .putInt(BusWidgetProviderBase.KEY_WEATHER_CODE,
-                                data.optInt("weatherCode", 0))
-                        .putInt(BusWidgetProviderBase.KEY_WEATHER_IS_DAY,
-                                data.optInt("weatherIsDay", 1))
-                        .putFloat(BusWidgetProviderBase.KEY_WEATHER_CLOUD,
-                                (float) data.optDouble("weatherCloud", 20))
-                        .putFloat(BusWidgetProviderBase.KEY_WEATHER_RAIN,
-                                (float) data.optDouble("weatherRain", 0))
-                        .putFloat(BusWidgetProviderBase.KEY_WEATHER_SNOW,
-                                (float) data.optDouble("weatherSnow", 0))
-                        .putFloat(BusWidgetProviderBase.KEY_WEATHER_PRECIP,
-                                (float) data.optDouble("weatherPrecip", 0));
+                                data.optLong("updatedAt", System.currentTimeMillis()));
                 editor.apply();
                 BusWidgetProviderBase.updateAll(MainActivity.this);
             } catch (Exception ignored) {

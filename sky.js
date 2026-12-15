@@ -1,4 +1,4 @@
-/* Eumseong Bus Radar v3.10 — satu sistem cuaca live Open-Meteo.
+/* Eumseong Bus Radar v3.11 — satu sistem cuaca live Open-Meteo.
    GPS pengguna, fallback Eumseong. Refresh ±10 menit, saat kembali
    terlihat bila basi, dan saat online kembali. Tanpa pohon/bukit/karakter. */
 (function () {
@@ -173,7 +173,6 @@
     });
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(state)); } catch (e) {}
     seed(); label(); start();
-    window.dispatchEvent(new CustomEvent("busweatherchange",{detail:Object.assign({},state)}));
   }
   function fetchWeather(lat, lon, place) {
     state.fetchCount++;
