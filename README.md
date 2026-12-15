@@ -1,5 +1,10 @@
 # Eumseong Bus Radar
 
+## v3.10
+
+- Background semua enam widget diganti dari Sailfish menjadi glass ala OriginOS interaktif, khusus widget: kaca buram translusen elegan, highlight tepi halus, sudut membulat, kilau diagonal, dan bayangan dalam sangat tipis. Di dalam kaca, gradasi langit serta cahaya matahari/bulan berubah mengikuti jam; awan, hujan, salju, kabut, dan bintang tampil sangat samar mengikuti cuaca, tanpa teks cuaca/suhu/lokasi/live. Isi tetap simpel nomor bus, rute, dan jam; 2×2 besar utuh, tanpa garis rute atau informasi dobel.
+- APK: `Eumseong-Bus-Radar-v3.10.apk`, versionCode 22, package `id.eumseong.busradar`.
+
 ## v3.9
 
 - Widget Ringkas 2×2 diperbaiki: elemen `Space` bukan RemoteViews yang membuat preview kosong dan widget tidak dapat ditambahkan dibuang. Semua enam varian kini memakai layout RemoteViews sah, preview khusus bercontoh terbaca, dan deskripsi per varian. Widget 2×2 dirombak besar: rute ringkas 16sp, label 13sp, jam berangkat 34sp, jam tiba 15sp, tombol refresh/alarm di baris sendiri. Background Sailfish simpel, tanpa garis rute, tanpa dobel, tanpa teks cuaca.

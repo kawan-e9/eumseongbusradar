@@ -11,19 +11,23 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
+import android.graphics.Path;
 import android.graphics.Paint;
+import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.os.SystemClock;
 import android.view.View;
 import android.widget.RemoteViews;
 
+import java.util.Calendar;
 import java.util.Random;
 
 /**
  * Widget Eumseong Bus Radar: nomor bus, rute, dan jam saja.
- * Ambience Sailfish digambar sebagai bitmap native dan hanya mewakili
- * cuaca/jam secara visual. Varian alarm memakai Chronometer sistem.
+ * Glass OriginOS interaktif digambar sebagai bitmap native: kaca buram
+ * elegan yang hanya mewakili cuaca/jam secara visual, tanpa teks cuaca.
+ * Varian alarm memakai Chronometer sistem.
  */
 public abstract class BusWidgetProviderBase extends AppWidgetProvider {
     static final String PREFS = "bus_widget";
@@ -134,7 +138,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 openIntent(context, 300 + variant.ordinal(), "alarm"));
 
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        views.setImageViewBitmap(R.id.widget_scene, drawAmbience(prefs, variant));
+        views.setImageViewBitmap(R.id.widget_scene, drawOriginGlassAmbience(prefs, variant));
         if (!prefs.getBoolean(KEY_HAS_DATA, false)) {
             bindNoData(views, variant);
             return views;
@@ -218,8 +222,9 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         }
     }
 
-    // Sailfish ambience: gelap simpel dan cuaca samar, tanpa garis rute atau gambar bus.
-    private static Bitmap drawAmbience(SharedPreferences prefs, Variant variant) {
+    // Glass OriginOS interaktif: kaca buram elegan, cuaca/jam samar di dalamnya.
+    // Khusus widget; tanpa garis rute, gambar bus, atau teks cuaca/suhu/lokasi/live.
+    private static Bitmap drawOriginGlassAmbience(SharedPreferences prefs, Variant variant) {
         int w = variant == Variant.STRIP ? 640 : variant == Variant.MINI ? 320
                 : variant == Variant.COMPACT ? 340 : 546;
         int h = variant == Variant.STRIP || variant == Variant.MINI ? 112
@@ -234,52 +239,141 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 || code == 51 || code == 53 || code == 55 || (code >= 61 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
         boolean snow = prefs.getFloat(KEY_WEATHER_SNOW, 0f) > 0 || (code >= 71 && code <= 77) || code == 85 || code == 86;
         boolean fog = code == 45 || code == 48;
-        int top, mid, bottom;
-        if (snow) { top = Color.rgb(18, 34, 48); mid = Color.rgb(27, 52, 70); bottom = Color.rgb(12, 26, 38); }
-        else if (rain) { top = Color.rgb(8, 24, 38); mid = Color.rgb(16, 44, 62); bottom = Color.rgb(8, 22, 34); }
-        else if (fog) { top = Color.rgb(20, 34, 44); mid = Color.rgb(35, 54, 66); bottom = Color.rgb(14, 28, 38); }
-        else if (!day) { top = Color.rgb(4, 12, 24); mid = Color.rgb(10, 28, 46); bottom = Color.rgb(6, 18, 30); }
-        else if (cloud > 75) { top = Color.rgb(16, 36, 52); mid = Color.rgb(28, 58, 78); bottom = Color.rgb(12, 32, 46); }
-        else { top = Color.rgb(10, 42, 64); mid = Color.rgb(18, 72, 96); bottom = Color.rgb(10, 36, 52); }
-        p.setShader(new LinearGradient(0, 0, w, h, new int[]{top, mid, bottom}, null, Shader.TileMode.CLAMP));
+        int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        boolean dawn = hour >= 5 && hour < 8;
+        boolean dusk = hour >= 17 && hour < 20;
+
+        // Palet kaca OriginOS: biru-abu translusen lembut, cukup gelap untuk teks putih/kuning.
+        int glassTop, glassMid, glassBottom;
+        if (snow) {
+            glassTop = Color.argb(232, 72, 96, 118); glassMid = Color.argb(238, 48, 70, 92); glassBottom = Color.argb(242, 28, 46, 64);
+        } else if (rain) {
+            glassTop = Color.argb(236, 44, 66, 88); glassMid = Color.argb(240, 30, 52, 74); glassBottom = Color.argb(244, 18, 36, 54);
+        } else if (fog) {
+            glassTop = Color.argb(232, 76, 96, 112); glassMid = Color.argb(238, 54, 74, 92); glassBottom = Color.argb(242, 34, 52, 70);
+        } else if (!day) {
+            glassTop = Color.argb(238, 34, 48, 72); glassMid = Color.argb(242, 22, 36, 58); glassBottom = Color.argb(246, 12, 24, 40);
+        } else if (dawn || dusk) {
+            glassTop = Color.argb(232, 92, 82, 104); glassMid = Color.argb(238, 58, 66, 92); glassBottom = Color.argb(242, 32, 48, 70);
+        } else if (cloud > 75) {
+            glassTop = Color.argb(234, 62, 84, 106); glassMid = Color.argb(240, 42, 64, 88); glassBottom = Color.argb(244, 26, 44, 64);
+        } else {
+            glassTop = Color.argb(232, 58, 92, 122); glassMid = Color.argb(238, 38, 70, 100); glassBottom = Color.argb(242, 24, 50, 76);
+        }
+
+        float radius = Math.min(w, h) * 0.14f;
+        RectF glassBounds = new RectF(1f, 1f, w - 1f, h - 1f);
+        Path glassPath = new Path();
+        glassPath.addRoundRect(glassBounds, radius, radius, Path.Direction.CW);
+        c.save();
+        c.clipPath(glassPath);
+
+        // Lapisan dasar kaca: gradasi langit diagonal yang halus.
+        p.setShader(new LinearGradient(0, 0, w, h,
+                new int[]{glassTop, glassMid, glassBottom},
+                new float[]{0f, 0.52f, 1f}, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, h, p);
         p.setShader(null);
-        // Cahaya ambience lembut di kanan atas, tidak menutupi teks.
-        float glowX = w * .86f, glowY = h * .16f, glowR = Math.min(w, h) * .42f;
-        p.setShader(new android.graphics.RadialGradient(glowX, glowY, glowR,
-                new int[]{day ? Color.argb(72, 255, 213, 120) : Color.argb(64, 210, 226, 255), Color.TRANSPARENT},
-                null, Shader.TileMode.CLAMP));
-        c.drawCircle(glowX, glowY, glowR, p); p.setShader(null);
-        p.setColor(day ? Color.argb(150, 255, 220, 130) : Color.argb(170, 240, 246, 255));
-        c.drawCircle(glowX, glowY, Math.max(7f, Math.min(w, h) * .055f), p);
+
+        // Cahaya matahari/bulan bergerak mengikuti jam, sangat samar di balik kaca.
+        float dayProgress = Math.max(0f, Math.min(1f, (hour - 6f) / 12f));
+        float nightHour = hour >= 18 ? hour - 18f : hour + 6f;
+        float nightProgress = Math.max(0f, Math.min(1f, nightHour / 12f));
+        float lightProgress = day ? dayProgress : nightProgress;
+        float glowX = w * (0.16f + 0.68f * lightProgress);
+        float glowY = h * (0.34f - 0.20f * (float) Math.sin(Math.PI * lightProgress));
+        float glowR = Math.min(w, h) * 0.62f;
+        int glowColor = dawn || dusk ? Color.argb(54, 255, 190, 132)
+                : day ? Color.argb(48, 255, 226, 168) : Color.argb(46, 190, 216, 255);
+        p.setShader(new RadialGradient(glowX, glowY, glowR,
+                new int[]{glowColor, Color.TRANSPARENT}, null, Shader.TileMode.CLAMP));
+        c.drawCircle(glowX, glowY, glowR, p);
+        p.setShader(null);
+        p.setColor(day ? Color.argb(88, 255, 236, 190) : Color.argb(96, 238, 245, 255));
+        c.drawCircle(glowX, glowY, Math.max(5f, Math.min(w, h) * 0.038f), p);
+
         Random random = new Random(42);
-        if (!day && cloud < 55 && !rain && !snow) {
-            p.setColor(Color.argb(120, 255, 255, 255));
-            for (int i = 0; i < 42; i++) c.drawCircle(random.nextFloat() * w, random.nextFloat() * h * .55f, 1.2f, p);
+        if (!day && cloud < 55 && !rain && !snow && !fog) {
+            p.setColor(Color.argb(72, 255, 255, 255));
+            for (int i = 0; i < 30; i++) {
+                c.drawCircle(random.nextFloat() * w, random.nextFloat() * h * 0.58f, 1.1f, p);
+            }
         }
-        int clouds = Math.max(1, Math.round(cloud / 24f));
-        p.setColor(Color.argb(day ? 42 : 34, 255, 255, 255));
+
+        // Awan buram besar dan tipis, jumlahnya mengikuti tutupan awan.
+        int clouds = Math.max(1, Math.min(5, Math.round(cloud / 22f)));
         for (int i = 0; i < clouds; i++) {
-            float cx = w * (.18f + .2f * i), cy = h * (.12f + .05f * (i % 3));
-            c.drawOval(new RectF(cx - w*.13f, cy - h*.07f, cx + w*.13f, cy + h*.07f), p);
+            float cx = w * (0.14f + 0.19f * i);
+            float cy = h * (0.16f + 0.07f * (i % 3));
+            p.setShader(new RadialGradient(cx, cy, w * 0.20f,
+                    new int[]{Color.argb(day ? 34 : 26, 255, 255, 255), Color.TRANSPARENT},
+                    null, Shader.TileMode.CLAMP));
+            c.drawOval(new RectF(cx - w * 0.20f, cy - h * 0.13f,
+                    cx + w * 0.20f, cy + h * 0.13f), p);
         }
+        p.setShader(null);
+
         if (rain) {
-            p.setColor(Color.argb(72, 190, 225, 255)); p.setStrokeWidth(1.6f);
-            for (int i = 0; i < 46; i++) { float x = random.nextFloat()*w, y = random.nextFloat()*h; c.drawLine(x, y, x-4, y+13, p); }
+            p.setColor(Color.argb(46, 205, 232, 255));
+            p.setStrokeWidth(1.3f);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            for (int i = 0; i < 38; i++) {
+                float x = random.nextFloat() * w, y = random.nextFloat() * h;
+                c.drawLine(x, y, x - 3f, y + 11f, p);
+            }
         }
         if (snow) {
-            p.setColor(Color.argb(110, 255, 255, 255));
-            for (int i = 0; i < 54; i++) c.drawCircle(random.nextFloat()*w, random.nextFloat()*h, 1.7f, p);
+            p.setColor(Color.argb(82, 255, 255, 255));
+            for (int i = 0; i < 42; i++) {
+                c.drawCircle(random.nextFloat() * w, random.nextFloat() * h, 1.6f, p);
+            }
         }
         if (fog) {
-            p.setColor(Color.argb(42, 220, 235, 245));
-            for (int i = 0; i < 3; i++) c.drawOval(new RectF(-w*.1f, h*(.3f+i*.16f), w*1.1f, h*(.42f+i*.16f)), p);
+            for (int i = 0; i < 3; i++) {
+                float cy = h * (0.34f + i * 0.18f);
+                p.setShader(new RadialGradient(w * 0.5f, cy, w * 0.58f,
+                        new int[]{Color.argb(34, 235, 244, 250), Color.TRANSPARENT},
+                        null, Shader.TileMode.CLAMP));
+                c.drawOval(new RectF(-w * 0.12f, cy - h * 0.09f,
+                        w * 1.12f, cy + h * 0.09f), p);
+            }
+            p.setShader(null);
         }
-        // Tanpa teks keterangan cuaca/suhu/lokasi/live: ambience visual saja yang mewakili cuaca.
+
+        // Kilau kaca OriginOS: sapuan cahaya diagonal dari kiri atas, tidak ramai.
+        Path glassSheen = new Path();
+        glassSheen.moveTo(0, 0);
+        glassSheen.lineTo(w * 0.58f, 0);
+        glassSheen.lineTo(w * 0.24f, h);
+        glassSheen.lineTo(0, h);
+        glassSheen.close();
+        p.setShader(new LinearGradient(0, 0, w * 0.58f, h,
+                new int[]{Color.argb(42, 255, 255, 255), Color.argb(8, 255, 255, 255), Color.TRANSPARENT},
+                null, Shader.TileMode.CLAMP));
+        c.drawPath(glassSheen, p);
+        p.setShader(null);
+
+        // Pantulan bawah sangat tipis agar permukaan terasa berlapis.
+        p.setShader(new LinearGradient(0, h * 0.68f, 0, h,
+                new int[]{Color.TRANSPARENT, Color.argb(24, 255, 255, 255)},
+                null, Shader.TileMode.CLAMP));
+        c.drawRect(0, h * 0.68f, w, h, p);
+        p.setShader(null);
+        c.restore();
+
+        // Highlight tepi halus dan bayangan dalam tipis di sekeliling kaca.
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(1.6f);
+        p.setColor(Color.argb(104, 255, 255, 255));
+        c.drawRoundRect(new RectF(1.2f, 1.2f, w - 1.2f, h - 1.2f), radius, radius, p);
+        p.setStrokeWidth(1f);
+        p.setColor(Color.argb(42, 0, 0, 0));
+        float inset = Math.max(3f, Math.min(w, h) * 0.018f);
+        c.drawRoundRect(new RectF(inset, inset, w - inset, h - inset),
+                Math.max(4f, radius - inset), Math.max(4f, radius - inset), p);
+        p.setStyle(Paint.Style.FILL);
         return bitmap;
     }
-
-
 
     // Rute ringkas 2x2: nomor bus, asal, Seongbon bila dilewati, tujuan akhir.
     private static String compactRouteLine(String busNo, String route) {

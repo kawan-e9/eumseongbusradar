@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gerbang pra-push Eumseong Bus Radar v3.9."""
+"""Gerbang pra-push Eumseong Bus Radar v3.10."""
 import json
 import pathlib
 import re
@@ -46,16 +46,17 @@ for name in ["index.html", "style.css", "app.js", "sky.js", "sw.js", "build-apk.
              "app/src/main/res/xml/mini_bus_widget_info.xml",
              "app/src/main/res/drawable/ic_widget_refresh.xml",
              "app/src/main/res/drawable/ic_widget_alarm.xml",
-             "app/src/main/res/drawable/widget_bg.xml"]:
+             "app/src/main/res/drawable/widget_bg.xml",
+             "app/src/main/res/drawable/widget_glass_button.xml"]:
     path = ROOT / name
     check(path.exists(), f"berkas {name} ada")
     files[name] = path.read_text(errors="replace") if path.exists() else ""
 
 html, css, js, sky = files["index.html"], files["style.css"], files["app.js"], files["sky.js"]
-check("./style.css?v=3.9" in html and "./sky.js?v=3.9" in html and "./app.js?v=3.9" in html,
-      "index memuat style/sky/app v3.9")
+check("./style.css?v=3.10" in html and "./sky.js?v=3.10" in html and "./app.js?v=3.10" in html,
+      "index memuat style/sky/app v3.10")
 check("<style>" not in html and html.count("<script") == 3, "index modular tanpa style/script besar sebaris")
-check('APP_VERSION = "3.9"' in js, "APP_VERSION 3.9")
+check('APP_VERSION = "3.10"' in js, "APP_VERSION 3.10")
 check("선본" not in html + js, "typo 선본 tidak ada")
 check("성본" in html + js, "성본 benar")
 
@@ -134,12 +135,12 @@ check("hero-weather" not in html + js + css, "cuaca hero lama dibuang")
 manifest = files["app/src/main/AndroidManifest.xml"]
 build = files["build-apk.sh"]
 check('package="id.eumseong.busradar"' in manifest, "package lama dipertahankan")
-check('android:versionCode="21"' in manifest and 'android:versionName="3.9"' in manifest,
-      "manifest v3.9 versionCode 21")
-check("--version-code 21" in build and '--version-name "3.9"' in build, "build v3.9 versionCode 21")
-check("Eumseong-Bus-Radar-v3.9.apk" in build, "nama APK v3.9")
+check('android:versionCode="22"' in manifest and 'android:versionName="3.10"' in manifest,
+      "manifest v3.10 versionCode 22")
+check("--version-code 22" in build and '--version-name "3.10"' in build, "build v3.10 versionCode 22")
+check("Eumseong-Bus-Radar-v3.10.apk" in build, "nama APK v3.10")
 check("Eumseong Bus Radar" in files["app/src/main/res/values/strings.xml"], "label aplikasi")
-check("eumseong-bus-radar-v3.9" in files["sw.js"], "cache service worker v3.9")
+check("eumseong-bus-radar-v3.10" in files["sw.js"], "cache service worker v3.10")
 for asset in ["style.css", "app.js", "sky.js", "schedules.json"]:
     check(asset in files["sw.js"], f"cache memuat {asset}")
     check(asset in build, f"build menyalin {asset}")
@@ -163,8 +164,8 @@ check("setDecorFitsSystemWindows(true)" not in main_activity
       "konfigurasi notification bar tampil lama ditolak")
 check("env(safe-area-inset-bottom)" in css and "env(safe-area-inset-top)" in css,
       "dock dan konten aman safe-area/gesture bar")
-check("EumseongBusRadarApp/3.9" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
-      "UA APK v3.9")
+check("EumseongBusRadarApp/3.10" in files["app/src/main/java/id/eumseong/busradar/MainActivity.java"],
+      "UA APK v3.10")
 
 # Widget Android empat varian + jembatan data berlabel.
 widget_base = files["app/src/main/java/id/eumseong/busradar/BusWidgetProviderBase.java"]
@@ -267,9 +268,10 @@ check("position:static" in css and ".map-info-hud{position:static" in css
 check("widgetAmbiencePayload" in js and "sceneProgress" not in js and "weatherCode" in js
       and "busweatherchange" in js + sky,
       "payload widget hanya ambience visual, tanpa progres rute")
-check("drawAmbience" in widget_base and "drawBus" not in widget_base and "Sailfish ambience" in widget_base
+check("drawOriginGlassAmbience" in widget_base and "drawBus" not in widget_base
+      and "Glass OriginOS interaktif" in widget_base and "Sailfish" not in widget_base
       and "KEY_WEATHER_CODE" in widget_base and "KEY_SCENE_PROGRESS" not in widget_base,
-      "widget Sailfish gelap tanpa garis rute dan tanpa gambar bus")
+      "widget glass OriginOS interaktif tanpa garis rute dan tanpa gambar bus")
 check("ACTION_REFRESH" in widget_base and "widget_refresh" in widget_base
       and "widget_alarm_button" in widget_base and '"alarm"' in widget_base,
       "tombol refresh dan alarm widget")
@@ -312,9 +314,9 @@ check("grid-template-columns:92px minmax(0,1fr) 44px" in css and ".seg-btn{font-
       "kartu jadwal dan filter arah tidak patah per kata")
 check("calc(var(--nav-height) + 118px" in css and ".float-nav button{width:52px;height:52px" in css,
       "dock dan tombol Atas tidak menimpa konten terakhir")
-check("Color.rgb(10, 42, 64)" in widget_base and "Sailfish ambience: gelap simpel" in widget_base
+check("Color.argb(232, 58, 92, 122)" in widget_base and "kaca buram elegan" in widget_base
       and "drawBus" not in widget_base and all("centerCrop" not in files[f"app/src/main/res/layout/{n}.xml"] for n in ["widget_bus_strip","widget_bus_mini","widget_next_bus","widget_bus_compact","widget_bus_schedule","widget_bus_alarm"]),
-      "widget Sailfish gelap simpel tanpa bus dan tanpa centerCrop")
+      "widget glass OriginOS elegan tanpa bus dan tanpa centerCrop")
 check("640" in widget_base and "546" in widget_base and "shadowColor" in "".join(files.values()),
       "bitmap widget aman dan teks berbayang kontras")
 
@@ -361,8 +363,8 @@ check(not any(t in js + main_java for t in ["weatherTemp", "weatherLabel", "weat
       "payload widget tanpa suhu lokasi live")
 check("KEY_WEATHER_CODE" in widget_base and "KEY_WEATHER_IS_DAY" in widget_base
       and "KEY_WEATHER_CLOUD" in widget_base and "KEY_WEATHER_RAIN" in widget_base
-      and "KEY_WEATHER_SNOW" in widget_base and "Sailfish ambience" in widget_base,
-      "ambience Sailfish tetap mengikuti cuaca jam secara visual")
+      and "KEY_WEATHER_SNOW" in widget_base and "Glass OriginOS interaktif" in widget_base,
+      "glass OriginOS tetap mengikuti cuaca jam secara visual")
 check("Berangkat asal" in widget_base and "Tiba acuan" in widget_base
       and "KEY_ALARM" in widget_base and "KEY_COUNTDOWN_AT" in widget_base,
       "isi widget hanya nomor bus rute berangkat tiba dan alarm")
@@ -448,6 +450,35 @@ check(not any(f'android:autoSizeMinTextSize="{n}sp"' in all_widget_layouts
 check('android:textSize="16sp"' in compact_xml and 'android:textSize="34sp"' in compact_xml
       and 'android:textSize="15sp"' in compact_xml and compact_xml.count("<TextView") == 4,
       "widget 2x2 rute jam tiba terbaca besar")
+
+# v3.10 anti-regresi glass OriginOS interaktif khusus widget.
+widget_bg = files["app/src/main/res/drawable/widget_bg.xml"]
+widget_glass_button = files["app/src/main/res/drawable/widget_glass_button.xml"]
+check("drawOriginGlassAmbience" in widget_base and "glassTop" in widget_base
+      and "glassSheen" in widget_base and "Highlight tepi halus" in widget_base
+      and "bayangan dalam tipis" in widget_base and "clipPath(glassPath)" in widget_base
+      and "addRoundRect" in widget_base,
+      "bitmap widget kaca buram membulat, kilau, highlight tepi, bayangan dalam")
+check("Calendar.HOUR_OF_DAY" in widget_base and "dayProgress" in widget_base
+      and "nightProgress" in widget_base and "dawn" in widget_base and "dusk" in widget_base
+      and "glowX" in widget_base and "glowY" in widget_base,
+      "cahaya matahari/bulan glass bergerak mengikuti jam")
+check(all(t in widget_base for t in ["clouds", "if (rain)", "if (snow)", "if (fog)",
+                                     "KEY_WEATHER_CLOUD", "KEY_WEATHER_RAIN",
+                                     "KEY_WEATHER_SNOW", "KEY_WEATHER_PRECIP"]),
+      "awan hujan salju kabut glass mengikuti cuaca secara samar")
+check("Sailfish" not in widget_base + all_widget_layouts
+      and all_widget_layouts.count("Kaca OriginOS interaktif") == 6,
+      "enam widget memakai kaca OriginOS, bukan Sailfish")
+check("#E63A4E68" in widget_bg and "#66FFFFFF" in widget_bg
+      and 'android:radius="24dp"' in widget_bg and "<gradient" in widget_bg,
+      "preview/fallback widget memakai kaca translusen membulat berhighlight")
+check("#4DFFFFFF" in widget_glass_button and "#66FFFFFF" in widget_glass_button
+      and all_widget_layouts.count("@drawable/widget_glass_button") == 12,
+      "tombol refresh/alarm enam widget memakai kaca OriginOS")
+check(max(640*112, 320*112, 340*340, 546*256, 546*250) <= 140000
+      and "640" in widget_base and "546" in widget_base and "340" in widget_base,
+      "bitmap glass enam varian aman di bawah 140000 piksel")
 
 print("=== Gerbang pra-push Eumseong Bus Radar ===")
 for msg in oks:
