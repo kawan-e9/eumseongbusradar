@@ -1,5 +1,11 @@
 # Eumseong Bus Radar
 
+## v3.22
+
+- Perbaikan jam besar widget terpotong pada mode jam tiba halte acuan (tampil ±09:4, seharusnya ±09:42): ukuran jam utama kini sadar-panjang per varian (Tinggi 44→35, Ringkas 32→27, Mini 24→19 untuk jam 6 karakter berawalan ±) memakai DIP agar skala font perangkat tidak membesarkannya melewati kartu, plus auto-size layout sebagai pengaman kedua; jam tiba varian Lebar juga disesuaikan.
+- Cuaca widget diselaraskan dengan widget cuaca referensi pengguna: hujan gradasi biru medium terang dengan rintik halus dan satu awan kecil elegan di kanan atas, tanpa label nama cuaca/suhu; teks bus tetap terbaca.
+- APK: `Eumseong-Bus-Radar-v3.22.apk`, versionCode 34, package `id.eumseong.busradar`. Kunci tanda tangan sama dengan v3.20/v3.21, bisa ditimpa langsung.
+
 ## v3.21
 
 - Cuaca widget simpel gaya iPhone weather: tanpa label nama cuaca/suhu, awan tipis di tepi atas, hujan rintik kecil, salju keping kecil, kabut pita tipis, petir kilat kecil, matahari/bulan kecil; teks bus tetap jelas. Kunci tanda tangan sama dengan v3.20, bisa ditimpa langsung.

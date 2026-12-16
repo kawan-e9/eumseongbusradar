@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gerbang pra-push Eumseong Bus Radar v3.21 (web tetap v3.15)."""
+"""Gerbang pra-push Eumseong Bus Radar v3.22 (web tetap v3.15)."""
 import json
 import pathlib
 import re
@@ -139,10 +139,10 @@ check("hero-weather" not in html + js + css, "cuaca hero lama dibuang")
 manifest = files["app/src/main/AndroidManifest.xml"]
 build = files["build-apk.sh"]
 check('package="id.eumseong.busradar"' in manifest, "package lama dipertahankan")
-check('android:versionCode="33"' in manifest and 'android:versionName="3.21"' in manifest,
-      "manifest v3.21 versionCode 33")
-check("--version-code 33" in build and '--version-name "3.21"' in build, "build v3.21 versionCode 33")
-check("Eumseong-Bus-Radar-v3.21.apk" in build, "nama APK v3.21")
+check('android:versionCode="34"' in manifest and 'android:versionName="3.22"' in manifest,
+      "manifest v3.22 versionCode 34")
+check("--version-code 34" in build and '--version-name "3.22"' in build, "build v3.22 versionCode 34")
+check("Eumseong-Bus-Radar-v3.22.apk" in build, "nama APK v3.22")
 # v3.20: cuaca interaktif widget native Open-Meteo + cache + fallback.
 java_dir = ROOT / "app/src/main/java/id/eumseong/busradar"
 weather_java = (java_dir / "WidgetWeather.java").read_text(encoding="utf-8")
@@ -383,7 +383,7 @@ check(".app-shell{padding-top:max(26px,calc(env(safe-area-inset-top,0px) + 14px)
       and ".top-header{padding-top:14px}" in css,
       "judul turun aman dari punch hole kamera")
 
-# v3.21 cuaca widget subtil: tanpa label nama cuaca/suhu, deskripsi menyebut cuaca.
+# v3.22 cuaca widget subtil (sejak v3.21): tanpa label nama cuaca/suhu, deskripsi menyebut cuaca.
 widget_layouts = "".join(files[f"app/src/main/res/layout/{n}.xml"] for n in
     ["widget_bus_strip","widget_bus_mini","widget_next_bus","widget_bus_compact","widget_bus_schedule","widget_bus_alarm","widget_bus_tall"])
 widget_strings = files["app/src/main/res/values/strings.xml"]
@@ -720,6 +720,34 @@ for label, text, sp, avail in [
     ("compact tiba 12sp", "Tiba Seongbon ±16:07", 12, 130),
 ]:
     check(_w(text, sp) <= avail, f"simulasi {label}: {_w(text, sp):.0f}dp <= {avail}dp")
+
+# v3.22 anti-regresi jam utama terpotong mode tiba acuan (±09:42 tampil
+# ±09:4 di v3.21) dan cuaca hujan biru referensi.
+check("primaryTimeTextSize" in widget_base and "COMPLEX_UNIT_DIP" in widget_base
+      and "longTime ? 35f : 44f" in widget_base
+      and "longTime ? 27f : 32f" in widget_base
+      and "longTime ? 19f : 24f" in widget_base,
+      "jam utama sadar-panjang per varian dalam DIP (6 karakter mengecil)")
+check('android:autoSizeMaxTextSize="44sp"' in tall_layout
+      and 'android:autoSizeMinTextSize="30sp"' in tall_layout
+      and 'android:autoSizeMaxTextSize="32sp"' in compact_xml,
+      "layout jam utama match_parent + auto-size pengaman kedua")
+check("drawReferenceCloud" in widget_base and "overlayAlpha" in widget_base
+      and "Color.rgb(70, 108, 148)" in widget_base
+      and "Color.rgb(122, 156, 188)" in widget_base,
+      "hujan biru medium terang + awan kecil elegan seperti widget referensi")
+for label, text, sp, avail in [
+    ("tall berangkat 09:20 44", "09:20", 44, 132),
+    ("tall tiba ±09:42 35", "±09:42", 35, 132),
+    ("tall tiba terpanjang ±23:59 35", "±23:59", 35, 132),
+    ("compact berangkat 09:20 32", "09:20", 32, 130),
+    ("compact tiba ±09:42 27", "±09:42", 27, 130),
+    ("mini berangkat 09:20 24", "09:20", 24, 70),
+    ("mini tiba ±09:42 19", "±09:42", 19, 70),
+    ("lebar tiba ±09:42 22 setengah kolom", "±09:42", 22, 110),
+]:
+    check(_w(text, sp) <= avail, f"simulasi {label}: {_w(text, sp):.0f}dp <= {avail}dp")
+check(_w("±09:42", 44) > 132, "bukti bug lama: ±09:42 pada 44 melebihi lebar isi tall 132dp")
 
 print("=== Gerbang pra-push Eumseong Bus Radar ===")
 for msg in oks:

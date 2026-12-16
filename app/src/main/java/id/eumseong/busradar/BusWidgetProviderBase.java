@@ -184,6 +184,8 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_mini_route, anchorRouteLine);
                 views.setTextViewText(R.id.widget_mini_primary_label, passed ? "Sudah lewat" : primaryLabel);
                 views.setTextViewText(R.id.widget_mini_primary_time, primaryTime);
+                views.setTextViewTextSize(R.id.widget_mini_primary_time,
+                        TypedValue.COMPLEX_UNIT_DIP, primaryTimeTextSize(variant, primaryTime));
                 views.setTextViewText(R.id.widget_mini_secondary, secondaryLabel + " " + secondaryTime);
                 break;
             case COMPACT:
@@ -196,6 +198,8 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_compact_primary_label,
                         passed ? "Sudah lewat" : primaryLabel);
                 views.setTextViewText(R.id.widget_compact_primary_time, primaryTime);
+                views.setTextViewTextSize(R.id.widget_compact_primary_time,
+                        TypedValue.COMPLEX_UNIT_DIP, primaryTimeTextSize(variant, primaryTime));
                 views.setTextViewText(R.id.widget_compact_secondary, secondaryLabel + " " + secondaryTime);
                 break;
             case SCHEDULE:
@@ -223,6 +227,8 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_depart_time, departTime);
                 views.setTextViewText(R.id.widget_arrive_label, arriveLabel);
                 views.setTextViewText(R.id.widget_arrive_time, arriveTime);
+                views.setTextViewTextSize(R.id.widget_arrive_time,
+                        TypedValue.COMPLEX_UNIT_DIP, arriveTime.length() >= 6 ? 22f : 26f);
                 break;
         }
         return views;
@@ -240,7 +246,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         }
     }
 
-    // Kartu cuaca gaya iPhone weather yang simpel (v3.21): cuaca cukup diwakili
+    // Kartu cuaca gaya iPhone weather yang simpel (v3.22, sejak v3.21): cuaca cukup diwakili
     // visual halus saja — gradasi lembut, rintik/keping kecil, pita tipis —
     // tanpa label nama cuaca, tanpa suhu, dan awan tidak mendominasi,
     // agar teks bus terbaca jelas dan tidak bertumpuk. Digambar
@@ -276,30 +282,31 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 else drawMoonAndStars(c, p, w, h, unit, rnd);
                 break;
             case CLOUDY:
-                drawClouds(c, p, w, h, unit, rnd, snap.isDay ? 52 : 40, 3);
+                drawClouds(c, p, w, h, unit, rnd, snap.isDay ? 40 : 32, 2);
+                drawReferenceCloud(c, p, w, h, unit, snap.isDay ? 150 : 110);
                 break;
             case FOG:
                 drawClouds(c, p, w, h, unit, rnd, 34, 2);
                 drawFogBands(c, p, w, h, unit);
                 break;
             case RAIN:
-                drawClouds(c, p, w, h, unit, rnd, 44, 2);
                 drawRain(c, p, w, h, unit, rnd);
+                drawReferenceCloud(c, p, w, h, unit, snap.isDay ? 205 : 150);
                 break;
             case SNOW:
                 drawClouds(c, p, w, h, unit, rnd, 40, 2);
                 drawSnow(c, p, w, h, unit, rnd);
                 break;
             case THUNDER:
-                drawClouds(c, p, w, h, unit, rnd, 56, 3);
                 drawRain(c, p, w, h, unit, rnd);
+                drawReferenceCloud(c, p, w, h, unit, 170);
                 drawLightning(c, p, w, h, unit);
                 break;
         }
 
         // Lapisan navy tipis + penggelapan bawah: teks tetap terbaca di
         // langit cerah/salju sekalipun, warna cuaca tetap terlihat.
-        p.setColor(Color.argb(snap.state == WidgetWeather.State.SNOW ? 108 : 78, 10, 18, 30));
+        p.setColor(Color.argb(overlayAlpha(snap), 10, 18, 30));
         c.drawRect(0, 0, w, h, p);
         p.setShader(new LinearGradient(0, h * 0.45f, 0, h,
                 Color.TRANSPARENT, Color.argb(96, 8, 14, 24),
@@ -320,13 +327,15 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         // Gradasi halus khas iOS weather, diredupkan agar teks bus dominan.
         switch (snap.state) {
             case CLOUDY:
-                return snap.isDay ? new int[]{Color.rgb(72, 88, 108), Color.rgb(112, 128, 146)}
+                return snap.isDay ? new int[]{Color.rgb(84, 106, 132), Color.rgb(128, 150, 172)}
                         : new int[]{Color.rgb(24, 34, 50), Color.rgb(46, 60, 80)};
             case FOG:
                 return snap.isDay ? new int[]{Color.rgb(96, 110, 124), Color.rgb(140, 154, 166)}
                         : new int[]{Color.rgb(34, 44, 58), Color.rgb(68, 82, 96)};
             case RAIN:
-                return snap.isDay ? new int[]{Color.rgb(44, 66, 92), Color.rgb(84, 108, 134)}
+                // Biru hujan seperti widget cuaca referensi pengguna:
+                // gradasi biru medium terang, bukan navy gelap.
+                return snap.isDay ? new int[]{Color.rgb(70, 108, 148), Color.rgb(122, 156, 188)}
                         : new int[]{Color.rgb(14, 24, 40), Color.rgb(36, 54, 76)};
             case SNOW:
                 return snap.isDay ? new int[]{Color.rgb(92, 120, 150), Color.rgb(148, 174, 198)}
@@ -337,6 +346,32 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 return snap.isDay ? new int[]{Color.rgb(36, 102, 168), Color.rgb(96, 164, 214)}
                         : new int[]{Color.rgb(8, 18, 40), Color.rgb(28, 48, 82)};
         }
+    }
+
+    private static int overlayAlpha(WidgetWeather.Snapshot snap) {
+        // Hujan/cerah siang dibiarkan biru terang seperti widget cuaca
+        // referensi; salju tetap lebih diredupkan agar teks terbaca.
+        switch (snap.state) {
+            case SNOW: return 108;
+            case RAIN: return snap.isDay ? 34 : 52;
+            case CLEAR: return snap.isDay ? 30 : 62;
+            case CLOUDY: return snap.isDay ? 46 : 62;
+            case FOG: return 58;
+            case THUNDER: default: return 70;
+        }
+    }
+
+    private static void drawReferenceCloud(Canvas c, Paint p, int w, int h,
+                                           float unit, int alpha) {
+        // Satu awan kecil elegan di kanan atas seperti ikon widget cuaca
+        // referensi, tidak mendominasi dan tanpa label/suhu.
+        float cx = w - 34f * unit, cy = 30f * unit, r = 10f * unit;
+        p.setColor(Color.argb(alpha, 248, 251, 255));
+        c.drawCircle(cx - r * 0.95f, cy + r * 0.18f, r * 0.72f, p);
+        c.drawCircle(cx - r * 0.15f, cy - r * 0.28f, r * 0.95f, p);
+        c.drawCircle(cx + r * 0.78f, cy + r * 0.12f, r * 0.78f, p);
+        c.drawRoundRect(new RectF(cx - r * 1.65f, cy + r * 0.05f,
+                cx + r * 1.55f, cy + r * 0.78f), r * 0.36f, r * 0.36f, p);
     }
 
     private static void drawSun(Canvas c, Paint p, int w, int h, float unit) {
@@ -380,15 +415,17 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
     }
 
     private static void drawRain(Canvas c, Paint p, int w, int h, float unit, Random rnd) {
-        // Rintik kecil dan tipis saja, tanpa percikan di dasar.
+        // Rintik kecil halus seperti widget cuaca referensi: garis
+        // tipis miring sedikit, tersebar merata, tanpa percikan di dasar.
         p.setStrokeCap(Paint.Cap.ROUND);
-        for (int i = 0; i < 30; i++) {
+        int drops = Math.max(34, (w * h) / 2600);
+        for (int i = 0; i < drops; i++) {
             float x = rnd.nextFloat() * (w + 16f * unit);
             float y = rnd.nextFloat() * h;
-            float len = (5f + rnd.nextFloat() * 5f) * unit;
-            p.setStrokeWidth((0.7f + rnd.nextFloat() * 0.5f) * unit);
-            p.setColor(Color.argb(45 + rnd.nextInt(55), 190, 225, 255));
-            c.drawLine(x, y, x - len * 0.28f, y + len, p);
+            float len = (6f + rnd.nextFloat() * 7f) * unit;
+            p.setStrokeWidth((0.55f + rnd.nextFloat() * 0.45f) * unit);
+            p.setColor(Color.argb(38 + rnd.nextInt(72), 225, 240, 255));
+            c.drawLine(x, y, x - len * 0.18f, y + len, p);
         }
     }
 
@@ -479,6 +516,20 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         return busNo.length() >= 5 ? 19f : 23f;
     }
 
+    // Jam utama sadar-panjang (v3.22): mode tiba halte acuan menambah "±"
+    // menjadi 6 karakter (mis. ±09:42) yang pada 44sp melebihi lebar isi
+    // dua sel (~132dp) sehingga digit terakhir terpotong (tampil ±09:4).
+    // Ukuran diturunkan per varian dan memakai DIP agar skala font
+    // perangkat tidak membesarkannya lagi melewati kartu.
+    private static float primaryTimeTextSize(Variant variant, String time) {
+        boolean longTime = time != null && time.length() >= 6;
+        switch (variant) {
+            case TALL: return longTime ? 35f : 44f;
+            case MINI: return longTime ? 19f : 24f;
+            case COMPACT: default: return longTime ? 27f : 32f;
+        }
+    }
+
     private static String compactRouteOnly(String route, boolean tall) {
         String[] part = routeParts("", route);
         boolean viaSeongbon = "1".equals(part[3])
@@ -548,6 +599,8 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_mini_route, title);
                 views.setTextViewText(R.id.widget_mini_primary_label, "Berangkat asal");
                 views.setTextViewText(R.id.widget_mini_primary_time, "--:--");
+                views.setTextViewTextSize(R.id.widget_mini_primary_time,
+                        TypedValue.COMPLEX_UNIT_DIP, 24f);
                 views.setTextViewText(R.id.widget_mini_secondary, "Tiba acuan ±--:--");
                 break;
             case COMPACT:
@@ -558,6 +611,8 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_compact_route, "Buka aplikasi");
                 views.setTextViewText(R.id.widget_compact_primary_label, "Berangkat asal");
                 views.setTextViewText(R.id.widget_compact_primary_time, "--:--");
+                views.setTextViewTextSize(R.id.widget_compact_primary_time,
+                        TypedValue.COMPLEX_UNIT_DIP, variant == Variant.TALL ? 44f : 32f);
                 views.setTextViewText(R.id.widget_compact_secondary, "Tiba acuan ±--:--");
                 break;
             case SCHEDULE:

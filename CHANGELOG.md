@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.22 — 16 Desember 2026
+
+- Perbaikan bug uji v3.21: jam besar widget Tinggi terpotong pada mode jam tiba halte acuan (±09:4, seharusnya ±09:42) karena jam 6 karakter pada 44sp melebihi lebar isi dua sel. Ukuran jam utama kini sadar-panjang di semua varian berjam utama (Tinggi 35, Ringkas 27, Mini 19 untuk 6 karakter; ukuran penuh untuk 5 karakter) dalam DIP, layout jam match_parent + auto-size sebagai pengaman, jam tiba Lebar 22 untuk 6 karakter, hitung mundur Alarm match_parent agar auto-size bekerja.
+- Cuaca widget dibuat semirip widget cuaca referensi pengguna: hujan biru medium terang (bukan navy gelap), rintik halus tersebar, satu awan kecil elegan kanan atas untuk hujan/mendung/petir, lapisan peredup per keadaan; tetap tanpa label nama cuaca dan suhu, teks bus terbaca.
+- Ditandatangani kunci tetap yang sama dengan v3.20/v3.21, bisa ditimpa langsung tanpa uninstall.
+- APK: `Eumseong-Bus-Radar-v3.22.apk`, versionCode 34, package `id.eumseong.busradar`.
+
 ## v3.21 — 16 Desember 2026
 
 - Cuaca widget dibuat simpel gaya iPhone weather sesudah uji v3.20 terasa terlalu ramai: label nama cuaca dan suhu (mis. "Hujan 3°") dihapus total, awan besar diganti awan tipis memipih di tepi atas, hujan cukup rintik kecil tipis tanpa percikan, salju keping kecil tanpa tumpukan, kabut tiga pita tipis, petir kilat kecil, cerah matahari kecil tanpa sinar, malam bintang halus dan bulan kecil. Gradasi langit diredupkan dan lapisan navy diperkuat agar teks bus terbaca jelas dan tidak bertumpuk.

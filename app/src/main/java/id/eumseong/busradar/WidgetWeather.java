@@ -13,7 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Calendar;
 
 /**
- * Cuaca interaktif widget subtil (v3.21, sejak v3.20): kartu widget berubah mengikuti cuaca
+ * Cuaca interaktif widget subtil (v3.22, sejak v3.20): kartu widget berubah mengikuti cuaca
  * Daeso/Eumseong hari ini. Sumber Open-Meteo tanpa kunci API, sama dengan
  * sky.js di aplikasi. Diambil native saat refresh widget berjalan (alarm
  * per menit v3.19), jadi tidak perlu membuka aplikasi. Cache 30 menit;
@@ -106,7 +106,7 @@ final class WidgetWeather {
         HttpURLConnection conn = (HttpURLConnection) new URL(URL_TEXT).openConnection();
         conn.setConnectTimeout(8000);
         conn.setReadTimeout(8000);
-        conn.setRequestProperty("User-Agent", "EumseongBusRadar/3.21 widget");
+        conn.setRequestProperty("User-Agent", "EumseongBusRadar/3.22 widget");
         try {
             InputStream in = conn.getInputStream();
             ByteArrayOutputStream out = new ByteArrayOutputStream();
