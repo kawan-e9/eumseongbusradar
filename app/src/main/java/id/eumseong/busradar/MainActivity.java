@@ -3,6 +3,10 @@ package id.eumseong.busradar;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.DialogInterface;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
@@ -54,28 +58,74 @@ public class MainActivity extends Activity {
     private static final int REQ_WRITE_STORAGE = 1002;
     private WebView webView;
 
+    private static final int REQ_NOTIFICATION = 2002;
+    private static final int REQ_LOCATION = 2001;
+    private static final String ALARM_CHANNEL = "bus_alarm";
+
+    private boolean notificationOk() {
+        if (Build.VERSION.SDK_INT < 33) return true;
+        return checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean locationOk() {
+        return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** Minta izin notifikasi (Android 13+); dipanggil panduan & saat alarm dipasang. */
+    void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33 && !notificationOk()) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    REQ_NOTIFICATION);
+        }
+    }
+
     /**
-     * Panduan sekali jalan (v3.23) agar widget berganti sendiri di vivo:
-     * tanpa izin alarm exact + pengecualian hemat baterai, Android/vivo
-     * menunda alarm per menit berjam-jam dan widget hanya segar saat
-     * aplikasi dibuka. Ditunda 7 hari bila pengguna memilih "Nanti".
+     * Panduan izin optimal (v3.24, lanjutan v3.23): mencakup SEMUA izin
+     * yang perlu tindakan pengguna dan benar dipakai fitur — alarm exact
+     * + baterai (widget per menit, terutama vivo), notifikasi (alarm bus),
+     * lokasi (GPS peta). Izin normal (internet, jaringan, wake lock,
+     * getar, boot) otomatis dari sistem, tidak perlu panduan. Tombol
+     * membuka tindakan untuk izin yang belum beres; sisanya muncul lagi
+     * pada pembukaan berikutnya. "Nanti" menunda 7 hari.
      */
     private void maybeShowWidgetPermissionGuide() {
-        if (!WidgetRefreshScheduler.hasWidgets(this)) return;
-        boolean exactOk = WidgetRefreshScheduler.exactAlarmAllowed(this);
+        boolean hasWidgets = WidgetRefreshScheduler.hasWidgets(this);
+        boolean exactOk = !hasWidgets || WidgetRefreshScheduler.exactAlarmAllowed(this);
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-        boolean batteryOk = pm == null || pm.isIgnoringBatteryOptimizations(getPackageName());
-        if (exactOk && batteryOk) return;
+        boolean batteryOk = !hasWidgets || pm == null
+                || pm.isIgnoringBatteryOptimizations(getPackageName());
+        boolean notifOk = notificationOk();
+        boolean locOk = locationOk();
+        if (exactOk && batteryOk && notifOk && locOk) return;
         SharedPreferences prefs = getSharedPreferences("widget_guide", Context.MODE_PRIVATE);
         if (System.currentTimeMillis() < prefs.getLong("snoozeUntil", 0L)) return;
         StringBuilder msg = new StringBuilder(
-                "Agar widget bus berganti sendiri tiap menit tanpa membuka aplikasi, "
-                + "HP (terutama vivo) perlu dua izin ini:\n");
-        if (!exactOk) msg.append("\n1. Alarm & pengingat: izinkan untuk Eumseong Bus Radar.");
-        if (!batteryOk) msg.append("\n2. Baterai: pilih \"Tidak dibatasi\" / izinkan berjalan di latar belakang.");
-        msg.append("\n\nSesudahnya widget menampilkan jam update terakhir (↻) sebagai bukti.");
+                "Agar bus radar bekerja optimal, izin berikut belum beres:\n");
+        int n = 0;
+        if (!exactOk) msg.append("\n").append(++n)
+                .append(". Alarm & pengingat: izinkan, agar widget berganti tiap menit.");
+        if (!batteryOk) msg.append("\n").append(++n)
+                .append(". Baterai: pilih \"Tidak dibatasi\" / izinkan latar belakang, agar widget tidak ditunda HP.");
+        if (!notifOk) msg.append("\n").append(++n)
+                .append(". Notifikasi: izinkan, agar alarm bus muncul sebagai notifikasi.");
+        if (!locOk) msg.append("\n").append(++n)
+                .append(". Lokasi: izinkan, agar GPS peta menemukan halte/simpul terdekat.");
+        msg.append("\n\nIzin lain (internet cuaca, cek jaringan, getar alarm, "
+                + "hidup sesudah restart) otomatis dari sistem. "
+                + "Widget menampilkan jam update terakhir (\u21bb) sebagai bukti.");
+        // Kumpulkan tindakan yang belum beres; dialog Android maks 3 tombol
+        // (2 tindakan + Nanti), sisanya ditawarkan pembukaan berikutnya.
+        java.util.List<String[]> actions = new java.util.ArrayList<String[]>();
+        if (!exactOk) actions.add(new String[]{"Buka izin alarm", "alarm"});
+        if (!batteryOk) actions.add(new String[]{"Buka pengaturan baterai", "battery"});
+        if (!notifOk) actions.add(new String[]{"Izinkan notifikasi", "notif"});
+        if (!locOk) actions.add(new String[]{"Izinkan lokasi", "location"});
         AlertDialog.Builder b = new AlertDialog.Builder(this)
-                .setTitle("Widget agar update sendiri")
+                .setTitle("Izin agar optimal")
                 .setMessage(msg.toString())
                 .setNegativeButton("Nanti", new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) {
@@ -83,36 +133,100 @@ public class MainActivity extends Activity {
                                 System.currentTimeMillis() + 7L * 24 * 3600_000L).apply();
                     }
                 });
-        if (!exactOk) {
-            b.setPositiveButton("Buka izin alarm", new DialogInterface.OnClickListener() {
+        if (actions.size() > 0) {
+            final String kind = actions.get(0)[1];
+            b.setPositiveButton(actions.get(0)[0], new DialogInterface.OnClickListener() {
                 @Override public void onClick(DialogInterface d, int w) {
-                    try {
-                        startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                                Uri.parse("package:" + getPackageName())));
-                    } catch (Exception ignored) {}
+                    openPermissionAction(kind);
                 }
             });
         }
-        if (!batteryOk) {
-            b.setNeutralButton("Buka pengaturan baterai", new DialogInterface.OnClickListener() {
+        if (actions.size() > 1) {
+            final String kind = actions.get(1)[1];
+            b.setNeutralButton(actions.get(1)[0], new DialogInterface.OnClickListener() {
                 @Override public void onClick(DialogInterface d, int w) {
-                    try {
-                        startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                                Uri.parse("package:" + getPackageName())));
-                    } catch (Exception ignored) {
-                        try {
-                            startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
-                        } catch (Exception ignored2) {}
-                    }
+                    openPermissionAction(kind);
                 }
             });
         }
-        // Tampilkan sesudah layar utama siap, jangan menabrak izin lokasi.
         new android.os.Handler(android.os.Looper.getMainLooper())
                 .postDelayed(new Runnable() {
                     @Override public void run() { if (!isFinishing()) b.show(); }
                 }, 2500);
     }
+
+    private void openPermissionAction(String kind) {
+        try {
+            if ("alarm".equals(kind)) {
+                startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                        Uri.parse("package:" + getPackageName())));
+            } else if ("battery".equals(kind)) {
+                try {
+                    startActivity(new Intent(
+                            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                            Uri.parse("package:" + getPackageName())));
+                } catch (Exception ignored) {
+                    startActivity(new Intent(
+                            Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+                }
+            } else if ("notif".equals(kind)) {
+                if (Build.VERSION.SDK_INT >= 33
+                        && shouldShowRequestPermissionRationale(
+                                Manifest.permission.POST_NOTIFICATIONS)) {
+                    requestNotificationPermission();
+                } else if (Build.VERSION.SDK_INT >= 33 && !notificationOk()
+                        && getSharedPreferences("widget_guide", Context.MODE_PRIVATE)
+                                .getBoolean("notifAsked", false)) {
+                    // Sudah pernah diminta & ditolak permanen: ke pengaturan.
+                    Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                    i.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                    startActivity(i);
+                } else {
+                    getSharedPreferences("widget_guide", Context.MODE_PRIVATE)
+                            .edit().putBoolean("notifAsked", true).apply();
+                    requestNotificationPermission();
+                }
+            } else if ("location".equals(kind)) {
+                requestPermissions(new String[]{
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    /** Notifikasi native alarm bus (v3.24): jalur WebView tidak punya Notification API. */
+    void showAlarmNotification(String message) {
+        try {
+            NotificationManager nm = (NotificationManager)
+                    getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            if (Build.VERSION.SDK_INT >= 26
+                    && nm.getNotificationChannel(ALARM_CHANNEL) == null) {
+                NotificationChannel ch = new NotificationChannel(ALARM_CHANNEL,
+                        "Alarm bus", NotificationManager.IMPORTANCE_HIGH);
+                ch.setDescription("Pengingat bus yang akan berangkat");
+                ch.enableVibration(true);
+                nm.createNotificationChannel(ch);
+            }
+            Intent open = new Intent(this, MainActivity.class);
+            open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent pi = PendingIntent.getActivity(this, 0, open,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            Notification.Builder nb = Build.VERSION.SDK_INT >= 26
+                    ? new Notification.Builder(this, ALARM_CHANNEL)
+                    : new Notification.Builder(this);
+            nb.setSmallIcon(R.mipmap.ic_launcher)
+                    .setContentTitle("Eumseong Bus Radar")
+                    .setContentText(message == null ? "" : message)
+                    .setStyle(new Notification.BigTextStyle()
+                            .bigText(message == null ? "" : message))
+                    .setContentIntent(pi)
+                    .setAutoCancel(true)
+                    .setVibrate(new long[]{0, 200, 100, 200});
+            nm.notify(7001, nb.build());
+        } catch (Exception ignored) {}
+    }
+
     private ValueCallback<Uri[]> filePathCallback;
     private String pendingFileName;
     private String pendingMime;
@@ -562,6 +676,22 @@ public class MainActivity extends Activity {
                 updateWidgetData(data.toString());
             } catch (Exception ignored) {
             }
+        }
+
+        @JavascriptInterface
+        public void notifyAlarm(final String message) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() { showAlarmNotification(message); }
+            });
+        }
+
+        @JavascriptInterface
+        public void requestNotificationPermission() {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    MainActivity.this.requestNotificationPermission();
+                }
+            });
         }
 
         @JavascriptInterface

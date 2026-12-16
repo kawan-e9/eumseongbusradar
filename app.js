@@ -593,6 +593,7 @@
       else {
         state.alarms[busId] = { leadMin: Number(state.settings.leadMinutes) || 10, fired: false };
         showToast(`Alarm aktif ${state.settings.leadMinutes} menit sebelum bus.`);
+        try { if (window.AndroidBridge && AndroidBridge.requestNotificationPermission) AndroidBridge.requestNotificationPermission(); } catch (e) {}
         if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
       }
       saveState(); renderAll(true);
@@ -1511,7 +1512,8 @@ if (curDx > 52) {
           try { playBeep(); } catch (e) {}
           try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
           try {
-            if ("Notification" in window && Notification.permission === "granted") {
+            if (window.AndroidBridge && AndroidBridge.notifyAlarm) AndroidBridge.notifyAlarm(msg);
+            else if ("Notification" in window && Notification.permission === "granted") {
               new Notification("Eumseong Bus Radar", { body: msg });
             }
           } catch (e) {}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gerbang pra-push Eumseong Bus Radar v3.23 (web tetap v3.15)."""
+"""Gerbang pra-push Eumseong Bus Radar v3.24 (web tetap v3.15)."""
 import json
 import pathlib
 import re
@@ -139,10 +139,25 @@ check("hero-weather" not in html + js + css, "cuaca hero lama dibuang")
 manifest = files["app/src/main/AndroidManifest.xml"]
 build = files["build-apk.sh"]
 check('package="id.eumseong.busradar"' in manifest, "package lama dipertahankan")
-check('android:versionCode="35"' in manifest and 'android:versionName="3.23"' in manifest,
-      "manifest v3.23 versionCode 35")
-check("--version-code 35" in build and '--version-name "3.23"' in build, "build v3.23 versionCode 35")
-check("Eumseong-Bus-Radar-v3.23.apk" in build, "nama APK v3.23")
+check('android:versionCode="36"' in manifest and 'android:versionName="3.24"' in manifest,
+      "manifest v3.24 versionCode 36")
+check("--version-code 36" in build and '--version-name "3.24"' in build, "build v3.24 versionCode 36")
+check("Eumseong-Bus-Radar-v3.24.apk" in build, "nama APK v3.24")
+# v3.24: pola izin optimal jujur — hanya izin yang benar dipakai fitur.
+for perm in ["POST_NOTIFICATIONS", "VIBRATE", "ACCESS_NETWORK_STATE", "WAKE_LOCK",
+             "INTERNET", "RECEIVE_BOOT_COMPLETED", "ACCESS_FINE_LOCATION"]:
+    check(perm in manifest, f"manifest izin {perm} v3.24")
+for perm in ["ACCESS_BACKGROUND_LOCATION", "FOREGROUND_SERVICE", "CAMERA",
+             "RECORD_AUDIO", "READ_CONTACTS"]:
+    check(perm not in manifest, f"tanpa izin tak terpakai {perm}")
+_java = ROOT / "app/src/main/java/id/eumseong/busradar"
+_main = (_java / "MainActivity.java").read_text(encoding="utf-8")
+_weather = (_java / "WidgetWeather.java").read_text(encoding="utf-8")
+check("notifyAlarm" in files["app.js"] and "showAlarmNotification" in _main
+      and "POST_NOTIFICATIONS" in _main and "Izin agar optimal" in _main,
+      "notifikasi alarm native + panduan izin lengkap v3.24")
+check("isOnline" in _weather and "PARTIAL_WAKE_LOCK" in _weather,
+      "cuaca cek jaringan + wake lock sesaat v3.24")
 # v3.23: widget tidak berganti sendiri di vivo — tiga lapis penjadwalan.
 java_dir = ROOT / "app/src/main/java/id/eumseong/busradar"
 scheduler = (java_dir / "WidgetRefreshScheduler.java").read_text(encoding="utf-8")

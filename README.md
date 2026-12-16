@@ -1,5 +1,14 @@
 # Eumseong Bus Radar
 
+## v3.24
+
+- Pola izin optimal jujur: hanya izin yang benar dipakai fitur. Ditambah `POST_NOTIFICATIONS` (notifikasi alarm bus kini native lewat jembatan Android, karena WebView tidak punya Notification API), `VIBRATE` (getar alarm), `ACCESS_NETWORK_STATE` (cek online sebelum ambil cuaca Open-Meteo, offline memakai cache), dan `WAKE_LOCK` (tahan CPU maks 15 detik saat thread cuaca widget jalan agar tidak tertidur layar mati).
+- Sudah ada sebelumnya dan dipertahankan: `INTERNET` (cuaca/web), `RECEIVE_BOOT_COMPLETED` (widget hidup sesudah restart), `SCHEDULE_EXACT_ALARM` + `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (widget per menit), lokasi presisi/perkiraan (GPS peta), `WRITE_EXTERNAL_STORAGE` maks Android 9 (ekspor file lama).
+- Tidak diminta karena tidak dipakai: lokasi latar belakang, foreground service, kamera/mikrofon/kontak, dan sejenisnya.
+- Panduan izin di aplikasi diperluas mencakup semua izin yang perlu tindakan pengguna: alarm exact, baterai "Tidak dibatasi", notifikasi, dan lokasi; bisa ditunda 7 hari. Izin normal otomatis dari sistem.
+- Ditandatangani kunci tetap yang sama dengan v3.20–v3.23, bisa ditimpa langsung tanpa uninstall.
+- APK: `Eumseong-Bus-Radar-v3.24.apk`, versionCode 36, package `id.eumseong.busradar`.
+
 ## v3.23
 
 - Perbaikan bug uji v3.22 di HP nyata: widget masih tidak berganti sendiri, hanya segar saat aplikasi dibuka. Penyebab paling mungkin: izin `SCHEDULE_EXACT_ALARM` tidak dideklarasikan sehingga alarm per menit selalu inexact dan ditunda hemat baterai vivo/Doze; rantai alarm satu-kali yang mati tidak ada yang menghidupkan lagi.

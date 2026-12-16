@@ -1,14 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="id.eumseong.busradar"
-    android:versionCode="35"
-    android:versionName="3.23">
+    android:versionCode="36"
+    android:versionName="3.24">
 
     <uses-sdk
         android:minSdkVersion="26"
         android:targetSdkVersion="34" />
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- v3.24 pola izin optimal jujur: hanya izin yang benar dipakai fitur.
+         ACCESS_NETWORK_STATE: cek online sebelum ambil cuaca Open-Meteo.
+         WAKE_LOCK: tahan CPU sesaat saat thread cuaca/refresh widget jalan.
+         VIBRATE: getar alarm bus (navigator.vibrate + notifikasi native).
+         POST_NOTIFICATIONS: notifikasi alarm bus di Android 13+. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- v3.23: tanpa izin ini canScheduleExactAlarms() selalu false di
          Android 12+, alarm per menit jadi inexact dan ditunda vivo/Doze

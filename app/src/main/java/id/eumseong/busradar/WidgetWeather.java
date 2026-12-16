@@ -2,6 +2,10 @@ package id.eumseong.busradar;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.os.PowerManager;
 
 import org.json.JSONObject;
 
@@ -87,9 +91,25 @@ final class WidgetWeather {
         long age = System.currentTimeMillis() - prefs.getLong(KEY_FETCHED_AT, 0L);
         if (!force && age < STALE_MS) return;
         if (fetching) return;
+        // v3.24 ACCESS_NETWORK_STATE: offline jangan buang waktu/timeout,
+        // cache terakhir tetap dipakai.
+        if (!isOnline(app)) return;
         fetching = true;
         new Thread(new Runnable() {
             @Override public void run() {
+                // v3.24 WAKE_LOCK: thread ini jalan sesudah receiver/job
+                // selesai; tahan CPU sesaat (maks 15 dtk) agar fetch cuaca
+                // tidak tertidur di tengah jalan saat layar mati.
+                PowerManager.WakeLock lock = null;
+                try {
+                    PowerManager pm = (PowerManager)
+                            app.getSystemService(Context.POWER_SERVICE);
+                    if (pm != null) {
+                        lock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,
+                                "busradar:weather");
+                        lock.acquire(15000L);
+                    }
+                } catch (Exception ignored) {}
                 try {
                     fetch(app);
                     BusWidgetProviderBase.updateAll(app);
@@ -97,16 +117,34 @@ final class WidgetWeather {
                     // Offline/gagal: cache terakhir tetap dipakai.
                 } finally {
                     fetching = false;
+                    try {
+                        if (lock != null && lock.isHeld()) lock.release();
+                    } catch (Exception ignored) {}
                 }
             }
         }, "widget-weather").start();
+    }
+
+    private static boolean isOnline(Context context) {
+        try {
+            ConnectivityManager cm = (ConnectivityManager)
+                    context.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return true;
+            Network net = cm.getActiveNetwork();
+            if (net == null) return false;
+            NetworkCapabilities caps = cm.getNetworkCapabilities(net);
+            return caps != null
+                    && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        } catch (Exception ignored) {
+            return true; // gagal cek tidak boleh mematikan cuaca
+        }
     }
 
     private static void fetch(Context context) throws Exception {
         HttpURLConnection conn = (HttpURLConnection) new URL(URL_TEXT).openConnection();
         conn.setConnectTimeout(8000);
         conn.setReadTimeout(8000);
-        conn.setRequestProperty("User-Agent", "EumseongBusRadar/3.22 widget");
+        conn.setRequestProperty("User-Agent", "EumseongBusRadar/3.24 widget");
         try {
             InputStream in = conn.getInputStream();
             ByteArrayOutputStream out = new ByteArrayOutputStream();
