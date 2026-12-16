@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.26 — 16 Desember 2026
+
+- Bus berikutnya di layar kunci. Kit layar kunci vivo hanya menampilkan kit bawaan vivo/sistem dan Android menghapus widget layar kunci sejak 5.0, jadi widget pihak ketiga tidak muncul di daftar "Tambah kit". Jalur paling andal: notifikasi persisten senyap yang tampil penuh di layar kunci (nomor bus, jam berangkat, jam tiba, hitung mundur chronometer), berganti sendiri tiap menit lewat rantai refresh yang sama, bisa dimatikan dari tombol Matikan pada notifikasi atau dialog penjelasan sekali tampil di aplikasi.
+- Widget kedelapan kategori keyguard+home_screen (mini 2x1) didaftarkan agar muncul bila HP/launcher mendukung kit pihak ketiga, dan tetap bisa dipasang di layar utama.
+- Rantai refresh kini hidup juga untuk notifikasi layar kunci walau tidak ada widget terpasang.
+- Ditandatangani kunci tetap yang sama dengan v3.20–v3.25, bisa ditimpa langsung tanpa uninstall.
+- APK: `Eumseong-Bus-Radar-v3.26.apk`, versionCode 38, package `id.eumseong.busradar`.
+
 ## v3.25 — 16 Desember 2026
 
 - Ikon alarm dan refresh dibuang dari semua varian widget atas permintaan pengguna karena tidak terpakai; ketuk kartu tetap membuka aplikasi dan update widget berjalan otomatis per menit. Ruang yang bebas dipakai nomor bus lebih besar (2x2 26sp/empat digit 22sp, 2x3 25sp/21sp) dan rute lebar penuh tanpa padding cadangan tombol.

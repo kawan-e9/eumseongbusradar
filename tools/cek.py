@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gerbang pra-push Eumseong Bus Radar v3.25 (web tetap v3.15)."""
+"""Gerbang pra-push Eumseong Bus Radar v3.26 (web tetap v3.15)."""
 import json
 import pathlib
 import re
@@ -139,10 +139,28 @@ check("hero-weather" not in html + js + css, "cuaca hero lama dibuang")
 manifest = files["app/src/main/AndroidManifest.xml"]
 build = files["build-apk.sh"]
 check('package="id.eumseong.busradar"' in manifest, "package lama dipertahankan")
-check('android:versionCode="37"' in manifest and 'android:versionName="3.25"' in manifest,
-      "manifest v3.25 versionCode 37")
-check("--version-code 37" in build and '--version-name "3.25"' in build, "build v3.25 versionCode 37")
-check("Eumseong-Bus-Radar-v3.25.apk" in build, "nama APK v3.25")
+check('android:versionCode="38"' in manifest and 'android:versionName="3.26"' in manifest,
+      "manifest v3.26 versionCode 38")
+check("--version-code 38" in build and '--version-name "3.26"' in build, "build v3.26 versionCode 38")
+check("Eumseong-Bus-Radar-v3.26.apk" in build, "nama APK v3.26")
+# v3.26: bus di layar kunci — widget kategori keyguard + notifikasi
+# persisten (kit vivo hanya kit bawaan, pihak ketiga tidak ditampilkan).
+_java = ROOT / "app/src/main/java/id/eumseong/busradar"
+_lock = (_java / "LockScreenNotifier.java").read_text(encoding="utf-8")
+_lock_info = (ROOT / "app/src/main/res/xml/lockscreen_bus_widget_info.xml").read_text(encoding="utf-8")
+_sched = (_java / "WidgetRefreshScheduler.java").read_text(encoding="utf-8")
+_main = (_java / "MainActivity.java").read_text(encoding="utf-8")
+check('android:widgetCategory="keyguard|home_screen"' in _lock_info
+      and "LockScreenBusWidgetProvider" in manifest,
+      "widget kategori keyguard terdaftar v3.26")
+check("VISIBILITY_PUBLIC" in _lock and "setOngoing(true)" in _lock
+      and "setChronometerCountDown" in _lock and "IMPORTANCE_LOW" in _lock
+      and "ACTION_OFF" in _lock,
+      "notifikasi persisten layar kunci senyap + hitung mundur + tombol matikan v3.26")
+check("needsRefresh" in _sched and "LockScreenNotifier.enabled" in _sched,
+      "rantai refresh hidup untuk layar kunci walau tanpa widget v3.26")
+check("Bus di layar kunci" in _main and "setLockScreenNotification" in _main,
+      "dialog penjelasan layar kunci + jembatan pengaturan v3.26")
 # v3.24: pola izin optimal jujur — hanya izin yang benar dipakai fitur.
 for perm in ["POST_NOTIFICATIONS", "VIBRATE", "ACCESS_NETWORK_STATE", "WAKE_LOCK",
              "INTERNET", "RECEIVE_BOOT_COMPLETED", "ACCESS_FINE_LOCATION"]:

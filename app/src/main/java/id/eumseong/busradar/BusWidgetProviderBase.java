@@ -52,7 +52,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
     static final String KEY_UPDATED_AT = "updatedAt";
     private static final String ACTION_REFRESH = "id.eumseong.busradar.WIDGET_REFRESH";
 
-    enum Variant { STRIP, MINI, COMPACT, WIDE, SCHEDULE, ALARM, TALL }
+    enum Variant { STRIP, MINI, COMPACT, WIDE, SCHEDULE, ALARM, TALL, LOCKSCREEN }
 
     protected abstract Variant variant();
 
@@ -108,6 +108,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         updateVariant(context, manager, ScheduleBusWidgetProvider.class, Variant.SCHEDULE);
         updateVariant(context, manager, AlarmBusWidgetProvider.class, Variant.ALARM);
         updateVariant(context, manager, TallBusWidgetProvider.class, Variant.TALL);
+        updateVariant(context, manager, LockScreenBusWidgetProvider.class, Variant.LOCKSCREEN);
     }
 
     private static void updateVariant(Context context, AppWidgetManager manager, Class<?> cls, Variant variant) {
@@ -124,6 +125,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
             case SCHEDULE: return R.layout.widget_bus_schedule;
             case ALARM: return R.layout.widget_bus_alarm;
             case TALL: return R.layout.widget_bus_tall;
+            case LOCKSCREEN: return R.layout.widget_bus_mini;
             case WIDE: default: return R.layout.widget_next_bus;
         }
     }
@@ -179,6 +181,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                                 + " · " + arriveLabel + " " + arriveTime + updated);
                 break;
             case MINI:
+            case LOCKSCREEN:
                 views.setTextViewText(R.id.widget_mini_route, anchorRouteLine);
                 views.setTextViewText(R.id.widget_mini_primary_label, passed ? "Sudah lewat" : primaryLabel);
                 views.setTextViewText(R.id.widget_mini_primary_time, primaryTime);
@@ -250,6 +253,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
             case SCHEDULE: return ScheduleBusWidgetProvider.class;
             case ALARM: return AlarmBusWidgetProvider.class;
             case TALL: return TallBusWidgetProvider.class;
+            case LOCKSCREEN: return LockScreenBusWidgetProvider.class;
             case WIDE: default: return NextBusWidgetProvider.class;
         }
     }
@@ -260,9 +264,9 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
     // agar teks bus terbaca jelas dan tidak bertumpuk. Digambar
     // deterministik agar tidak berkedip tiap refresh per menit.
     private static Bitmap drawWeatherCard(Context context, Variant variant) {
-        int w = variant == Variant.STRIP ? 640 : variant == Variant.MINI ? 320
+        int w = variant == Variant.STRIP ? 640 : variant == Variant.MINI || variant == Variant.LOCKSCREEN ? 320
                 : variant == Variant.COMPACT ? 320 : variant == Variant.TALL ? 280 : 546;
-        int h = variant == Variant.STRIP || variant == Variant.MINI ? 112
+        int h = variant == Variant.STRIP || variant == Variant.MINI || variant == Variant.LOCKSCREEN ? 112
                 : variant == Variant.SCHEDULE ? 250 : variant == Variant.COMPACT ? 320
                 : variant == Variant.TALL ? 420 : 256;
         WidgetWeather.Snapshot snap = WidgetWeather.snapshot(context);
@@ -532,7 +536,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         boolean longTime = time != null && time.length() >= 6;
         switch (variant) {
             case TALL: return longTime ? 35f : 44f;
-            case MINI: return longTime ? 19f : 24f;
+            case MINI: case LOCKSCREEN: return longTime ? 19f : 24f;
             case COMPACT: default: return longTime ? 27f : 32f;
         }
     }
@@ -603,6 +607,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_strip_times, "Berangkat --:-- · Tiba ±--:--");
                 break;
             case MINI:
+            case LOCKSCREEN:
                 views.setTextViewText(R.id.widget_mini_route, title);
                 views.setTextViewText(R.id.widget_mini_primary_label, "Berangkat asal");
                 views.setTextViewText(R.id.widget_mini_primary_time, "--:--");

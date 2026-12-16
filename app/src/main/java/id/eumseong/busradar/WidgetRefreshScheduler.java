@@ -35,7 +35,7 @@ final class WidgetRefreshScheduler {
                 StripBusWidgetProvider.class, MiniBusWidgetProvider.class,
                 CompactBusWidgetProvider.class, NextBusWidgetProvider.class,
                 ScheduleBusWidgetProvider.class, AlarmBusWidgetProvider.class,
-                TallBusWidgetProvider.class
+                TallBusWidgetProvider.class, LockScreenBusWidgetProvider.class
         };
         for (Class<?> provider : providers) {
             if (manager.getAppWidgetIds(new ComponentName(context, provider)).length > 0) {
@@ -43,6 +43,12 @@ final class WidgetRefreshScheduler {
             }
         }
         return false;
+    }
+
+    /** Rantai refresh juga hidup untuk notifikasi layar kunci (v3.26),
+     *  walau tidak ada widget terpasang. */
+    static boolean needsRefresh(Context context) {
+        return hasWidgets(context) || LockScreenNotifier.enabled(context);
     }
 
     private static PendingIntent tickIntent(Context context) {
@@ -72,7 +78,7 @@ final class WidgetRefreshScheduler {
         Context app = context.getApplicationContext();
         AlarmManager alarms = (AlarmManager) app.getSystemService(Context.ALARM_SERVICE);
         JobScheduler jobs = (JobScheduler) app.getSystemService(Context.JOB_SCHEDULER_SERVICE);
-        if (!hasWidgets(app)) {
+        if (!needsRefresh(app)) {
             if (alarms != null) alarms.cancel(heartbeatIntent(app));
             if (jobs != null) jobs.cancel(JOB_ID);
             return;
@@ -97,7 +103,7 @@ final class WidgetRefreshScheduler {
         AlarmManager alarms = (AlarmManager) app.getSystemService(Context.ALARM_SERVICE);
         if (alarms == null) return;
         PendingIntent pending = tickIntent(app);
-        if (!hasWidgets(app)) {
+        if (!needsRefresh(app)) {
             alarms.cancel(pending);
             scheduleBackups(app);
             return;

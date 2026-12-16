@@ -13,6 +13,10 @@ import android.content.Intent;
 public class WidgetUpdateReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
+        if (LockScreenNotifier.ACTION_OFF.equals(intent.getAction())) {
+            LockScreenNotifier.setEnabled(context, false);
+            return;
+        }
         WidgetRefreshScheduler.schedule(context);
         WidgetDataRefresher.refresh(context);
     }

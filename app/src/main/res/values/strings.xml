@@ -7,6 +7,7 @@
     <string name="widget_compact_name">Bus Berikutnya Ringkas 2x2 — Eumseong</string>
     <string name="widget_tall_name">Bus Berikutnya Tinggi 2x3 — Eumseong</string>
     <string name="widget_schedule_name">Tiga Bus Berikutnya 4x3 — Eumseong</string>
+    <string name="widget_lockscreen_name">Bus Layar Kunci 2x1 — Eumseong</string>
     <string name="widget_alarm_name">Alarm Bus Besar 4x2 — Eumseong</string>
     <string name="widget_strip_description">Strip 4x1 kartu cuaca interaktif: nomor bus, rute, jam berangkat asal, dan jam tiba acuan.</string>
     <string name="widget_mini_description">Mini 2x1 kartu cuaca interaktif: nomor bus, rute ringkas, jam utama, dan jam kedua.</string>
@@ -14,5 +15,6 @@
     <string name="widget_compact_description">Ringkas 2x2 kartu cuaca interaktif: nomor bus besar sebaris refresh dan alarm, rute utuh, jam berangkat besar, dan jam tiba acuan.</string>
     <string name="widget_tall_description">Tinggi 2x3 kartu cuaca interaktif: nomor bus, rute utuh, jam berangkat besar, dan jam tiba acuan, mengisi penuh tiga sel.</string>
     <string name="widget_schedule_description">Besar 4x3 kartu cuaca interaktif: tiga bus berikutnya dengan rute, jam berangkat, dan jam tiba.</string>
+    <string name="widget_lockscreen_description">Mini 2x1 kategori keyguard untuk layar kunci bila HP mendukungnya; di vivo gunakan notifikasi persisten bus berikutnya dari aplikasi.</string>
     <string name="widget_alarm_description">Alarm 4x2 kartu cuaca interaktif: nomor bus, rute, hitung mundur, jam berangkat, dan jam tiba.</string>
 </resources>

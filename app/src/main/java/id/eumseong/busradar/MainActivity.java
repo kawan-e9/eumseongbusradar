@@ -93,7 +93,7 @@ public class MainActivity extends Activity {
      * pada pembukaan berikutnya. "Nanti" menunda 7 hari.
      */
     private void maybeShowWidgetPermissionGuide() {
-        boolean hasWidgets = WidgetRefreshScheduler.hasWidgets(this);
+        boolean hasWidgets = WidgetRefreshScheduler.needsRefresh(this);
         boolean exactOk = !hasWidgets || WidgetRefreshScheduler.exactAlarmAllowed(this);
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
         boolean batteryOk = !hasWidgets || pm == null
@@ -153,6 +153,43 @@ public class MainActivity extends Activity {
                 .postDelayed(new Runnable() {
                     @Override public void run() { if (!isFinishing()) b.show(); }
                 }, 2500);
+    }
+
+    /**
+     * Penjelasan layar kunci sekali tampil (v3.26): kit layar kunci vivo
+     * hanya kit bawaan, jadi bus berikutnya tampil sebagai notifikasi
+     * persisten yang hidup di layar kunci. Pengguna bisa mematikannya di
+     * sini atau dari tombol Matikan pada notifikasinya.
+     */
+    private void maybeShowLockScreenGuide() {
+        SharedPreferences prefs = getSharedPreferences("widget_guide", Context.MODE_PRIVATE);
+        if (prefs.getBoolean("lockGuideShown", false)) return;
+        prefs.edit().putBoolean("lockGuideShown", true).apply();
+        AlertDialog.Builder b = new AlertDialog.Builder(this)
+                .setTitle("Bus di layar kunci")
+                .setMessage("Kit layar kunci vivo hanya menampilkan kit bawaan vivo, "
+                        + "jadi widget bus tidak bisa masuk daftar \u201cTambah kit\u201d. "
+                        + "Sebagai gantinya bus berikutnya kini tampil sebagai notifikasi "
+                        + "persisten di layar kunci: nomor bus, jam berangkat, jam tiba, "
+                        + "dan hitung mundur, berganti sendiri tiap menit.\n\n"
+                        + "Pastikan notifikasi aplikasi diizinkan dan di pengaturan HP "
+                        + "notifikasi layar kunci ditampilkan. Matikan kapan saja dari "
+                        + "tombol Matikan pada notifikasinya.")
+                .setPositiveButton("Oke, nyalakan", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) {
+                        LockScreenNotifier.setEnabled(MainActivity.this, true);
+                        requestNotificationPermission();
+                    }
+                })
+                .setNegativeButton("Matikan", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) {
+                        LockScreenNotifier.setEnabled(MainActivity.this, false);
+                    }
+                });
+        new android.os.Handler(android.os.Looper.getMainLooper())
+                .postDelayed(new Runnable() {
+                    @Override public void run() { if (!isFinishing()) b.show(); }
+                }, 1200);
     }
 
     private void openPermissionAction(String kind) {
@@ -241,6 +278,7 @@ public class MainActivity extends Activity {
         WidgetDataRefresher.refresh(this);
         WidgetRefreshScheduler.schedule(this);
         maybeShowWidgetPermissionGuide();
+        maybeShowLockScreenGuide();
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#0C141D"));
@@ -692,6 +730,21 @@ public class MainActivity extends Activity {
                     MainActivity.this.requestNotificationPermission();
                 }
             });
+        }
+
+        @JavascriptInterface
+        public void setLockScreenNotification(final boolean on) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    LockScreenNotifier.setEnabled(MainActivity.this, on);
+                    if (on) requestNotificationPermission();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean isLockScreenNotificationOn() {
+            return LockScreenNotifier.enabled(MainActivity.this);
         }
 
         @JavascriptInterface
