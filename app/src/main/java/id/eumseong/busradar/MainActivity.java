@@ -2,6 +2,8 @@ package id.eumseong.busradar;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -16,6 +18,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.PowerManager;
+import android.provider.Settings;
 import android.os.Message;
 import android.provider.MediaStore;
 import android.util.Base64;
@@ -49,6 +53,66 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_WRITE_STORAGE = 1002;
     private WebView webView;
+
+    /**
+     * Panduan sekali jalan (v3.23) agar widget berganti sendiri di vivo:
+     * tanpa izin alarm exact + pengecualian hemat baterai, Android/vivo
+     * menunda alarm per menit berjam-jam dan widget hanya segar saat
+     * aplikasi dibuka. Ditunda 7 hari bila pengguna memilih "Nanti".
+     */
+    private void maybeShowWidgetPermissionGuide() {
+        if (!WidgetRefreshScheduler.hasWidgets(this)) return;
+        boolean exactOk = WidgetRefreshScheduler.exactAlarmAllowed(this);
+        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        boolean batteryOk = pm == null || pm.isIgnoringBatteryOptimizations(getPackageName());
+        if (exactOk && batteryOk) return;
+        SharedPreferences prefs = getSharedPreferences("widget_guide", Context.MODE_PRIVATE);
+        if (System.currentTimeMillis() < prefs.getLong("snoozeUntil", 0L)) return;
+        StringBuilder msg = new StringBuilder(
+                "Agar widget bus berganti sendiri tiap menit tanpa membuka aplikasi, "
+                + "HP (terutama vivo) perlu dua izin ini:\n");
+        if (!exactOk) msg.append("\n1. Alarm & pengingat: izinkan untuk Eumseong Bus Radar.");
+        if (!batteryOk) msg.append("\n2. Baterai: pilih \"Tidak dibatasi\" / izinkan berjalan di latar belakang.");
+        msg.append("\n\nSesudahnya widget menampilkan jam update terakhir (↻) sebagai bukti.");
+        AlertDialog.Builder b = new AlertDialog.Builder(this)
+                .setTitle("Widget agar update sendiri")
+                .setMessage(msg.toString())
+                .setNegativeButton("Nanti", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) {
+                        prefs.edit().putLong("snoozeUntil",
+                                System.currentTimeMillis() + 7L * 24 * 3600_000L).apply();
+                    }
+                });
+        if (!exactOk) {
+            b.setPositiveButton("Buka izin alarm", new DialogInterface.OnClickListener() {
+                @Override public void onClick(DialogInterface d, int w) {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                Uri.parse("package:" + getPackageName())));
+                    } catch (Exception ignored) {}
+                }
+            });
+        }
+        if (!batteryOk) {
+            b.setNeutralButton("Buka pengaturan baterai", new DialogInterface.OnClickListener() {
+                @Override public void onClick(DialogInterface d, int w) {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                Uri.parse("package:" + getPackageName())));
+                    } catch (Exception ignored) {
+                        try {
+                            startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+                        } catch (Exception ignored2) {}
+                    }
+                }
+            });
+        }
+        // Tampilkan sesudah layar utama siap, jangan menabrak izin lokasi.
+        new android.os.Handler(android.os.Looper.getMainLooper())
+                .postDelayed(new Runnable() {
+                    @Override public void run() { if (!isFinishing()) b.show(); }
+                }, 2500);
+    }
     private ValueCallback<Uri[]> filePathCallback;
     private String pendingFileName;
     private String pendingMime;
@@ -62,6 +126,7 @@ public class MainActivity extends Activity {
         // hidup setiap aplikasi dibuka (v3.19).
         WidgetDataRefresher.refresh(this);
         WidgetRefreshScheduler.schedule(this);
+        maybeShowWidgetPermissionGuide();
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#0C141D"));

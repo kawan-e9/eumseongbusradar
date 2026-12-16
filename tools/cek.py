@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gerbang pra-push Eumseong Bus Radar v3.22 (web tetap v3.15)."""
+"""Gerbang pra-push Eumseong Bus Radar v3.23 (web tetap v3.15)."""
 import json
 import pathlib
 import re
@@ -139,10 +139,33 @@ check("hero-weather" not in html + js + css, "cuaca hero lama dibuang")
 manifest = files["app/src/main/AndroidManifest.xml"]
 build = files["build-apk.sh"]
 check('package="id.eumseong.busradar"' in manifest, "package lama dipertahankan")
-check('android:versionCode="34"' in manifest and 'android:versionName="3.22"' in manifest,
-      "manifest v3.22 versionCode 34")
-check("--version-code 34" in build and '--version-name "3.22"' in build, "build v3.22 versionCode 34")
-check("Eumseong-Bus-Radar-v3.22.apk" in build, "nama APK v3.22")
+check('android:versionCode="35"' in manifest and 'android:versionName="3.23"' in manifest,
+      "manifest v3.23 versionCode 35")
+check("--version-code 35" in build and '--version-name "3.23"' in build, "build v3.23 versionCode 35")
+check("Eumseong-Bus-Radar-v3.23.apk" in build, "nama APK v3.23")
+# v3.23: widget tidak berganti sendiri di vivo — tiga lapis penjadwalan.
+java_dir = ROOT / "app/src/main/java/id/eumseong/busradar"
+scheduler = (java_dir / "WidgetRefreshScheduler.java").read_text(encoding="utf-8")
+receiver = (java_dir / "WidgetUpdateReceiver.java").read_text(encoding="utf-8")
+check("SCHEDULE_EXACT_ALARM" in manifest
+      and "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" in manifest,
+      "manifest izin alarm exact + pengecualian baterai v3.23")
+check("setInexactRepeating" in scheduler and "INTERVAL_FIFTEEN_MINUTES" in scheduler
+      and "JobScheduler" in scheduler and "setPersisted(true)" in scheduler,
+      "lapis cadangan heartbeat 15 menit + JobScheduler persisten")
+job = (java_dir / "WidgetRefreshJobService.java").read_text(encoding="utf-8")
+check("WidgetDataRefresher.refresh" in job and "WidgetRefreshScheduler.schedule" in job
+      and "BIND_JOB_SERVICE" in manifest, "job service refresh + hidupkan rantai alarm")
+check(receiver.index("WidgetRefreshScheduler.schedule") < receiver.index("WidgetDataRefresher.refresh"),
+      "receiver menjadwalkan tick dulu sebelum refresh")
+main_src = (java_dir / "MainActivity.java").read_text(encoding="utf-8")
+check("maybeShowWidgetPermissionGuide" in main_src
+      and "ACTION_REQUEST_SCHEDULE_EXACT_ALARM" in main_src
+      and "ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" in main_src,
+      "panduan izin widget di aplikasi")
+check("updatedSuffix" in files["app/src/main/java/id/eumseong/busradar/BusWidgetProviderBase.java"]
+      and "KEY_UPDATED_AT" in files["app/src/main/java/id/eumseong/busradar/BusWidgetProviderBase.java"],
+      "indikator jam update terakhir di widget")
 # v3.20: cuaca interaktif widget native Open-Meteo + cache + fallback.
 java_dir = ROOT / "app/src/main/java/id/eumseong/busradar"
 weather_java = (java_dir / "WidgetWeather.java").read_text(encoding="utf-8")

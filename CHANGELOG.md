@@ -1,5 +1,14 @@
 # Changelog
 
+## v3.23 — 16 Desember 2026
+
+- Perbaikan bug uji v3.22 di HP nyata: widget masih tidak berganti sendiri, hanya segar saat aplikasi dibuka. Penyebab paling mungkin: izin `SCHEDULE_EXACT_ALARM` tidak dideklarasikan sehingga alarm per menit selalu inexact dan ditunda hemat baterai vivo/Doze; rantai alarm satu-kali yang mati tidak ada yang menghidupkan lagi.
+- Tiga lapis penjadwalan: alarm per menit (exact bila diizinkan), heartbeat alarm berulang 15 menit, dan JobScheduler periodik persisten 15 menit yang hidup sesudah boot. Receiver menjadwalkan tick berikutnya sebelum refresh agar rantai tidak mati karena refresh gagal.
+- Panduan izin di aplikasi: bila alarm exact/baterai belum diizinkan, aplikasi menawarkan membuka pengaturan izin alarm dan baterai ("Tidak dibatasi"); bisa ditunda 7 hari.
+- Widget menampilkan indikator jam update terakhir (↻HH:MM) sebagai bukti berganti sendiri.
+- Ditandatangani kunci tetap yang sama dengan v3.20–v3.22, bisa ditimpa langsung tanpa uninstall.
+- APK: `Eumseong-Bus-Radar-v3.23.apk`, versionCode 35, package `id.eumseong.busradar`.
+
 ## v3.22 — 16 Desember 2026
 
 - Perbaikan bug uji v3.21: jam besar widget Tinggi terpotong pada mode jam tiba halte acuan (±09:4, seharusnya ±09:42) karena jam 6 karakter pada 44sp melebihi lebar isi dua sel. Ukuran jam utama kini sadar-panjang di semua varian berjam utama (Tinggi 35, Ringkas 27, Mini 19 untuk 6 karakter; ukuran penuh untuk 5 karakter) dalam DIP, layout jam match_parent + auto-size sebagai pengaman, jam tiba Lebar 22 untuk 6 karakter, hitung mundur Alarm match_parent agar auto-size bekerja.

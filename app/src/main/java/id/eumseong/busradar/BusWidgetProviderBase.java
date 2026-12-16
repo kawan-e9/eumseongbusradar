@@ -168,6 +168,9 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         String secondaryLabel = text(prefs, KEY_SECONDARY_LABEL, arriveLabel);
         String secondaryTime = text(prefs, KEY_SECONDARY_TIME, arriveTime);
         String alarm = text(prefs, KEY_ALARM, "");
+        // Indikator segar v3.23: jam update terakhir, agar terlihat apakah
+        // widget benar berganti sendiri tanpa membuka aplikasi.
+        String updated = updatedSuffix(prefs);
         long countdownAt = prefs.getLong(KEY_COUNTDOWN_AT, 0L);
         long remain = countdownAt - System.currentTimeMillis();
         boolean empty = prefs.getBoolean(KEY_EMPTY, false);
@@ -178,7 +181,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_strip_route, anchorRouteLine);
                 views.setTextViewText(R.id.widget_strip_times,
                         (passed ? "Sudah lewat · " : "") + departLabel + " " + departTime
-                                + " · " + arriveLabel + " " + arriveTime);
+                                + " · " + arriveLabel + " " + arriveTime + updated);
                 break;
             case MINI:
                 views.setTextViewText(R.id.widget_mini_route, anchorRouteLine);
@@ -186,7 +189,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_mini_primary_time, primaryTime);
                 views.setTextViewTextSize(R.id.widget_mini_primary_time,
                         TypedValue.COMPLEX_UNIT_DIP, primaryTimeTextSize(variant, primaryTime));
-                views.setTextViewText(R.id.widget_mini_secondary, secondaryLabel + " " + secondaryTime);
+                views.setTextViewText(R.id.widget_mini_secondary, secondaryLabel + " " + secondaryTime + updated);
                 break;
             case COMPACT:
             case TALL:
@@ -200,7 +203,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_compact_primary_time, primaryTime);
                 views.setTextViewTextSize(R.id.widget_compact_primary_time,
                         TypedValue.COMPLEX_UNIT_DIP, primaryTimeTextSize(variant, primaryTime));
-                views.setTextViewText(R.id.widget_compact_secondary, secondaryLabel + " " + secondaryTime);
+                views.setTextViewText(R.id.widget_compact_secondary, secondaryLabel + " " + secondaryTime + updated);
                 break;
             case SCHEDULE:
                 if (empty || text(prefs, KEY_UPCOMING, "").isEmpty()) {
@@ -214,7 +217,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_alarm_route, compactRouteLine(busNo, route));
                 bindChronometer(views, R.id.widget_alarm_countdown, remain, empty || passed);
                 views.setTextViewText(R.id.widget_alarm_times,
-                        departLabel + " " + departTime + " · " + arriveLabel + " " + arriveTime);
+                        departLabel + " " + departTime + " · " + arriveLabel + " " + arriveTime + updated);
                 boolean alarmActive = alarm.startsWith("Alarm aktif");
                 views.setViewVisibility(R.id.widget_alarm_status,
                         alarmActive || passed ? View.VISIBLE : View.GONE);
@@ -225,13 +228,23 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_route, compactRouteLine(busNo, route));
                 views.setTextViewText(R.id.widget_depart_label, passed ? "Sudah lewat" : departLabel);
                 views.setTextViewText(R.id.widget_depart_time, departTime);
-                views.setTextViewText(R.id.widget_arrive_label, arriveLabel);
+                views.setTextViewText(R.id.widget_arrive_label, arriveLabel + updated);
                 views.setTextViewText(R.id.widget_arrive_time, arriveTime);
                 views.setTextViewTextSize(R.id.widget_arrive_time,
                         TypedValue.COMPLEX_UNIT_DIP, arriveTime.length() >= 6 ? 22f : 26f);
                 break;
         }
         return views;
+    }
+
+    /** " · ↻09:45" dari KEY_UPDATED_AT, kosong bila belum pernah update. */
+    private static String updatedSuffix(SharedPreferences prefs) {
+        long at = prefs.getLong(KEY_UPDATED_AT, 0L);
+        if (at <= 0L) return "";
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(at);
+        return String.format(java.util.Locale.US, " · ↻%02d:%02d",
+                c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE));
     }
 
     private static Class<?> providerClass(Variant variant) {

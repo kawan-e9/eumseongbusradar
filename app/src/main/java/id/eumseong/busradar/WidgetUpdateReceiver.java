@@ -6,13 +6,14 @@ import android.content.Intent;
 
 /**
  * Penerima tick alarm per menit, boot, ganti jam/zona waktu, dan update APK.
- * Setiap kejadian menghitung ulang data widget secara native lalu menjadwalkan
- * tick berikutnya, jadi widget tidak bergantung pada aplikasi yang dibuka.
+ * Tick berikutnya dijadwalkan DULU sebelum refresh (v3.23): rantai alarm
+ * satu-kali tidak boleh mati hanya karena refresh gagal/lambat, karena
+ * tidak ada yang menghidupkannya lagi sampai aplikasi dibuka.
  */
 public class WidgetUpdateReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
-        WidgetDataRefresher.refresh(context);
         WidgetRefreshScheduler.schedule(context);
+        WidgetDataRefresher.refresh(context);
     }
 }

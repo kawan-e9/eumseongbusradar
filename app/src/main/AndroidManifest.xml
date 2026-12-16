@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="id.eumseong.busradar"
-    android:versionCode="34"
-    android:versionName="3.22">
+    android:versionCode="35"
+    android:versionName="3.23">
 
     <uses-sdk
         android:minSdkVersion="26"
@@ -10,6 +10,11 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- v3.23: tanpa izin ini canScheduleExactAlarms() selalu false di
+         Android 12+, alarm per menit jadi inexact dan ditunda vivo/Doze
+         berjam-jam. Pengguna mengizinkannya dari panduan di aplikasi. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission
@@ -117,5 +122,11 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+            <!-- Lapis ketiga refresh widget (v3.23): job periodik persisten
+             15 menit, hidup lagi sesudah boot walau rantai alarm mati. -->
+        <service
+            android:name=".WidgetRefreshJobService"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>
