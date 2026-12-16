@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.25 — 16 Desember 2026
+
+- Ikon alarm dan refresh dibuang dari semua varian widget atas permintaan pengguna karena tidak terpakai; ketuk kartu tetap membuka aplikasi dan update widget berjalan otomatis per menit. Ruang yang bebas dipakai nomor bus lebih besar (2x2 26sp/empat digit 22sp, 2x3 25sp/21sp) dan rute lebar penuh tanpa padding cadangan tombol.
+- Tulisan widget dibuat lebih bagus dan tidak kusam: teks utama putih bersih #FFFFFF, label biru muda terang #D9EAF8, jam kuning hangat #FFD54A, status hijau mint #6EE7B7, font sans-serif-medium, bayangan teks halus, dan lapisan peredup latar cuaca sedikit diperkuat agar warna tidak nabrak di cerah/hujan/salju.
+- Ditandatangani kunci tetap yang sama dengan v3.20–v3.24, bisa ditimpa langsung tanpa uninstall.
+- APK: `Eumseong-Bus-Radar-v3.25.apk`, versionCode 37, package `id.eumseong.busradar`.
+
 ## v3.24 — 16 Desember 2026
 
 - Pola izin optimal jujur: hanya izin yang benar dipakai fitur. Ditambah `POST_NOTIFICATIONS` (notifikasi alarm bus kini native lewat jembatan Android, karena WebView tidak punya Notification API), `VIBRATE` (getar alarm), `ACCESS_NETWORK_STATE` (cek online sebelum ambil cuaca Open-Meteo, offline memakai cache), dan `WAKE_LOCK` (tahan CPU maks 15 detik saat thread cuaca widget jalan agar tidak tertidur layar mati).

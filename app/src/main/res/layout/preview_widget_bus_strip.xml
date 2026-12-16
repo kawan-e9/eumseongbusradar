@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg">
 <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="vertical" android:padding="12dp">
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2" android:text="900번 · 무극 → 성본" android:textColor="#F3F6FA" android:textSize="16sp" android:textStyle="bold"/>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:maxLines="1" android:ellipsize="end" android:text="Berangkat 15:15 · Tiba ±15:27" android:textColor="#F5D800" android:textSize="16sp" android:textStyle="bold"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2" android:text="900번 · 무극 → 성본" android:textColor="#FFFFFF" android:textSize="16sp" android:fontFamily="sans-serif-medium" android:textStyle="bold" android:shadowColor="#590A1626" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:maxLines="1" android:ellipsize="end" android:text="Berangkat 15:15 · Tiba ±15:27" android:textColor="#FFD54A" android:textSize="16sp" android:fontFamily="sans-serif-medium" android:textStyle="bold" android:shadowColor="#590A1626" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3"/>
 </LinearLayout>
 </FrameLayout>

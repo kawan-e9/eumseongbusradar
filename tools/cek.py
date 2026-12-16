@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gerbang pra-push Eumseong Bus Radar v3.24 (web tetap v3.15)."""
+"""Gerbang pra-push Eumseong Bus Radar v3.25 (web tetap v3.15)."""
 import json
 import pathlib
 import re
@@ -139,10 +139,10 @@ check("hero-weather" not in html + js + css, "cuaca hero lama dibuang")
 manifest = files["app/src/main/AndroidManifest.xml"]
 build = files["build-apk.sh"]
 check('package="id.eumseong.busradar"' in manifest, "package lama dipertahankan")
-check('android:versionCode="36"' in manifest and 'android:versionName="3.24"' in manifest,
-      "manifest v3.24 versionCode 36")
-check("--version-code 36" in build and '--version-name "3.24"' in build, "build v3.24 versionCode 36")
-check("Eumseong-Bus-Radar-v3.24.apk" in build, "nama APK v3.24")
+check('android:versionCode="37"' in manifest and 'android:versionName="3.25"' in manifest,
+      "manifest v3.25 versionCode 37")
+check("--version-code 37" in build and '--version-name "3.25"' in build, "build v3.25 versionCode 37")
+check("Eumseong-Bus-Radar-v3.25.apk" in build, "nama APK v3.25")
 # v3.24: pola izin optimal jujur — hanya izin yang benar dipakai fitur.
 for perm in ["POST_NOTIFICATIONS", "VIBRATE", "ACCESS_NETWORK_STATE", "WAKE_LOCK",
              "INTERNET", "RECEIVE_BOOT_COMPLETED", "ACCESS_FINE_LOCATION"]:
@@ -273,23 +273,17 @@ check("Berangkat asal" in widget_base and "Tiba acuan" in widget_base
       and "KEY_COUNTDOWN_LABEL" not in widget_base,
       "label berangkat/tiba widget tidak ambigu tanpa label menuju dobel")
 for layout, ids in {
-    "widget_bus_strip": ["widget_root", "widget_scene", "widget_refresh", "widget_alarm_button",
-                         "widget_strip_route", "widget_strip_times"],
-    "widget_bus_mini": ["widget_root", "widget_scene", "widget_refresh", "widget_alarm_button",
-                        "widget_mini_route", "widget_mini_primary_label",
+    "widget_bus_strip": ["widget_root", "widget_scene", "widget_strip_route", "widget_strip_times"],
+    "widget_bus_mini": ["widget_root", "widget_scene", "widget_mini_route", "widget_mini_primary_label",
                         "widget_mini_primary_time", "widget_mini_secondary"],
-    "widget_next_bus": ["widget_root", "widget_scene", "widget_refresh", "widget_alarm_button",
-                        "widget_route", "widget_depart_label", "widget_depart_time",
+    "widget_next_bus": ["widget_root", "widget_scene", "widget_route", "widget_depart_label", "widget_depart_time",
                         "widget_arrive_label", "widget_arrive_time"],
     "widget_bus_compact": ["widget_root", "widget_scene", "widget_compact_bus_no",
-                           "widget_refresh", "widget_alarm_button",
-                           "widget_compact_route", "widget_compact_primary_label",
+                             "widget_compact_route", "widget_compact_primary_label",
                            "widget_compact_primary_time", "widget_compact_secondary"],
-    "widget_bus_schedule": ["widget_root", "widget_scene", "widget_refresh", "widget_alarm_button",
-                            "widget_schedule_row_1", "widget_schedule_row_2",
+    "widget_bus_schedule": ["widget_root", "widget_scene",    "widget_schedule_row_1", "widget_schedule_row_2",
                             "widget_schedule_row_3"],
-    "widget_bus_alarm": ["widget_root", "widget_scene", "widget_refresh", "widget_alarm_button",
-                         "widget_alarm_route", "widget_alarm_countdown",
+    "widget_bus_alarm": ["widget_root", "widget_scene", "widget_alarm_route", "widget_alarm_countdown",
                          "widget_alarm_times", "widget_alarm_status"],
 }.items():
     layout_xml = files[f"app/src/main/res/layout/{layout}.xml"]
@@ -347,9 +341,13 @@ check("drawWeatherCard" in widget_base and "drawBus" not in widget_base
       and "Kartu cuaca gaya iPhone" in widget_base and "Sailfish" not in widget_base
       and "KEY_SCENE_PROGRESS" not in widget_base,
       "widget kartu cuaca interaktif tanpa garis rute dan tanpa gambar bus")
-check("ACTION_REFRESH" in widget_base and "widget_refresh" in widget_base
-      and "widget_alarm_button" in widget_base and '"alarm"' in widget_base,
-      "tombol refresh dan alarm widget")
+check("ACTION_REFRESH" in widget_base and "widget_refresh" not in widget_base
+      and "widget_alarm_button" not in widget_base
+      and "ic_widget_refresh" not in widget_base + "".join(
+          v for k, v in files.items() if "/layout/" in k)
+      and "ic_widget_alarm" not in widget_base + "".join(
+          v for k, v in files.items() if "/layout/" in k),
+      "v3.25 ikon refresh/alarm dibuang dari semua widget")
 for info, cells, min_h in [("strip_bus_widget_info", (4, 1), "40dp"),
                             ("mini_bus_widget_info", (2, 1), "40dp")]:
     info_xml = files[f"app/src/main/res/xml/{info}.xml"]
@@ -368,9 +366,9 @@ check(not emoji_re.search(all_text), "tidak ada emoticon/emoji sebagai ikon atau
 check(not any(glyph in html + js for glyph in ["◉", "⇄", "★", "●", "↑"]),
       "glyph ikon lama diganti SVG")
 check("SVG_ICONS.eye" in js and "SVG_ICONS.swap" in js and "SVG_ICONS.arrowUp" in js
-      and "ic_widget_refresh" in "".join(files.values())
-      and "ic_widget_alarm" in "".join(files.values()),
-      "ikon SVG web dan vektor widget")
+      and "ic_widget_refresh" not in "".join(
+          v for k, v in files.items() if "/layout/" in k),
+      "ikon SVG web, widget tanpa ikon refresh/alarm")
 
 # Assets APK sinkron byte-identik.
 for name in ["index.html", "style.css", "app.js", "sky.js", "sw.js", "schedules.json", "manifest.json"]:
@@ -392,8 +390,9 @@ check("calc(var(--nav-height) + 118px" in css and ".float-nav button{width:52px;
 check("drawWeatherCard" in widget_base and "Kartu cuaca gaya iPhone" in widget_base
       and "drawBus" not in widget_base and all("centerCrop" not in files[f"app/src/main/res/layout/{n}.xml"] for n in ["widget_bus_strip","widget_bus_mini","widget_next_bus","widget_bus_compact","widget_bus_schedule","widget_bus_alarm","widget_bus_tall"]),
       "widget kartu cuaca tanpa bus dan tanpa centerCrop")
-check("640" in widget_base and "546" in widget_base and "shadowColor" not in "".join(files.values()),
-      "bitmap widget aman dan teks datar tanpa bayangan cahaya")
+check("640" in widget_base and "546" in widget_base and "shadowColor" in "".join(
+          v for k, v in files.items() if "/layout/" in k),
+      "bitmap widget aman dan teks berbayangan halus v3.25")
 
 # v3.5 anti-regresi strip biru kiri kartu dan judul header ketutupan tombol.
 check("box-shadow:inset" not in css and "box-shadow: inset" not in css
@@ -459,14 +458,11 @@ check(compact_xml.count("<TextView") == 5
       and "countdown" not in compact_xml and "hint" not in compact_xml
       and "widget_compact_alarm" not in compact_xml,
       "widget 2x2 hanya nomor bus, rute, label jam, jam utama, jam kedua")
-check(compact_xml.index("widget_compact_bus_no") < compact_xml.index("widget_refresh")
-      < compact_xml.index("widget_alarm_button") < compact_xml.index("widget_compact_route")
-      and 'android:layout_width="0dp"' in compact_xml
-      and 'android:layout_weight="1"' in compact_xml
-      and compact_xml.count('android:layout_width="32dp"') == 2
+check(compact_xml.index("widget_compact_bus_no") < compact_xml.index("widget_compact_route")
+      and "ImageButton" not in compact_xml
       and 'android:text="511번"' in compact_xml
-      and 'android:textSize="23sp"' in compact_xml,
-      "nomor bus besar 2x2 di baris atas kiri sebaris refresh dan alarm")
+      and 'android:textSize="26sp"' in compact_xml,
+      "nomor bus besar 2x2 lebar penuh tanpa ikon refresh/alarm")
 check('<Space' not in compact_xml and "ellipsize" not in compact_xml
       and 'android:maxLines="2"' in compact_xml
       and 'android:text="대소 → 성본&#10;→ 무극"' in compact_xml
@@ -507,7 +503,7 @@ check('android:minWidth="150dp"' not in compact_info
 # + label sekitar 15 + jam 32sp sekitar 36 + tiba sekitar 15 = 137dp.
 # Lebar isi 130dp; nomor bus mendapat 77dp sesudah dua tombol 25dp dan
 # jarak 3dp. Provider minimum tetap 110x110dp sesuai nama 2x2.
-check('android:textSize="23sp"' in compact_xml
+check('android:textSize="26sp"' in compact_xml
       and 'android:textSize="32sp"' in compact_xml
       and 'android:paddingTop="5dp"' in compact_xml
       and 'android:paddingBottom="6dp"' in compact_xml,
@@ -547,14 +543,13 @@ check(not any(f'android:autoSizeMinTextSize="{n}sp"' in all_widget_layouts
               for n in ["8", "9", "9.4", "9.8", "10.1", "10.9"]),
       "tidak ada auto-size widget yang mengecilkan teks di bawah 11sp")
 compact_preview = files["app/src/main/res/layout/preview_widget_bus_compact.xml"]
-check('android:textSize="23sp"' in compact_xml and 'android:textSize="32sp"' in compact_xml
+check('android:textSize="26sp"' in compact_xml and 'android:textSize="32sp"' in compact_xml
       and 'android:textSize="13.5sp"' in compact_xml and compact_xml.count("<TextView") == 5
-      and compact_preview.index("511번") < compact_preview.index("ic_widget_refresh")
-      < compact_preview.index("ic_widget_alarm") < compact_preview.index("대소 → 성본")
-      and 'android:textSize="23sp"' in compact_preview
-      and 'android:textSize="32sp"' in compact_preview
-      and "nomor bus besar sebaris refresh dan alarm" in widget_strings,
-      "preview dan deskripsi 2x2 mengikuti nomor bus/jam besar")
+      and compact_preview.index("511번") < compact_preview.index("대소 → 성본")
+      and "ImageButton" not in compact_preview
+      and 'android:textSize="26sp"' in compact_preview
+      and 'android:textSize="32sp"' in compact_preview,
+      "preview 2x2 mengikuti nomor bus/jam besar tanpa ikon")
 
 # v3.20 kartu cuaca: gradasi langit + adegan per keadaan, chip tombol tetap.
 widget_bg = files["app/src/main/res/drawable/widget_bg.xml"]
@@ -572,12 +567,10 @@ check("#182434" in widget_bg and "#24FFFFFF" in widget_bg
       and 'android:radius="24dp"' in widget_bg and "<solid" in widget_bg
       and "<gradient" not in widget_bg,
       "preview/fallback widget panel navy datar aplikasi membulat 24dp")
-check("#1E2C40" in widget_panel_button and "#24FFFFFF" in widget_panel_button
-      and "<solid" in widget_panel_button and "<gradient" not in widget_panel_button
-      and all_widget_layouts.count("@drawable/widget_panel_button") == 20,
-      "tombol refresh/alarm tujuh widget memakai chip panel aplikasi")
-check(all(color in all_widget_layouts for color in ["#F3F6FA", "#9FB0C5", "#F5D800"]),
-      "teks widget memakai putih, muted, dan kuning aplikasi dalam")
+check("widget_panel_button" not in all_widget_layouts and "ImageButton" not in all_widget_layouts,
+      "v3.25 tujuh widget tanpa tombol refresh/alarm")
+check(all(color in all_widget_layouts for color in ["#FFFFFF", "#D9EAF8", "#FFD54A"]),
+      "teks widget putih bersih, label biru muda, jam kuning hangat v3.25")
 check(max(640*112, 320*112, 320*320, 280*420, 546*256, 546*250) <= 140000
       and "640" in widget_base and "546" in widget_base and "320" in widget_base,
       "bitmap kartu cuaca tujuh varian aman di bawah 140000 piksel")
@@ -707,9 +700,9 @@ mini_xml = files["app/src/main/res/layout/widget_bus_mini.xml"]
 check('android:minWidth="110dp"' in files["app/src/main/res/xml/mini_bus_widget_info.xml"]
       and 'android:minHeight="40dp"' in files["app/src/main/res/xml/mini_bus_widget_info.xml"]
       and 'android:paddingTop="34dp"' not in mini_xml
-      and mini_xml.index("widget_mini_route") < mini_xml.index("widget_refresh")
-      < mini_xml.index("widget_alarm_button") < mini_xml.index("widget_mini_primary_time"),
-      "mini benar-benar 2x1, rute sebaris tombol lalu jam di bawahnya")
+      and mini_xml.index("widget_mini_route") < mini_xml.index("widget_mini_primary_time")
+      and "ImageButton" not in mini_xml,
+      "mini benar-benar 2x1, rute lalu jam di bawahnya tanpa ikon")
 check(all(text_width_dp(route, 12) <= 162
           and max(text_width_dp(token, 12) for token in route.split()) <= 81
           for route in anchor_routes),
@@ -728,15 +721,18 @@ check(all("<View " not in f.read_text() for f in _layouts),
       "tidak ada spacer <View> di layout widget (RemoteViews)")
 check('android:layout_height="34dp"' in files["app/src/main/res/layout/widget_bus_compact.xml"],
       "header compact 34dp menampung tombol 32dp tanpa kepotong")
-check('android:paddingEnd="72dp"' in files["app/src/main/res/layout/widget_bus_strip.xml"],
-      "rute strip tidak tertutup tombol overlay")
+check('android:paddingEnd="72dp"' not in files["app/src/main/res/layout/widget_bus_strip.xml"],
+      "rute strip lebar penuh tanpa tombol overlay")
 
 tall_layout = files["app/src/main/res/layout/widget_bus_tall.xml"]
-check('android:textSize="22sp"' in tall_layout and 'android:layout_width="36dp"' not in tall_layout and "17.5f" in widget_base, "nomor bus tall tidak kepotong (22sp/17.5sp empat digit, tombol 32dp)")
+check('android:textSize="25sp"' in tall_layout and "ImageButton" not in tall_layout and "21f" in widget_base, "nomor bus tall lebar penuh (25sp/21sp empat digit, tanpa ikon)")
+
+check(all(c in "".join(files.values()) for c in ["#FFFFFF", "#D9EAF8", "#FFD54A", "shadowColor", "sans-serif-medium"])
+      and "#9FB0C5" not in "".join(files[f"app/src/main/res/layout/{n}.xml"] for n in ["widget_bus_tall","widget_bus_compact","widget_bus_mini","widget_next_bus"]),
+      "v3.25 tipografi widget terang tidak kusam, bayangan teks, warna tidak nabrak")
 
 # Simulasi lebar teks widget 2 sel (sel nyata vivo ~148dp, isi ~132dp;
-# header sesudah padding 8+8 dan tombol 32+3+32 = ruang nomor ~65dp tall,
-# compact padding 9+9 tombol 32+3+32 = ~65dp). Lebar glyph perkiraan em:
+# v3.25 tanpa ikon: ruang nomor lebar penuh ~132dp tall, ~130dp compact). Lebar glyph perkiraan em:
 def _w(text, sp):
     total = 0.0
     for ch in text:
@@ -748,10 +744,10 @@ def _w(text, sp):
         else: total += 0.52
     return total * sp
 for label, text, sp, avail in [
-    ("tall 500번 22sp", "500번", 22, 65),
-    ("tall 1234번 17.5sp", "1234번", 17.5, 65),
-    ("compact 500번 23sp", "500번", 23, 65),
-    ("compact 1234번 19sp", "1234번", 19, 65),
+    ("tall 500번 25sp", "500번", 25, 132),
+    ("tall 1234번 21sp", "1234번", 21, 132),
+    ("compact 500번 26sp", "500번", 26, 130),
+    ("compact 1234번 22sp", "1234번", 22, 130),
     ("tall rute satu baris 14sp", "대소 → 성본 → 무극", 14, 132),
     ("tall rute panjang 11.5sp", "도청2리 → 성본 → 대소", 11.5, 132),
     ("tall tiba auto-size ~12.5sp", "Tiba Seongbon ±16:07", 12.5, 132),

@@ -139,13 +139,8 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
     private static RemoteViews buildViews(Context context, Variant variant) {
         RemoteViews views = new RemoteViews(context.getPackageName(), layoutFor(variant));
         views.setOnClickPendingIntent(R.id.widget_root, openIntent(context, 100 + variant.ordinal(), null));
-        Intent refresh = new Intent(context, providerClass(variant));
-        refresh.setAction(ACTION_REFRESH);
-        views.setOnClickPendingIntent(R.id.widget_refresh, PendingIntent.getBroadcast(
-                context, 200 + variant.ordinal(), refresh,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-        views.setOnClickPendingIntent(R.id.widget_alarm_button,
-                openIntent(context, 300 + variant.ordinal(), "alarm"));
+        // v3.25: ikon refresh/alarm dibuang dari widget atas permintaan
+        // pengguna; ketuk kartu membuka aplikasi, update berjalan otomatis.
 
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         views.setImageViewBitmap(R.id.widget_scene, drawWeatherCard(context, variant));
@@ -322,7 +317,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         p.setColor(Color.argb(overlayAlpha(snap), 10, 18, 30));
         c.drawRect(0, 0, w, h, p);
         p.setShader(new LinearGradient(0, h * 0.45f, 0, h,
-                Color.TRANSPARENT, Color.argb(96, 8, 14, 24),
+                Color.TRANSPARENT, Color.argb(122, 8, 14, 24),
                 android.graphics.Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, h, p);
         p.setShader(null);
@@ -366,10 +361,10 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         // referensi; salju tetap lebih diredupkan agar teks terbaca.
         switch (snap.state) {
             case SNOW: return 108;
-            case RAIN: return snap.isDay ? 34 : 52;
-            case CLEAR: return snap.isDay ? 30 : 62;
-            case CLOUDY: return snap.isDay ? 46 : 62;
-            case FOG: return 58;
+            case RAIN: return snap.isDay ? 54 : 62;
+            case CLEAR: return snap.isDay ? 50 : 66;
+            case CLOUDY: return snap.isDay ? 60 : 68;
+            case FOG: return 70;
             case THUNDER: default: return 70;
         }
     }
@@ -483,7 +478,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
 
     // Rute widget selalu dipadatkan dan tidak pernah mengandalkan wrap
     // launcher. Khusus 2x2 dan 2x3, nomor bus besar berdiri sendiri di baris atas
-    // sebaris refresh/alarm, lalu rute tanpa nomor dobel tampil di bawahnya,
+    // lalu rute tanpa nomor dobel tampil di bawahnya,
     // misalnya "511번" / "대소 → 성본" / "→ 무극". Varian kecil cukup
     // nomor bus, asal, dan Seongbon.
     private static String[] routeParts(String busNo, String route) {
@@ -522,11 +517,10 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
     }
 
     private static float compactBusNoTextSize(String busNo, boolean tall) {
-        // 2x2: 511번 23sp, empat digit 3001번 19sp. 2x3 lebih sempit
-        // relatif terhadap tombolnya: 22sp, empat digit 17.5sp, agar
-        // nomor utuh tidak kepotong jadi "50…" di lebar dua sel.
-        if (tall) return busNo.length() >= 5 ? 17.5f : 22f;
-        return busNo.length() >= 5 ? 19f : 23f;
+        // v3.25 ikon refresh/alarm dibuang, nomor bus memakai lebar penuh:
+        // 2x2 511번 26sp / empat digit 22sp, 2x3 25sp / 21sp.
+        if (tall) return busNo.length() >= 5 ? 21f : 25f;
+        return busNo.length() >= 5 ? 22f : 26f;
     }
 
     // Jam utama sadar-panjang (v3.22): mode tiba halte acuan menambah "±"
@@ -620,7 +614,7 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
             case TALL:
                 views.setTextViewText(R.id.widget_compact_bus_no, "Bus");
                 views.setTextViewTextSize(R.id.widget_compact_bus_no,
-                        TypedValue.COMPLEX_UNIT_SP, 23f);
+                        TypedValue.COMPLEX_UNIT_SP, 26f);
                 views.setTextViewText(R.id.widget_compact_route, "Buka aplikasi");
                 views.setTextViewText(R.id.widget_compact_primary_label, "Berangkat asal");
                 views.setTextViewText(R.id.widget_compact_primary_time, "--:--");
