@@ -240,10 +240,11 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         }
     }
 
-    // Kartu cuaca interaktif: langit gradasi sesuai keadaan, matahari/bulan,
-    // awan, bintik hujan, keping salju, pita kabut, atau petir digambar
-    // deterministik (seed tetap per varian+keadaan) agar tidak berkedip
-    // tiap refresh per menit. Lapisan navy tipis menjaga keterbacaan teks.
+    // Kartu cuaca gaya iPhone weather yang simpel (v3.21): cuaca cukup diwakili
+    // visual halus saja — gradasi lembut, rintik/keping kecil, pita tipis —
+    // tanpa label nama cuaca, tanpa suhu, dan awan tidak mendominasi,
+    // agar teks bus terbaca jelas dan tidak bertumpuk. Digambar
+    // deterministik agar tidak berkedip tiap refresh per menit.
     private static Bitmap drawWeatherCard(Context context, Variant variant) {
         int w = variant == Variant.STRIP ? 640 : variant == Variant.MINI ? 320
                 : variant == Variant.COMPACT ? 320 : variant == Variant.TALL ? 280 : 546;
@@ -275,22 +276,22 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
                 else drawMoonAndStars(c, p, w, h, unit, rnd);
                 break;
             case CLOUDY:
-                drawClouds(c, p, w, h, unit, rnd, snap.isDay ? 150 : 110, 7);
+                drawClouds(c, p, w, h, unit, rnd, snap.isDay ? 52 : 40, 3);
                 break;
             case FOG:
-                drawClouds(c, p, w, h, unit, rnd, 90, 4);
+                drawClouds(c, p, w, h, unit, rnd, 34, 2);
                 drawFogBands(c, p, w, h, unit);
                 break;
             case RAIN:
-                drawClouds(c, p, w, h, unit, rnd, 170, 6);
+                drawClouds(c, p, w, h, unit, rnd, 44, 2);
                 drawRain(c, p, w, h, unit, rnd);
                 break;
             case SNOW:
-                drawClouds(c, p, w, h, unit, rnd, 110, 5);
+                drawClouds(c, p, w, h, unit, rnd, 40, 2);
                 drawSnow(c, p, w, h, unit, rnd);
                 break;
             case THUNDER:
-                drawClouds(c, p, w, h, unit, rnd, 190, 7);
+                drawClouds(c, p, w, h, unit, rnd, 56, 3);
                 drawRain(c, p, w, h, unit, rnd);
                 drawLightning(c, p, w, h, unit);
                 break;
@@ -298,15 +299,14 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
 
         // Lapisan navy tipis + penggelapan bawah: teks tetap terbaca di
         // langit cerah/salju sekalipun, warna cuaca tetap terlihat.
-        p.setColor(Color.argb(snap.state == WidgetWeather.State.SNOW ? 96 : 64, 10, 18, 30));
+        p.setColor(Color.argb(snap.state == WidgetWeather.State.SNOW ? 108 : 78, 10, 18, 30));
         c.drawRect(0, 0, w, h, p);
         p.setShader(new LinearGradient(0, h * 0.45f, 0, h,
-                Color.TRANSPARENT, Color.argb(110, 8, 14, 24),
+                Color.TRANSPARENT, Color.argb(96, 8, 14, 24),
                 android.graphics.Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, h, p);
         p.setShader(null);
 
-        drawWeatherLabel(c, p, w, h, unit, WidgetWeather.label(snap));
 
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(1.5f);
@@ -317,112 +317,98 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
     }
 
     private static int[] skyColors(WidgetWeather.Snapshot snap) {
+        // Gradasi halus khas iOS weather, diredupkan agar teks bus dominan.
         switch (snap.state) {
             case CLOUDY:
-                return snap.isDay ? new int[]{Color.rgb(96, 116, 138), Color.rgb(150, 168, 186)}
-                        : new int[]{Color.rgb(28, 40, 58), Color.rgb(58, 74, 96)};
+                return snap.isDay ? new int[]{Color.rgb(72, 88, 108), Color.rgb(112, 128, 146)}
+                        : new int[]{Color.rgb(24, 34, 50), Color.rgb(46, 60, 80)};
             case FOG:
-                return snap.isDay ? new int[]{Color.rgb(122, 138, 152), Color.rgb(178, 190, 200)}
-                        : new int[]{Color.rgb(40, 52, 66), Color.rgb(86, 100, 114)};
+                return snap.isDay ? new int[]{Color.rgb(96, 110, 124), Color.rgb(140, 154, 166)}
+                        : new int[]{Color.rgb(34, 44, 58), Color.rgb(68, 82, 96)};
             case RAIN:
-                return snap.isDay ? new int[]{Color.rgb(52, 76, 102), Color.rgb(104, 130, 154)}
-                        : new int[]{Color.rgb(16, 28, 44), Color.rgb(44, 64, 88)};
+                return snap.isDay ? new int[]{Color.rgb(44, 66, 92), Color.rgb(84, 108, 134)}
+                        : new int[]{Color.rgb(14, 24, 40), Color.rgb(36, 54, 76)};
             case SNOW:
-                return snap.isDay ? new int[]{Color.rgb(116, 146, 176), Color.rgb(196, 216, 234)}
-                        : new int[]{Color.rgb(36, 54, 78), Color.rgb(96, 122, 152)};
+                return snap.isDay ? new int[]{Color.rgb(92, 120, 150), Color.rgb(148, 174, 198)}
+                        : new int[]{Color.rgb(30, 46, 68), Color.rgb(74, 98, 128)};
             case THUNDER:
-                return new int[]{Color.rgb(30, 36, 62), Color.rgb(72, 76, 108)};
+                return new int[]{Color.rgb(26, 32, 54), Color.rgb(56, 60, 88)};
             case CLEAR: default:
-                return snap.isDay ? new int[]{Color.rgb(38, 116, 196), Color.rgb(126, 196, 238)}
-                        : new int[]{Color.rgb(8, 18, 40), Color.rgb(32, 54, 92)};
+                return snap.isDay ? new int[]{Color.rgb(36, 102, 168), Color.rgb(96, 164, 214)}
+                        : new int[]{Color.rgb(8, 18, 40), Color.rgb(28, 48, 82)};
         }
     }
 
     private static void drawSun(Canvas c, Paint p, int w, int h, float unit) {
-        float cx = w - 44f * unit, cy = 40f * unit, r = 20f * unit;
-        p.setColor(Color.argb(70, 255, 214, 90));
-        c.drawCircle(cx, cy, r * 2.1f, p);
-        p.setColor(Color.argb(110, 255, 224, 130));
-        c.drawCircle(cx, cy, r * 1.45f, p);
-        p.setStrokeWidth(3f * unit);
-        p.setStrokeCap(Paint.Cap.ROUND);
-        p.setColor(Color.argb(200, 255, 220, 110));
-        for (int i = 0; i < 8; i++) {
-            double a = i * Math.PI / 4.0;
-            c.drawLine(cx + (float) Math.cos(a) * r * 1.25f, cy + (float) Math.sin(a) * r * 1.25f,
-                    cx + (float) Math.cos(a) * r * 1.7f, cy + (float) Math.sin(a) * r * 1.7f, p);
-        }
-        p.setColor(Color.rgb(255, 214, 64));
+        // Matahari kecil di pojok, tanpa sinar, cukup penanda cerah.
+        float cx = w - 30f * unit, cy = 28f * unit, r = 11f * unit;
+        p.setColor(Color.argb(42, 255, 214, 90));
+        c.drawCircle(cx, cy, r * 1.9f, p);
+        p.setColor(Color.argb(190, 255, 220, 110));
         c.drawCircle(cx, cy, r, p);
     }
 
     private static void drawMoonAndStars(Canvas c, Paint p, int w, int h, float unit, Random rnd) {
-        p.setColor(Color.argb(220, 255, 255, 255));
-        for (int i = 0; i < 46; i++) {
-            float x = rnd.nextFloat() * w, y = rnd.nextFloat() * h * 0.8f;
-            c.drawCircle(x, y, (0.8f + rnd.nextFloat() * 1.4f) * unit, p);
+        // Bintang halus dan bulan sabit kecil.
+        p.setColor(Color.argb(120, 255, 255, 255));
+        for (int i = 0; i < 18; i++) {
+            float x = rnd.nextFloat() * w, y = rnd.nextFloat() * h * 0.75f;
+            c.drawCircle(x, y, (0.6f + rnd.nextFloat() * 0.9f) * unit, p);
         }
-        float cx = w - 44f * unit, cy = 40f * unit, r = 18f * unit;
-        p.setColor(Color.argb(60, 253, 246, 216));
-        c.drawCircle(cx, cy, r * 1.9f, p);
-        p.setColor(Color.rgb(253, 246, 216));
+        float cx = w - 30f * unit, cy = 28f * unit, r = 10f * unit;
+        p.setColor(Color.argb(36, 253, 246, 216));
+        c.drawCircle(cx, cy, r * 1.8f, p);
+        p.setColor(Color.argb(210, 253, 246, 216));
         c.drawCircle(cx, cy, r, p);
-        p.setColor(Color.rgb(14, 28, 54));
+        p.setColor(Color.rgb(16, 30, 56));
         c.drawCircle(cx + r * 0.45f, cy - r * 0.3f, r * 0.85f, p);
     }
 
     private static void drawClouds(Canvas c, Paint p, int w, int h, float unit,
                                    Random rnd, int alpha, int count) {
+        // Awan tipis memipih di tepi atas saja, tidak mendominasi kartu.
         for (int i = 0; i < count; i++) {
-            float cx = (0.06f + 0.88f * rnd.nextFloat()) * w;
-            float cy = (0.05f + 0.30f * rnd.nextFloat()) * h;
-            float r = (16f + rnd.nextFloat() * 22f) * unit;
+            float cx = (0.12f + 0.76f * rnd.nextFloat()) * w;
+            float cy = (0.02f + 0.10f * rnd.nextFloat()) * h;
+            float r = (9f + rnd.nextFloat() * 10f) * unit;
             p.setColor(Color.argb(alpha, 255, 255, 255));
-            c.drawCircle(cx, cy, r, p);
-            c.drawCircle(cx - r * 0.9f, cy + r * 0.25f, r * 0.7f, p);
-            c.drawCircle(cx + r * 0.95f, cy + r * 0.2f, r * 0.75f, p);
-            c.drawRoundRect(new RectF(cx - r * 1.5f, cy, cx + r * 1.6f, cy + r * 0.75f),
-                    r * 0.4f, r * 0.4f, p);
+            c.drawOval(new RectF(cx - r * 1.9f, cy - r * 0.55f,
+                    cx + r * 1.9f, cy + r * 0.55f), p);
+            c.drawOval(new RectF(cx - r * 1.1f, cy - r * 0.85f,
+                    cx + r * 1.1f, cy + r * 0.35f), p);
         }
     }
 
     private static void drawRain(Canvas c, Paint p, int w, int h, float unit, Random rnd) {
+        // Rintik kecil dan tipis saja, tanpa percikan di dasar.
         p.setStrokeCap(Paint.Cap.ROUND);
-        for (int i = 0; i < 90; i++) {
-            float x = rnd.nextFloat() * (w + 30f * unit);
+        for (int i = 0; i < 30; i++) {
+            float x = rnd.nextFloat() * (w + 16f * unit);
             float y = rnd.nextFloat() * h;
-            float len = (9f + rnd.nextFloat() * 12f) * unit;
-            p.setStrokeWidth((1.2f + rnd.nextFloat() * 1.4f) * unit);
-            p.setColor(Color.argb(90 + rnd.nextInt(120), 190, 225, 255));
-            c.drawLine(x, y, x - len * 0.32f, y + len, p);
-        }
-        // Bintik percikan di dasar kartu.
-        p.setColor(Color.argb(140, 210, 235, 255));
-        for (int i = 0; i < 36; i++) {
-            c.drawCircle(rnd.nextFloat() * w, h - rnd.nextFloat() * 12f * unit,
-                    (1f + rnd.nextFloat() * 1.8f) * unit, p);
+            float len = (5f + rnd.nextFloat() * 5f) * unit;
+            p.setStrokeWidth((0.7f + rnd.nextFloat() * 0.5f) * unit);
+            p.setColor(Color.argb(45 + rnd.nextInt(55), 190, 225, 255));
+            c.drawLine(x, y, x - len * 0.28f, y + len, p);
         }
     }
 
     private static void drawSnow(Canvas c, Paint p, int w, int h, float unit, Random rnd) {
-        for (int i = 0; i < 110; i++) {
+        // Keping kecil saja, tanpa tumpukan salju di dasar.
+        for (int i = 0; i < 36; i++) {
             float x = rnd.nextFloat() * w, y = rnd.nextFloat() * h;
-            float r = (1.2f + rnd.nextFloat() * 3.2f) * unit;
-            p.setColor(Color.argb(120 + rnd.nextInt(130), 255, 255, 255));
+            float r = (0.7f + rnd.nextFloat() * 1.3f) * unit;
+            p.setColor(Color.argb(70 + rnd.nextInt(85), 255, 255, 255));
             c.drawCircle(x, y, r, p);
         }
-        // Tumpukan salju di dasar kartu.
-        p.setColor(Color.argb(200, 244, 248, 252));
-        c.drawOval(new RectF(-w * 0.15f, h - 16f * unit, w * 0.55f, h + 18f * unit), p);
-        c.drawOval(new RectF(w * 0.4f, h - 12f * unit, w * 1.15f, h + 18f * unit), p);
     }
 
     private static void drawFogBands(Canvas c, Paint p, int w, int h, float unit) {
-        for (int i = 0; i < 5; i++) {
-            float y = h * (0.3f + i * 0.15f);
-            float bandH = 12f * unit;
+        // Tiga pita tipis dan sangat transparan.
+        for (int i = 0; i < 3; i++) {
+            float y = h * (0.34f + i * 0.2f);
+            float bandH = 7f * unit;
             p.setShader(new LinearGradient(0, y, 0, y + bandH,
-                    Color.TRANSPARENT, Color.argb(120, 235, 242, 248),
+                    Color.TRANSPARENT, Color.argb(46, 235, 242, 248),
                     android.graphics.Shader.TileMode.CLAMP));
             c.drawRect(0, y, w, y + bandH, p);
         }
@@ -430,7 +416,8 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
     }
 
     private static void drawLightning(Canvas c, Paint p, int w, int h, float unit) {
-        float x = w * 0.78f, y = h * 0.16f, s = 30f * unit;
+        // Kilat kecil di pojok atas, tanpa pendaran besar.
+        float x = w * 0.86f, y = h * 0.08f, s = 15f * unit;
         Path bolt = new Path();
         bolt.moveTo(x, y);
         bolt.lineTo(x - s * 0.55f, y + s * 1.15f);
@@ -440,28 +427,8 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
         bolt.lineTo(x + s * 0.05f, y + s * 0.85f);
         bolt.lineTo(x + s * 0.42f, y);
         bolt.close();
-        p.setColor(Color.argb(80, 255, 230, 120));
-        c.save();
-        c.scale(1.35f, 1.2f, x, y + s);
+        p.setColor(Color.argb(185, 255, 224, 96));
         c.drawPath(bolt, p);
-        c.restore();
-        p.setColor(Color.rgb(255, 220, 70));
-        c.drawPath(bolt, p);
-    }
-
-    private static void drawWeatherLabel(Canvas c, Paint p, int w, int h, float unit, String label) {
-        float textSize = 17f * unit;
-        p.setTextSize(textSize);
-        p.setFakeBoldText(true);
-        float textW = p.measureText(label);
-        float padX = 10f * unit, padY = 5f * unit;
-        float right = w - 10f * unit, bottom = h - 9f * unit;
-        RectF chip = new RectF(right - textW - padX * 2, bottom - textSize - padY * 2, right, bottom);
-        p.setColor(Color.argb(120, 10, 18, 30));
-        c.drawRoundRect(chip, chip.height() / 2f, chip.height() / 2f, p);
-        p.setColor(Color.argb(235, 255, 255, 255));
-        c.drawText(label, chip.left + padX, bottom - padY - textSize * 0.18f, p);
-        p.setFakeBoldText(false);
     }
 
     // Rute widget selalu dipadatkan dan tidak pernah mengandalkan wrap

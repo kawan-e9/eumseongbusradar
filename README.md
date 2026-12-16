@@ -1,5 +1,10 @@
 # Eumseong Bus Radar
 
+## v3.21
+
+- Cuaca widget simpel gaya iPhone weather: tanpa label nama cuaca/suhu, awan tipis di tepi atas, hujan rintik kecil, salju keping kecil, kabut pita tipis, petir kilat kecil, matahari/bulan kecil; teks bus tetap jelas. Kunci tanda tangan sama dengan v3.20, bisa ditimpa langsung.
+- APK: `Eumseong-Bus-Radar-v3.21.apk`, versionCode 33, package `id.eumseong.busradar`.
+
 ## v3.20
 
 - Cuaca interaktif di ketujuh widget: kartu berubah mengikuti cuaca Daeso/Eumseong (cerah, mendung, kabut, hujan berbintik, salju, petir, malam berbintang) dari Open-Meteo native, cache 30 menit, update mengikuti refresh per menit tanpa membuka aplikasi; offline memakai cache terakhir.

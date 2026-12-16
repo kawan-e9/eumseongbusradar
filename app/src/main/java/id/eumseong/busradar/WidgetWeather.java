@@ -13,7 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Calendar;
 
 /**
- * Cuaca interaktif widget (v3.20): kartu widget berubah mengikuti cuaca
+ * Cuaca interaktif widget subtil (v3.21, sejak v3.20): kartu widget berubah mengikuti cuaca
  * Daeso/Eumseong hari ini. Sumber Open-Meteo tanpa kunci API, sama dengan
  * sky.js di aplikasi. Diambil native saat refresh widget berjalan (alarm
  * per menit v3.19), jadi tidak perlu membuka aplikasi. Cache 30 menit;
@@ -79,20 +79,6 @@ final class WidgetWeather {
         return State.CLEAR;
     }
 
-    static String label(Snapshot snap) {
-        String name;
-        switch (snap.state) {
-            case CLOUDY: name = "Mendung"; break;
-            case FOG: name = "Kabut"; break;
-            case RAIN: name = "Hujan"; break;
-            case SNOW: name = "Salju"; break;
-            case THUNDER: name = "Petir"; break;
-            case CLEAR: default: name = snap.isDay ? "Cerah" : "Malam cerah"; break;
-        }
-        if (snap.hasTemp) name += " " + Math.round(snap.temp) + "°";
-        return name;
-    }
-
     /** Ambil cuaca di latar bila cache basi; sesudahnya gambar ulang widget. */
     static void maybeFetch(final Context context, boolean force) {
         final Context app = context.getApplicationContext();
@@ -120,7 +106,7 @@ final class WidgetWeather {
         HttpURLConnection conn = (HttpURLConnection) new URL(URL_TEXT).openConnection();
         conn.setConnectTimeout(8000);
         conn.setReadTimeout(8000);
-        conn.setRequestProperty("User-Agent", "EumseongBusRadar/3.20 widget");
+        conn.setRequestProperty("User-Agent", "EumseongBusRadar/3.21 widget");
         try {
             InputStream in = conn.getInputStream();
             ByteArrayOutputStream out = new ByteArrayOutputStream();

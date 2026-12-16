@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.21 — 16 Desember 2026
+
+- Cuaca widget dibuat simpel gaya iPhone weather sesudah uji v3.20 terasa terlalu ramai: label nama cuaca dan suhu (mis. "Hujan 3°") dihapus total, awan besar diganti awan tipis memipih di tepi atas, hujan cukup rintik kecil tipis tanpa percikan, salju keping kecil tanpa tumpukan, kabut tiga pita tipis, petir kilat kecil, cerah matahari kecil tanpa sinar, malam bintang halus dan bulan kecil. Gradasi langit diredupkan dan lapisan navy diperkuat agar teks bus terbaca jelas dan tidak bertumpuk.
+- Cuaca tetap native Open-Meteo cache 30 menit mengikuti refresh per menit; desain, teks, dan ketujuh varian widget tidak berubah selain latar kartu.
+- Ditandatangani kunci tetap yang sama dengan v3.20, jadi bisa ditimpa langsung tanpa uninstall.
+- APK: `Eumseong-Bus-Radar-v3.21.apk`, versionCode 33, package `id.eumseong.busradar`.
+
 ## v3.20 — 16 Desember 2026
 
 - Cuaca interaktif di semua widget: kartu berubah mengikuti cuaca Daeso/Eumseong hari ini — cerah biru bermatahari, mendung abu berawan, kabut berpita putih, hujan gelap berbintik garis hujan, salju pucat berkeping dan tumpukan salju, petir berawan gelap dengan kilat, malam cerah berbintang dan berbulan; label kecil nama cuaca + suhu di pojok kartu.

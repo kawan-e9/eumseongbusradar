@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gerbang pra-push Eumseong Bus Radar v3.20 (web tetap v3.15)."""
+"""Gerbang pra-push Eumseong Bus Radar v3.21 (web tetap v3.15)."""
 import json
 import pathlib
 import re
@@ -139,10 +139,10 @@ check("hero-weather" not in html + js + css, "cuaca hero lama dibuang")
 manifest = files["app/src/main/AndroidManifest.xml"]
 build = files["build-apk.sh"]
 check('package="id.eumseong.busradar"' in manifest, "package lama dipertahankan")
-check('android:versionCode="32"' in manifest and 'android:versionName="3.20"' in manifest,
-      "manifest v3.20 versionCode 32")
-check("--version-code 32" in build and '--version-name "3.20"' in build, "build v3.20 versionCode 32")
-check("Eumseong-Bus-Radar-v3.20.apk" in build, "nama APK v3.20")
+check('android:versionCode="33"' in manifest and 'android:versionName="3.21"' in manifest,
+      "manifest v3.21 versionCode 33")
+check("--version-code 33" in build and '--version-name "3.21"' in build, "build v3.21 versionCode 33")
+check("Eumseong-Bus-Radar-v3.21.apk" in build, "nama APK v3.21")
 # v3.20: cuaca interaktif widget native Open-Meteo + cache + fallback.
 java_dir = ROOT / "app/src/main/java/id/eumseong/busradar"
 weather_java = (java_dir / "WidgetWeather.java").read_text(encoding="utf-8")
@@ -157,8 +157,8 @@ check("WidgetWeather.maybeFetch" in refresher,
 check("drawWeatherCard" in files["app/src/main/java/id/eumseong/busradar/BusWidgetProviderBase.java"]
       and all(t in files["app/src/main/java/id/eumseong/busradar/BusWidgetProviderBase.java"]
               for t in ["drawSun", "drawMoonAndStars", "drawClouds", "drawRain",
-                        "drawSnow", "drawFogBands", "drawLightning", "drawWeatherLabel"]),
-      "kartu widget menggambar cerah/malam/mendung/hujan/salju/kabut/petir + label")
+                        "drawSnow", "drawFogBands", "drawLightning"]),
+      "kartu widget menggambar cerah/malam/mendung/hujan/salju/kabut/petir subtil")
 # v3.19: widget harus menghitung ulang native, bukan menggambar data lama.
 scheduler = (java_dir / "WidgetRefreshScheduler.java").read_text(encoding="utf-8")
 receiver = (java_dir / "WidgetUpdateReceiver.java").read_text(encoding="utf-8")
@@ -228,6 +228,9 @@ check("PendingIntent.getActivity" in widget_base and "MainActivity.class" in wid
       "ketuk widget membuka aplikasi")
 check("Buka Eumseong Bus Radar" in widget_base and "bindNoData" in widget_base,
       "widget tanpa data memberi petunjuk, bukan jadwal palsu")
+check("Rintik kecil" in widget_base and "Keping kecil" in widget_base
+      and "tidak mendominasi" in widget_base and "drawOval" in widget_base,
+      "cuaca subtil: rintik/keping kecil, awan tipis tidak mendominasi")
 check("Berangkat asal" in widget_base and "Tiba acuan" in widget_base
       and "KEY_COUNTDOWN_LABEL" not in widget_base,
       "label berangkat/tiba widget tidak ambigu tanpa label menuju dobel")
@@ -303,7 +306,7 @@ check("widgetAmbiencePayload" not in js and "sceneProgress" not in js
       and "weatherCode" not in js and "busweatherchange" not in js + sky,
       "payload widget tanpa data cuaca dan tanpa progres rute")
 check("drawWeatherCard" in widget_base and "drawBus" not in widget_base
-      and "Kartu cuaca interaktif" in widget_base and "Sailfish" not in widget_base
+      and "Kartu cuaca gaya iPhone" in widget_base and "Sailfish" not in widget_base
       and "KEY_SCENE_PROGRESS" not in widget_base,
       "widget kartu cuaca interaktif tanpa garis rute dan tanpa gambar bus")
 check("ACTION_REFRESH" in widget_base and "widget_refresh" in widget_base
@@ -348,7 +351,7 @@ check("grid-template-columns:92px minmax(0,1fr) 44px" in css and ".seg-btn{font-
       "kartu jadwal dan filter arah tidak patah per kata")
 check("calc(var(--nav-height) + 118px" in css and ".float-nav button{width:52px;height:52px" in css,
       "dock dan tombol Atas tidak menimpa konten terakhir")
-check("drawWeatherCard" in widget_base and "Kartu cuaca interaktif" in widget_base
+check("drawWeatherCard" in widget_base and "Kartu cuaca gaya iPhone" in widget_base
       and "drawBus" not in widget_base and all("centerCrop" not in files[f"app/src/main/res/layout/{n}.xml"] for n in ["widget_bus_strip","widget_bus_mini","widget_next_bus","widget_bus_compact","widget_bus_schedule","widget_bus_alarm","widget_bus_tall"]),
       "widget kartu cuaca tanpa bus dan tanpa centerCrop")
 check("640" in widget_base and "546" in widget_base and "shadowColor" not in "".join(files.values()),
@@ -380,14 +383,18 @@ check(".app-shell{padding-top:max(26px,calc(env(safe-area-inset-top,0px) + 14px)
       and ".top-header{padding-top:14px}" in css,
       "judul turun aman dari punch hole kamera")
 
-# v3.20 cuaca widget: label kecil di bitmap, deskripsi menyebut cuaca.
+# v3.21 cuaca widget subtil: tanpa label nama cuaca/suhu, deskripsi menyebut cuaca.
 widget_layouts = "".join(files[f"app/src/main/res/layout/{n}.xml"] for n in
     ["widget_bus_strip","widget_bus_mini","widget_next_bus","widget_bus_compact","widget_bus_schedule","widget_bus_alarm","widget_bus_tall"])
 widget_strings = files["app/src/main/res/values/strings.xml"]
 check(widget_strings.count("kartu cuaca interaktif") == 7,
       "deskripsi tujuh widget menyebut kartu cuaca interaktif")
-check("drawWeatherLabel" in widget_base and "WidgetWeather.label" in widget_base,
-      "label nama cuaca + suhu digambar di kartu widget")
+check("drawWeatherLabel" not in widget_base and "WidgetWeather.label" not in widget_base
+      and "static String label" not in weather_java,
+      "tanpa label nama cuaca dan tanpa suhu di kartu widget")
+check("Rintik kecil" in widget_base and "Keping kecil" in widget_base
+      and "tidak mendominasi" in widget_base and "drawOval" in widget_base,
+      "cuaca subtil: rintik/keping kecil, awan tipis tidak mendominasi")
 check("Berangkat asal" in widget_base and "Tiba acuan" in widget_base
       and "KEY_ALARM" in widget_base and "KEY_COUNTDOWN_AT" in widget_base,
       "isi widget nomor bus rute berangkat tiba dan alarm tetap")
