@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gerbang pra-push Eumseong Bus Radar v3.18 (web tetap v3.15)."""
+"""Gerbang pra-push Eumseong Bus Radar v3.19 (web tetap v3.15)."""
 import json
 import pathlib
 import re
@@ -139,10 +139,25 @@ check("hero-weather" not in html + js + css, "cuaca hero lama dibuang")
 manifest = files["app/src/main/AndroidManifest.xml"]
 build = files["build-apk.sh"]
 check('package="id.eumseong.busradar"' in manifest, "package lama dipertahankan")
-check('android:versionCode="30"' in manifest and 'android:versionName="3.18"' in manifest,
-      "manifest v3.18 versionCode 30")
-check("--version-code 30" in build and '--version-name "3.18"' in build, "build v3.18 versionCode 30")
-check("Eumseong-Bus-Radar-v3.18.apk" in build, "nama APK v3.18")
+check('android:versionCode="31"' in manifest and 'android:versionName="3.19"' in manifest,
+      "manifest v3.19 versionCode 31")
+check("--version-code 31" in build and '--version-name "3.19"' in build, "build v3.19 versionCode 31")
+check("Eumseong-Bus-Radar-v3.19.apk" in build, "nama APK v3.19")
+# v3.19: widget harus menghitung ulang native, bukan menggambar data lama.
+java_dir = ROOT / "app/src/main/java/id/eumseong/busradar"
+refresher = (java_dir / "WidgetDataRefresher.java").read_text(encoding="utf-8")
+scheduler = (java_dir / "WidgetRefreshScheduler.java").read_text(encoding="utf-8")
+receiver = (java_dir / "WidgetUpdateReceiver.java").read_text(encoding="utf-8")
+check("schedules.json" in refresher and "BOARD_DAESO_STOP" in refresher,
+      "refresher native membaca jadwal tertanam koridor")
+check("setAndAllowWhileIdle" in scheduler and "canScheduleExactAlarms" in scheduler,
+      "alarm refresh per menit hemat + exact bila diizinkan")
+check("WidgetDataRefresher.refresh" in receiver, "receiver tick/boot refresh native")
+check("RECEIVE_BOOT_COMPLETED" in manifest and "BOOT_COMPLETED" in manifest
+      and "MY_PACKAGE_REPLACED" in manifest and "TIMEZONE_CHANGED" in manifest,
+      "manifest receiver boot/ganti jam/update APK")
+check("widgetNativeConfig" in (ROOT / "app.js").read_text(encoding="utf-8"),
+      "aplikasi menyinkronkan pengaturan widget ke native")
 check("Eumseong Bus Radar" in files["app/src/main/res/values/strings.xml"], "label aplikasi")
 check("eumseong-bus-radar-v3.15" in files["sw.js"], "cache service worker v3.15")
 for asset in ["style.css", "app.js", "sky.js", "schedules.json"]:

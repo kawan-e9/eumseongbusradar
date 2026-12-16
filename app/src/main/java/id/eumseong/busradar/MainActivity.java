@@ -58,6 +58,11 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // Widget dihitung ulang native dan alarm per menitnya dipastikan
+        // hidup setiap aplikasi dibuka (v3.19).
+        WidgetDataRefresher.refresh(this);
+        WidgetRefreshScheduler.schedule(this);
+
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#0C141D"));
         setContentView(webView);
@@ -445,8 +450,26 @@ public class MainActivity extends Activity {
                                 upcoming.toString())
                         .putLong(BusWidgetProviderBase.KEY_UPDATED_AT,
                                 data.optLong("updatedAt", System.currentTimeMillis()));
+                JSONObject config = data.optJSONObject("config");
+                if (config != null) {
+                    editor.putString(WidgetDataRefresher.KEY_CONFIG_CORRIDOR_DIR,
+                                    config.optString("corridorDir", "ALL"))
+                            .putString(WidgetDataRefresher.KEY_CONFIG_ANCHOR,
+                                    config.optString("countdownAnchor", "SEONGBON"))
+                            .putBoolean(WidgetDataRefresher.KEY_CONFIG_PEAK,
+                                    config.optBoolean("peakDelayAdvisor", true))
+                            .putInt(WidgetDataRefresher.KEY_CONFIG_LEAD,
+                                    config.optInt("leadMinutes", 10))
+                            .putString(WidgetDataRefresher.KEY_CONFIG_CUSTOM,
+                                    config.optJSONArray("customSchedules") != null
+                                            ? config.optJSONArray("customSchedules").toString() : "[]")
+                            .putString(WidgetDataRefresher.KEY_CONFIG_ALARMS,
+                                    config.optJSONObject("alarms") != null
+                                            ? config.optJSONObject("alarms").toString() : "{}");
+                }
                 editor.apply();
                 BusWidgetProviderBase.updateAll(MainActivity.this);
+                WidgetRefreshScheduler.schedule(MainActivity.this);
             } catch (Exception ignored) {
                 // Payload widget rusak tidak boleh mengganggu aplikasi utama.
             }

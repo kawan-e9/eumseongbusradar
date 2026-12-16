@@ -1,5 +1,10 @@
 # Eumseong Bus Radar
 
+## v3.19
+
+- Widget kini menghitung ulang bus berikutnya secara native dari jadwal tertanam dan refresh tiap pergantian menit lewat alarm, termasuk sesudah boot, ganti jam/zona waktu, dan update APK — tidak lagi tertinggal bila aplikasi tidak dibuka. Desain dan ketujuh varian widget tidak berubah.
+- APK: `Eumseong-Bus-Radar-v3.19.apk`, versionCode 31, package `id.eumseong.busradar`.
+
 ## v3.18
 
 - Nomor bus widget 2x3 tidak kepotong lagi (22sp, empat digit 17.5sp, tombol 32dp), rute dan teks tiba satu baris rapi; simulasi nomor 4 digit utuh di 2x3 dan 2x2.

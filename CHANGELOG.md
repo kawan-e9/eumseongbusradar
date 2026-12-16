@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.19 — 16 Desember 2026
+
+- Perbaikan widget tidak update bila aplikasi tidak diklik (mis. jam 09.00 widget masih jam 07.00): data widget sebelumnya hanya ditulis JavaScript WebView saat aplikasi dibuka, sedangkan update berkala Android (minimum 30 menit) hanya menggambar ulang data lama.
+- Kini bus berikutnya dihitung ulang native dari `schedules.json` tertanam dengan aturan koridor, arah, jam sibuk, dan titik acuan yang sama; pengaturan, jadwal kustom, dan alarm disinkronkan aplikasi ke native.
+- Alarm refresh tiap pergantian menit (exact hanya bila sistem sudah mengizinkan, selain itu inexact yang boleh jalan saat Doze), receiver boot/ganti jam/zona waktu/update APK, tombol refresh widget menghitung ulang. Desain dan ketujuh varian widget tidak berubah.
+- APK: `Eumseong-Bus-Radar-v3.19.apk`, versionCode 31, package `id.eumseong.busradar`.
+
 ## v3.18 — 15 Desember 2026
 
 - Perbaikan nomor bus kepotong di widget 2x3 ("50…" seharusnya "500번"): font nomor bus tall 26sp -> 22sp dengan auto-size 17–22sp, tombol refresh/alarm 36dp -> 32dp, padding samping 10dp -> 8dp, header 36dp -> 34dp. Preview tall disinkronkan.

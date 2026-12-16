@@ -3,14 +3,14 @@
 # aapt2 (resources+assets) -> javac -> d8 (dex) -> zipalign -> apksigner
 set -euo pipefail
 
-ROOT="$HOME/workspace/eumseong-bus"
-TOOLCHAIN_ROOT="$HOME/workspace/japan-winter-app"
-TOOLCHAIN="$TOOLCHAIN_ROOT/toolchain"
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+TOOLCHAIN_ROOT="${TOOLCHAIN_ROOT:-$HOME/workspace/.build-kawan}"
+TOOLCHAIN="$TOOLCHAIN_ROOT"
 export JAVA_HOME="$TOOLCHAIN/jdk"
 export PATH="$JAVA_HOME/bin:$PATH"
-SDK="$TOOLCHAIN/android-sdk"
-BT="$SDK/build-tools/34.0.0"
-ANDROID_JAR="$SDK/platforms/android-34/android.jar"
+SDK="$TOOLCHAIN"
+BT="$SDK/bt/android-15"
+ANDROID_JAR="$SDK/plat/android-35/android.jar"
 APP="$ROOT/app/src/main"
 BUILD="$ROOT/build"
 OUT_DIR="$ROOT/dist"
@@ -34,8 +34,8 @@ echo "== aapt2 link =="
   --java "$BUILD/gen" \
   --min-sdk-version 26 \
   --target-sdk-version 34 \
-  --version-code 30 \
-  --version-name "3.18" \
+  --version-code 31 \
+  --version-name "3.19" \
   --auto-add-overlay
 
 echo "== javac =="
@@ -80,7 +80,7 @@ if [ ! -f "$KEYSTORE" ]; then
     -dname "CN=Eumseong Bus Radar, O=Wahyu Rizki, C=ID"
 fi
 
-FINAL="$OUT_DIR/Eumseong-Bus-Radar-v3.18.apk"
+FINAL="$OUT_DIR/Eumseong-Bus-Radar-v3.19.apk"
 echo "== apksigner sign =="
 "$BT/apksigner" sign \
   --ks "$KEYSTORE" \

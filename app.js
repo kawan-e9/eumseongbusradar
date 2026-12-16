@@ -953,6 +953,18 @@ if (curDx > 52) {
         countdownAt: primaryIsAnchor ? arriveAt : departAt
       };
     }
+    function widgetNativeConfig() {
+      // Pengaturan yang dibutuhkan hitung ulang native widget (v3.19),
+      // agar widget tetap benar tanpa aplikasi dibuka.
+      return {
+        corridorDir: state.corridorDir || "ALL",
+        countdownAnchor: state.countdownAnchor || "SEONGBON",
+        peakDelayAdvisor: !!state.settings.peakDelayAdvisor,
+        leadMinutes: Number(state.settings.leadMinutes) || 10,
+        customSchedules: state.customSchedules || [],
+        alarms: state.alarms || {}
+      };
+    }
     function pushWidgetData(nextBus, effDate, upcomingList = [], force=false) {
       try {
         if (!window.AndroidBridge || !AndroidBridge.updateWidgetData) return;
@@ -967,7 +979,7 @@ if (curDx > 52) {
             primaryLabel: "Berangkat asal", primaryTime: "--:--",
             secondaryLabel: `Tiba ${anchorDisplayName()}`, secondaryTime: "±--:--",
             countdownAt: 0, alarmText: "",
-            upcoming: [], updatedAt: Date.now()
+            upcoming: [], config: widgetNativeConfig(), updatedAt: Date.now()
           };
         } else {
           const times = busWidgetTimes(nextBus, effDate);
@@ -987,7 +999,7 @@ if (curDx > 52) {
             alarmText: alarm
               ? `Alarm aktif ${Number(alarm.leadMin) || Number(state.settings.leadMinutes) || 10} menit sebelum bus`
               : "",
-            upcoming, updatedAt: Date.now()
+            upcoming, config: widgetNativeConfig(), updatedAt: Date.now()
           }, times);
         }
         const sigPayload = Object.assign({}, payload);

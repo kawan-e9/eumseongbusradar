@@ -52,11 +52,21 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
     protected abstract Variant variant();
 
     @Override public void onEnabled(Context context) {
-        updateAll(context);
+        WidgetDataRefresher.refresh(context);
+        WidgetRefreshScheduler.schedule(context);
+    }
+
+    @Override public void onDisabled(Context context) {
+        // Batalkan alarm hanya bila tidak ada varian widget lain terpasang.
+        if (!WidgetRefreshScheduler.hasWidgets(context)) {
+            WidgetRefreshScheduler.cancel(context);
+        }
     }
 
     @Override public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
-        for (int id : ids) manager.updateAppWidget(id, safeBuildViews(context, variant()));
+        // Hitung ulang dari jadwal tertanam, bukan menggambar data lama.
+        WidgetDataRefresher.refresh(context);
+        WidgetRefreshScheduler.schedule(context);
     }
 
     @Override public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager,
@@ -77,7 +87,10 @@ public abstract class BusWidgetProviderBase extends AppWidgetProvider {
 
     @Override public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
-        if (ACTION_REFRESH.equals(intent.getAction())) updateAll(context);
+        if (ACTION_REFRESH.equals(intent.getAction())) {
+            WidgetDataRefresher.refresh(context);
+            WidgetRefreshScheduler.schedule(context);
+        }
     }
 
     static void updateAll(Context context) {
