@@ -187,6 +187,9 @@ final class WidgetDataRefresher {
         editor.putLong(BusWidgetProviderBase.KEY_UPDATED_AT, System.currentTimeMillis());
         editor.apply();
         BusWidgetProviderBase.updateAll(context);
+        // Cuaca kartu widget: ambil Open-Meteo bila cache basi (>30 menit),
+        // lalu gambar ulang; offline tetap memakai cache terakhir.
+        WidgetWeather.maybeFetch(context, false);
     }
 
     private static final class Times {

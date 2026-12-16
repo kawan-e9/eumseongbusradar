@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.20 — 16 Desember 2026
+
+- Cuaca interaktif di semua widget: kartu berubah mengikuti cuaca Daeso/Eumseong hari ini — cerah biru bermatahari, mendung abu berawan, kabut berpita putih, hujan gelap berbintik garis hujan, salju pucat berkeping dan tumpukan salju, petir berawan gelap dengan kilat, malam cerah berbintang dan berbulan; label kecil nama cuaca + suhu di pojok kartu.
+- Cuaca native dari Open-Meteo tanpa kunci API, diambil saat refresh widget per menit v3.19 berjalan (cache 30 menit), jadi tidak perlu membuka aplikasi; offline memakai cache terakhir, tanpa cache kartu dasar siang/malam dari jam perangkat. Tombol refresh widget memaksa ambil cuaca terbaru.
+- Desain, teks, dan ketujuh varian widget tidak berubah selain latar kartu; lapisan navy tipis menjaga teks tetap terbaca.
+- APK: `Eumseong-Bus-Radar-v3.20.apk`, versionCode 32, package `id.eumseong.busradar`.
+
 ## v3.19 — 16 Desember 2026
 
 - Perbaikan widget tidak update bila aplikasi tidak diklik (mis. jam 09.00 widget masih jam 07.00): data widget sebelumnya hanya ditulis JavaScript WebView saat aplikasi dibuka, sedangkan update berkala Android (minimum 30 menit) hanya menggambar ulang data lama.

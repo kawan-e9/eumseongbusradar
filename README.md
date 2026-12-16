@@ -1,5 +1,10 @@
 # Eumseong Bus Radar
 
+## v3.20
+
+- Cuaca interaktif di ketujuh widget: kartu berubah mengikuti cuaca Daeso/Eumseong (cerah, mendung, kabut, hujan berbintik, salju, petir, malam berbintang) dari Open-Meteo native, cache 30 menit, update mengikuti refresh per menit tanpa membuka aplikasi; offline memakai cache terakhir.
+- APK: `Eumseong-Bus-Radar-v3.20.apk`, versionCode 32, package `id.eumseong.busradar`.
+
 ## v3.19
 
 - Widget kini menghitung ulang bus berikutnya secara native dari jadwal tertanam dan refresh tiap pergantian menit lewat alarm, termasuk sesudah boot, ganti jam/zona waktu, dan update APK — tidak lagi tertinggal bila aplikasi tidak dibuka. Desain dan ketujuh varian widget tidak berubah.
